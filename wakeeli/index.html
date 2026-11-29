@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>وكيلي – مساعدك الذكي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Reem+Kufi:wght@500;600;700&family=Alexandria:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a confident personal assistant app, warm and direct, Gulf Arabic.
    IDEA: a phone app whose home is a live agent console that acts on every section.
    PICTURE: the working agent chat + status tiles fill the first screen.
-   COLOUR and TYPE: deep violet night field, glowing purple action, amber accent; Aref Ruqaa for the name, Reem Kufi for headings and figures, Alexandria for text.
+   COLOUR and TYPE: deep violet night field, glowing purple action, amber accent; Noto Kufi Arabic for the name, headings and figures; Cairo for text.
    LAYOUT: one column app, sticky header, scrollable section tabs, cards per section. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#0b0f1c);--card:light-dark(#fff,#151b2e);--ink:light-dark(#14213d,#eef1f8);--mute:light-dark(#5b6581,#9aa3bd);--line:light-dark(#e3e6ee,#252d45);--navy:#14213d;--coral:#ff6b4a;--lime:#c6f432}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Alexandria",Tahoma,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Reem Kufi","Alexandria",sans-serif;font-weight:700;margin:0;line-height:1.25;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Cairo",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Kufi Arabic","Cairo",sans-serif;font-weight:700;margin:0;line-height:1.25;text-wrap:balance}
 .app{max-width:760px;margin:0 auto;min-height:100vh}
 header{background:var(--navy);color:#fff;padding:20px 18px 0;position:sticky;top:0;z-index:5}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{display:flex;align-items:center;gap:10px}
-.logo b{width:40px;height:40px;border-radius:12px;background:var(--lime);display:grid;place-items:center;color:var(--navy);font:700 24px/1 "Aref Ruqaa","Reem Kufi",serif;padding-bottom:4px}
+.logo b{width:40px;height:40px;border-radius:12px;background:var(--lime);display:grid;place-items:center;color:var(--navy);font:700 21px/1 "Noto Kufi Arabic","Cairo",sans-serif}
 .logo h1{font-size:24px}
 .top small{color:#b9c3dc;font-size:13px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 12px;scrollbar-width:none}
@@ -34,7 +34,7 @@ section{display:none}section.on{display:block}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
 .stat span{display:block;color:var(--mute);font-size:13px}
-.stat strong{font:700 clamp(19px,5.4vw,26px) "Reem Kufi","Alexandria",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat strong{font:700 clamp(19px,5.4vw,26px) "Noto Kufi Arabic","Cairo",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chat{height:min(52vh,440px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 10px}
 .msg{max-width:86%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.me{align-self:flex-start;background:var(--coral);color:#fff;border-end-start-radius:4px}
@@ -55,7 +55,7 @@ ul.list{list-style:none;margin:0;padding:0}
 .list li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border:0}
 .list .t{flex:1}.list .t small{display:block;color:var(--mute);font-size:13px}
-.num{font:600 16px "Alexandria",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr}
+.num{font:600 16px "Cairo",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr}
 .x{border:0;background:transparent;color:var(--mute);font-size:20px;cursor:pointer;width:40px;height:40px;border-radius:10px}
 .tag{font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;background:light-dark(#eef1f8,#1f2742)}
 .tag.مهم{background:var(--coral);color:#fff}.tag.عمل{background:var(--navy);color:#fff}.tag.عروض{background:var(--lime);color:var(--navy)}.tag.مزعج{background:#888;color:#fff}
@@ -65,7 +65,7 @@ ul.list{list-style:none;margin:0;padding:0}
 .note{color:var(--mute);font-size:13px;margin:6px 0 0}
 .empty{color:var(--mute);text-align:center;padding:14px 0}
 .msg.ask{align-self:stretch;max-width:100%;background:transparent;border:2px solid var(--coral);border-radius:14px}
-.msg.ask b{display:block;font-family:"Reem Kufi","Alexandria",sans-serif;font-size:17px;margin-bottom:4px}
+.msg.ask b{display:block;font-family:"Noto Kufi Arabic","Cairo",sans-serif;font-size:17px;margin-bottom:4px}
 .msg.ask .row{display:flex;gap:8px;margin-top:10px}
 .head2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .head2 h2{margin:0}
@@ -85,10 +85,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .app{position:relative;z-index:1}
 header{background:rgba(14,5,34,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .logo b{background:radial-gradient(circle at 40% 35%,#e9dcff,#9d5cf5 55%,#3a1675);color:#fff;box-shadow:var(--glow)}
-.logo h1{font:700 32px/1.1 "Aref Ruqaa","Reem Kufi",serif;color:#d9c0ff;letter-spacing:0;text-shadow:0 0 16px rgba(157,92,245,.75)}
+.logo h1{font:700 26px/1.2 "Noto Kufi Arabic","Cairo",sans-serif;color:#d9c0ff;letter-spacing:0;text-shadow:0 0 16px rgba(157,92,245,.75)}
 .top small{color:var(--mute)}
 .tabs button{background:transparent;border:1.5px solid var(--line);color:var(--mute)}
-.tabs button{font-family:"Reem Kufi","Alexandria",sans-serif;font-weight:600;font-size:16px}
+.tabs button{font-family:"Noto Kufi Arabic","Cairo",sans-serif;font-weight:600;font-size:16px}
 .tabs button.on{background:rgba(157,92,245,.18);border-color:#a77bf0;color:#e4d4ff;box-shadow:var(--glow)}
 .card,.stat{background:var(--card);border-color:var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .card h2{color:#d9c4ff;font-size:21px;letter-spacing:.2px}
@@ -114,7 +114,7 @@ input[type=date]{color-scheme:dark}
 a{color:#d9c4ff}
 .orbw{display:block;width:100%;border:0;background:transparent;padding:0;margin:-4px 0 6px;cursor:pointer;text-align:center;color:inherit;font:inherit}
 .orbw canvas{display:block;width:min(100%,340px);height:min(78vw,300px);margin:0 auto}
-.orbw span{font-family:"Reem Kufi","Alexandria",sans-serif;font-weight:500;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;margin-top:2px}
+.orbw span{font-family:"Noto Kufi Arabic","Cairo",sans-serif;font-weight:500;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;margin-top:2px}
 .orbw span::before{content:"";width:8px;height:8px;border-radius:50%;background:#7ee08a;box-shadow:0 0 8px #7ee08a}
 .orbw[data-s=think] span::before{background:var(--lime);box-shadow:0 0 8px var(--lime)}
 .orbw[data-s=speak] span::before{background:#ff9de2;box-shadow:0 0 8px #ff9de2}
