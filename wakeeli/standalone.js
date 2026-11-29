@@ -12,11 +12,13 @@
   if (!onOwnSite || window.claude) return;
 
   window.WAKEELI_STANDALONE = true;
+  var EN = function () { return document.documentElement.lang === 'en'; };
+  var L = function (a, e) { return EN() ? e : a; };
   var resolveReady, caps = {};
   var ready = new Promise(function (r) { resolveReady = r; });
   window.claude = { use: async function (name) { await ready; return caps[name] || null; } };
   boot().then(function (c) { Object.assign(caps, c); resolveReady(); })
-    .catch(function (err) { console.error(err); notice('تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حدّث الصفحة.'); resolveReady(); });
+    .catch(function (err) { console.error(err); notice(L('تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حدّث الصفحة.', 'Could not reach the server. Check your connection and reload the page.')); resolveReady(); });
 
   async function boot() {
     var mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
@@ -29,7 +31,7 @@
     var fn = makeFn(sb);
     var status = {};
     try { var r = await fn('status'); status = r.ok ? await r.json() : {}; } catch (e) { status = {}; }
-    if (status.permitted === false) notice('حسابك غير مسموح له باستخدام الذكاء والخدمات. اطلب إضافة بريدك إلى ALLOWED_EMAILS.');
+    if (status.permitted === false) notice(L('حسابك غير مسموح له باستخدام الذكاء والخدمات. اطلب إضافة بريدك إلى ALLOWED_EMAILS.', 'Your account is not allowed to use AI and services. Ask for your email to be added to ALLOWED_EMAILS.'));
     window.WAKEELI_CONNECT = async function (toolkit) {
       var r = await fn('composio', { action: 'connect', toolkit: toolkit });
       if (!r.ok) throw await errOf(r);
@@ -170,7 +172,7 @@
       catch (e) { if (e && e.code !== 'tool_error') throw e; msg = String((e && e.message) || 'failed'); }
       if (/connect|auth|account|not found for user|no .*connection/i.test(msg)) {
         var url = ''; try { url = await window.WAKEELI_CONNECT(toolkit); } catch (x) { /* no link */ }
-        throw { code: 'server_not_connected', message: NAMES[toolkit] + ' غير مربوط بعد.', connectUrl: url };
+        throw { code: 'server_not_connected', message: NAMES[toolkit] + L(' غير مربوط بعد.', ' is not connected yet.'), connectUrl: url };
       }
       throw { code: 'tool_error', message: msg };
     };
@@ -290,7 +292,7 @@
     return {
       start: async function () {
         if (rec) return;
-        rec = new SR(); rec.lang = 'ar-KW'; rec.continuous = true; rec.interimResults = true;
+        rec = new SR(); rec.lang = EN() ? 'en-US' : 'ar-KW'; rec.continuous = true; rec.interimResults = true;
         rec.onstart = function () { emit(sH, { state: 'listening' }); };
         rec.onresult = function (e) {
           var interim = '';
@@ -319,26 +321,26 @@
       var w = document.createElement('div');
       w.style.cssText = 'position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 70% at 50% 18%,#3a1675,#0e0522 75%)';
       w.innerHTML = '<form class="card" id="lg" style="width:min(100%,380px);display:grid;gap:10px" novalidate>' +
-        '<h2 style="margin:0;color:#d9c4ff">وكيلي</h2><p class="note" style="margin:0">سجّل الدخول بحساب مكتبك. بياناتك محفوظة في حسابك ولا يراها غيرك.</p>' +
-        '<input id="lgE" type="email" dir="ltr" autocomplete="email" placeholder="البريد الإلكتروني" required>' +
-        '<input id="lgP" type="password" dir="ltr" autocomplete="current-password" placeholder="كلمة المرور" minlength="8" required>' +
-        '<button class="btn" id="lgB" type="submit">دخول</button><button class="btn alt" id="lgU" type="button">حساب جديد</button>' +
+        '<h2 style="margin:0;color:#d9c4ff">' + L('وكيلي', 'Wakeeli') + '</h2><p class="note" style="margin:0">' + L('سجّل الدخول بحساب مكتبك. بياناتك محفوظة في حسابك ولا يراها غيرك.', 'Sign in with your office account. Your data stays in your account and nobody else can see it.') + '</p>' +
+        '<input id="lgE" type="email" dir="ltr" autocomplete="email" placeholder="' + L('البريد الإلكتروني', 'Email') + '" required>' +
+        '<input id="lgP" type="password" dir="ltr" autocomplete="current-password" placeholder="' + L('كلمة المرور', 'Password') + '" minlength="8" required>' +
+        '<button class="btn" id="lgB" type="submit">' + L('دخول', 'Sign in') + '</button><button class="btn alt" id="lgU" type="button">' + L('حساب جديد', 'Create account') + '</button>' +
         '<p class="note" id="lgM" role="status" style="margin:0"></p></form>';
       document.body.append(w);
       var q = function (id) { return w.querySelector('#' + id); };
       var msg = function (t) { q('lgM').textContent = t; };
-      var AR = { 'Invalid login credentials': 'البريد أو كلمة المرور غير صحيحة.', 'Email not confirmed': 'فعّل حسابك من الرابط اللي وصلك على بريدك أولاً.', 'User already registered': 'هذا البريد مسجّل. سجّل الدخول بدلاً من ذلك.' };
+      var AR = EN() ? { 'Invalid login credentials': 'Wrong email or password.', 'Email not confirmed': 'Activate your account from the link in your email first.', 'User already registered': 'This email is already registered. Sign in instead.' } : { 'Invalid login credentials': 'البريد أو كلمة المرور غير صحيحة.', 'Email not confirmed': 'فعّل حسابك من الرابط اللي وصلك على بريدك أولاً.', 'User already registered': 'هذا البريد مسجّل. سجّل الدخول بدلاً من ذلك.' };
       var go = async function (signup) {
         var email = q('lgE').value.trim(), password = q('lgP').value;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg('اكتب بريداً صحيحاً.');
-        if (password.length < 8) return msg('كلمة المرور 8 أحرف على الأقل.');
-        q('lgB').disabled = q('lgU').disabled = true; msg('لحظة…');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg(L('اكتب بريداً صحيحاً.', 'Enter a valid email.'));
+        if (password.length < 8) return msg(L('كلمة المرور 8 أحرف على الأقل.', 'Password must be at least 8 characters.'));
+        q('lgB').disabled = q('lgU').disabled = true; msg(L('لحظة…', 'One moment…'));
         try {
           var res = signup ? await sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: location.origin + location.pathname } }) : await sb.auth.signInWithPassword({ email: email, password: password });
           if (res.error) throw res.error;
-          if (!res.data.session) { msg('أرسلنا رابط تفعيل إلى بريدك. افتحه ثم ارجع وسجّل الدخول.'); return; }
+          if (!res.data.session) { msg(L('أرسلنا رابط تفعيل إلى بريدك. افتحه ثم ارجع وسجّل الدخول.', 'We sent an activation link to your email. Open it, then come back and sign in.')); return; }
           w.remove(); resolve(res.data.session);
-        } catch (err) { msg(AR[err && err.message] || ('تعذّر الدخول: ' + ((err && err.message) || ''))); }
+        } catch (err) { msg(AR[err && err.message] || (L('تعذّر الدخول: ', 'Could not sign in: ') + ((err && err.message) || ''))); }
         finally { q('lgB').disabled = q('lgU').disabled = false; }
       };
       q('lg').onsubmit = function (e) { e.preventDefault(); go(false); };
