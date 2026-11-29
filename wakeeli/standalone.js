@@ -33,6 +33,7 @@
     try { var r = await fn('status'); status = r.ok ? await r.json() : {}; } catch (e) { status = {}; }
     if (status.permitted === false) notice(L('حسابك غير مسموح له باستخدام الذكاء والخدمات. اطلب إضافة بريدك إلى ALLOWED_EMAILS.', 'Your account is not allowed to use AI and services. Ask for your email to be added to ALLOWED_EMAILS.'));
     window.WAKEELI_REMIND = makeReminders(sb, fn, user.id);
+    window.WAKEELI_FAMILY = makeFamily(sb, user.id);
     if (status.wa) window.WAKEELI_WA = {
       call: async function (route, body) { var r = await fn(route, body || {}); if (!r.ok) throw await errOf(r); return r.json(); },
       status: function () { return this.call('wa_status'); },
@@ -326,6 +327,28 @@
       add: async function (title, dueISO) { return ok(await sb.from('reminders').insert({ owner: uid, title: String(title).slice(0, 200), due_at: dueISO }).select('id,title,due_at').single()); },
       list: async function () { return ok(await sb.from('reminders').select('id,title,due_at').is('sent_at', null).order('due_at').limit(50)); },
       del: async function (id) { ok(await sb.from('reminders').delete().eq('id', id)); },
+    };
+  }
+
+  /* ---------------- Family sharing: families / family_members / family_items with row-level security */
+  function makeFamily(sb, uid) {
+    var ok = function (q) { if (q.error) throw { code: 'unavailable', message: q.error.message }; return q.data; };
+    return {
+      uid: uid,
+      mine: async function () {
+        var m = ok(await sb.from('family_members').select('family_id').eq('user_id', uid).limit(1));
+        if (!m.length) return null;
+        return ok(await sb.from('families').select('id,name,owner,invite_code').eq('id', m[0].family_id).single());
+      },
+      create: async function (name, me) { return ok(await sb.rpc('create_family', { p_name: name, p_my_name: me })); },
+      join: async function (code, me) { return ok(await sb.rpc('join_family', { p_code: code, p_my_name: me })); },
+      newCode: async function (fid) { return ok(await sb.rpc('new_family_code', { p_family: fid })); },
+      leave: async function (fid) { ok(await sb.from('family_members').delete().eq('family_id', fid).eq('user_id', uid)); },
+      members: async function (fid) { return ok(await sb.from('family_members').select('user_id,name').eq('family_id', fid).order('joined_at')); },
+      items: async function (fid) { return ok(await sb.from('family_items').select('id,kind,text,amount,done,by_user,by_name,created_at').eq('family_id', fid).order('created_at', { ascending: false }).limit(300)); },
+      add: async function (fid, kind, text, amount, byName) { return ok(await sb.from('family_items').insert({ family_id: fid, kind: kind, text: String(text).slice(0, 120), amount: amount == null ? null : +amount, by_user: uid, by_name: String(byName || '').slice(0, 40) }).select('id').single()); },
+      toggle: async function (id, done) { ok(await sb.from('family_items').update({ done: !!done, updated_at: new Date().toISOString() }).eq('id', id)); },
+      del: async function (id) { ok(await sb.from('family_items').delete().eq('id', id)); },
     };
   }
 
