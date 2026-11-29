@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">وكيلي</string>
+    <string name="title_activity_main">وكيلي</string>
+    <string name="package_name">com.wakeeli.app</string>
+    <string name="custom_url_scheme">com.wakeeli.app</string>
+</resources>

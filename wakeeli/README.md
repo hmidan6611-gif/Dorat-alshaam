@@ -19,6 +19,9 @@ One file, `index.html`, runs in two places:
 | Timed reminders | due date in the morning brief | phone notification at the set time: `reminders` table, pg_cron every minute → Edge Function `wakeeli-reminders` → web push |
 | Install | – | installable app (manifest + `sw.js`), works offline for the shell |
 | WhatsApp | – | Twilio: link a phone with a one-time code, chat with the agent (tasks, reminders, expenses, today's brief), reminders on WhatsApp. Webhook `wakeeli-whatsapp`; tasks and expenses wait in `inbox` until the app opens |
+| Sync | across devices through the artifact database | across devices through Supabase (`sync/state`); the newest change wins, a device pulls before it writes |
+| Recurring tasks, goals, monthly report | yes | yes; the report downloads as an HTML file |
+| Family | – | `families`, `family_members`, `family_items` (row-level security, invite code): shared shopping list and expenses |
 | Voice out | Claude's voice (standard Arabic) | ElevenLabs, voice set on the server |
 | Voice in | Claude dictation | browser speech recognition (`ar-KW`) |
 | Orb and voice | simulated rhythm | real loudness of the agent's voice and the microphone |

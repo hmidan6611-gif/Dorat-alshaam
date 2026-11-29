@@ -1,0 +1,11 @@
+{
+  "appId": "com.wakeeli.app",
+  "appName": "وكيلي",
+  "webDir": "www",
+  "backgroundColor": "#0e0522",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#0e0522" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_wakeeli", "iconColor": "#a86cf8" }
+  }
+}
