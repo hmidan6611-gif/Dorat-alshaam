@@ -133,6 +133,7 @@ a{color:#d9c4ff}
     <button data-s="mail">بريدي</button>
     <button data-s="book">حجوزاتي</button>
     <button data-s="shop">تسوّقي</button>
+    <button data-s="cal" id="calTab" hidden>تقويمي</button>
   </nav>
 </header>
 <main>
@@ -187,6 +188,14 @@ a{color:#d9c4ff}
   <div class="card"><h2>حجوزاتي</h2><ul class="list" id="books"></ul></div>
 </section>
 
+<section id="cal">
+  <div class="card"><div class="head2"><h2>مواعيدي</h2><button class="btn alt" id="calB" type="button" style="min-height:38px;padding:6px 16px;font-size:14px">حدّث</button></div>
+    <p class="note" id="calN">مواعيد الأسبوع الجاي من Google Calendar.</p><ul class="list" id="calL"></ul></div>
+  <div class="card"><h2>موعد جديد</h2>
+    <form id="calF"><input id="calT" placeholder="عنوان الموعد" required><input id="calS" type="datetime-local" aria-label="البداية" required><select id="calD" aria-label="المدة"><option value="30">نص ساعة</option><option value="60" selected>ساعة</option><option value="120">ساعتين</option></select><input id="calW" placeholder="المكان (اختياري)"><button class="btn">أضف للتقويم</button></form>
+    <p class="note">يُضاف لتقويمك الأساسي بدون إرسال دعوات لأحد.</p></div>
+</section>
+
 <section id="shop">
   <div class="card"><h2>تسوّق عنّي</h2>
     <form id="needF"><input id="needI" placeholder="مثلاً: أغراض عشاء لـ 6 أشخاص بميزانية 20 د.ك"><button class="btn">جهّز السلة</button></form>
@@ -233,7 +242,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
 });
 document.body.addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');if(d){S[d.dataset.del].splice(+d.dataset.i,1);render()}
-  const o=e.target.closest('[data-ok]');if(o){S.books[+o.dataset.ok].ok=true;render()}
+  const o=e.target.closest('[data-ok]');if(o){const b=S.books[+o.dataset.ok];b.ok=true;render();if(CAL&&/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(b.when||''))calCreate({title:`${b.type} — ${b.where}`,start:b.when.replace(' ','T').slice(0,16)+':00',minutes:90,location:b.where}).then(()=>bubble('✓ أضفت الحجز لتقويمك: '+b.where,'act')).catch(()=>{})}
 });
 document.body.addEventListener('change',e=>{if(e.target.dataset.tk!=null){S.tasks[+e.target.dataset.tk].d=e.target.checked;render()}});
 $('taskF').onsubmit=e=>{e.preventDefault();const v=$('taskI').value.trim();if(v){const t={t:v,d:false};if($('taskD').value)t.due=$('taskD').value;S.tasks.push(t);$('taskI').value=$('taskD').value='';render()}};
@@ -290,6 +299,32 @@ if(window.claude?.use)claude.use('mcp').then(async m=>{MCP=m;if(!m){$('gmailB').
   try{const p=await claude.use('permissions');const st=p?await p.state('mcp:Gmail').catch(()=>'unavailable'):'unavailable';if(st==='granted')loadGmail()}catch(e){}});
 else $('gmailB').hidden=true;
 
+/* ---------- Google Calendar (النسخة المستقلة فقط، عبر Composio في الخادم) ---------- */
+let CAL=false;
+const KW=d=>new Date(d).toLocaleString('ar-KW',{timeZone:'Asia/Kuwait',weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const kwISO=ms=>new Date(ms+3*3600e3).toISOString().slice(0,19)+'+03:00';
+const addMin=(start,m)=>{const t=new Date(start.length===19?start+'+03:00':start).getTime()+m*60e3;return kwISO(t).slice(0,19)};
+async function calList(days=7){const now=Date.now();const r=await MCP.callTool('Google Calendar','list_events',{from:kwISO(now-3600e3),to:kwISO(now+days*864e5)});return (r.payload?.events||[]).sort((a,b)=>String(a.start).localeCompare(String(b.start)))}
+async function calCreate({title,start,minutes=60,location,description}){return (await MCP.callTool('Google Calendar','create_event',{title,start,end:addMin(start,minutes),location,description})).payload}
+function calErr(err){$('calN').textContent=err?.code==='server_not_connected'?'Google Calendar غير مربوط بعد.':gmailMsg(err).replace(/Gmail/g,'Google Calendar');
+  if(/^https:\/\//.test(err?.connectUrl||'')){const a=document.createElement('a');a.href=err.connectUrl;a.target='_blank';a.rel='noopener';a.textContent=' اربطه من هنا، وبعدها اضغط «حدّث».';$('calN').append(a)}}
+async function loadCal(){if(!CAL)return;$('calN').textContent='أجيب مواعيدك…';
+  try{const ev=await calList(7);$('calN').textContent=ev.length?`${ev.length} موعد خلال الأسبوع الجاي.`:'ما عندك مواعيد خلال الأسبوع الجاي.';
+    $('calL').innerHTML=ev.map(e=>`<li><div class="t">${/^https:\/\//.test(e.link||'')?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title||'(بدون عنوان)')}</a>`:esc(e.title||'(بدون عنوان)')}<small>${esc(e.allDay?'طول اليوم':KW(e.start))}</small></div></li>`).join('')}
+  catch(err){$('calL').innerHTML='';calErr(err)}}
+$('calB').onclick=loadCal;
+$('calF').onsubmit=async e=>{e.preventDefault();const b=e.submitter;const t=$('calT').value.trim(),s=$('calS').value;if(!t||!s)return;b.disabled=true;
+  try{await calCreate({title:t,start:s+':00',minutes:+$('calD').value,location:$('calW').value.trim()||undefined});$('calT').value=$('calS').value=$('calW').value='';await loadCal()}
+  catch(err){calErr(err)}b.disabled=false};
+if(window.WAKEELI_STANDALONE&&window.claude?.use)claude.use('mcp').then(m=>{if(!m)return;CAL=true;$('calTab').hidden=false;loadCal();
+  tools.push(
+   {name:'list_calendar',description:'اقرأ مواعيد Google Calendar للمستخدم من الحين لعدد أيام (افتراضي 7). الأوقات بتوقيت الكويت.',inputSchema:obj({days:{type:'number'}}),execute:async({days})=>{try{const ev=await calList(Math.min(31,Math.max(1,+days||7)));act('قرأت تقويمك');return JSON.stringify(ev.map(({title,start,end,allDay})=>({title,start,end,allDay})))}catch(err){throw new Error(err?.message||'تعذّر')}}},
+   {name:'add_calendar_event',description:'أضف موعداً لتقويم Google بعد موافقة المستخدم. start بصيغة YYYY-MM-DDTHH:MM:SS بتوقيت الكويت. لا يرسل دعوات.',inputSchema:obj({title:{type:'string'},start:{type:'string'},minutes:{type:'number'},location:{type:'string'}},['title','start']),execute:async i=>{
+     if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(i.start||''))throw new Error('صيغة الوقت غير صحيحة');const st=i.start.slice(0,16)+':00';
+     const ok=await approve('أضيف هذا الموعد لتقويمك؟',`${i.title}\n${KW(st+'+03:00')}${i.location?'\n'+i.location:''}`);if(!ok)return 'المستخدم رفض. لا تعيد المحاولة.';
+     try{await calCreate({title:String(i.title),start:st,minutes:+i.minutes||60,location:i.location});act('أضفت الموعد لتقويمك');loadCal();return 'تم'}catch(err){throw new Error(err?.message||'تعذّر')}}});
+});
+
 /* ---------- الوكيل: ذاكرة، تخطيط متعدد الخطوات، أدوات، وموافقة قبل أي فعل حساس ---------- */
 const chat=$('chat');
 const bubble=(t,c)=>{const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d};
@@ -335,7 +370,7 @@ const sysPrompt=()=>`${BASE}
 - لا تدفع ولا تؤكد حجوزات ولا تشتري. أنت تجهّز والمستخدم يقرر.
 - اختم بسطر أو سطرين: شنو سويت، وشنو الخطوة الجاية المقترحة.
 اليوم ${new Date().toLocaleDateString('ar-KW',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} والساعة ${new Date().toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'})}.
-Gmail ${MCP?'متاح':'غير متاح في هذا العرض'}.
+Gmail ${MCP?'متاح':'غير متاح في هذا العرض'}. Google Calendar ${CAL?'متاح (list_calendar و add_calendar_event)':'غير متاح هنا'}.
 عندك ملخص صباحي تلقائي يومي يقرأ المهام اللي لها due. إذا المستخدم يبي تذكير بشي، سوّ مهمة بموعد.
 ذاكرتك عن المستخدم: ${S.mem.length?S.mem.map(m=>'- '+m).join('\n'):'(فاضية)'}`;
 let busy=false;

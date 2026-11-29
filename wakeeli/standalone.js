@@ -154,7 +154,7 @@
       if (v === undefined) throw { code: 'invalid_json', message: 'invalid json', text: text };
       return v;
     };
-    sample.limits = async function () { return { tools: { maxCount: 12 } }; };
+    sample.limits = async function () { return { tools: { maxCount: 20 } }; };
     return sample;
   }
 
@@ -162,24 +162,41 @@
   function makeMcp(fn) {
     var threadOf = {};
     var call = async function (body) { var r = await fn('composio', body); if (!r.ok) throw await errOf(r, 'tool_error'); return r.json(); };
+    var NAMES = { gmail: 'Gmail', googlecalendar: 'Google Calendar' };
     var exec = async function (slug, args) {
-      var r = await call({ action: 'execute', slug: slug, arguments: args });
-      if (!r.successful) {
-        var msg = String(r.error || 'failed');
-        if (/connect|auth|account|not found for user/i.test(msg)) {
-          var url = ''; try { url = await window.WAKEELI_CONNECT('gmail'); } catch (e) { /* no link */ }
-          throw { code: 'server_not_connected', message: 'Gmail غير مربوط بعد.', connectUrl: url };
-        }
-        throw { code: 'tool_error', message: msg };
+      var toolkit = /^GOOGLECALENDAR_/.test(slug) ? 'googlecalendar' : 'gmail';
+      var r, msg = '';
+      try { r = await call({ action: 'execute', slug: slug, arguments: args }); if (r.successful) return r.data || {}; msg = String(r.error || 'failed'); }
+      catch (e) { if (e && e.code !== 'tool_error') throw e; msg = String((e && e.message) || 'failed'); }
+      if (/connect|auth|account|not found for user|no .*connection/i.test(msg)) {
+        var url = ''; try { url = await window.WAKEELI_CONNECT(toolkit); } catch (x) { /* no link */ }
+        throw { code: 'server_not_connected', message: NAMES[toolkit] + ' غير مربوط بعد.', connectUrl: url };
       }
-      return r.data || {};
+      throw { code: 'tool_error', message: msg };
     };
     var pick = function (o, keys) { for (var k = 0; k < keys.length; k++) { var v = keys[k].split('.').reduce(function (x, p) { return x == null ? x : x[p]; }, o); if (v) return v; } return ''; };
     var list = function (d) { return d.messages || (d.response_data && d.response_data.messages) || []; };
     return {
-      listTools: async function () { return { servers: [{ server: 'Gmail', authStatus: 'unknown', tools: [] }] }; },
+      listTools: async function () { return { servers: [{ server: 'Gmail', authStatus: 'unknown', tools: [] }, { server: 'Google Calendar', authStatus: 'unknown', tools: [] }] }; },
       callTool: async function (server, tool, input) {
         input = input || {};
+        if (server === 'Google Calendar') {
+          if (tool === 'list_events') {
+            var ev = await exec('GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS', { time_min: input.from, time_max: input.to, response_detail: 'minimal', single_events: true, max_results_per_calendar: input.max || 50 });
+            var sv = ev.summary_view || (ev.response_data && ev.response_data.summary_view) || [];
+            return { payload: { events: sv.map(function (e) { return { id: e.event_id, title: e.title, start: e.start, end: e.end, allDay: !!e.is_all_day, calendar: e.calendar, link: e.display_url }; }) } };
+          }
+          if (tool === 'create_event') {
+            var a = { summary: input.title || 'موعد', start_datetime: input.start, timezone: input.timezone || 'Asia/Kuwait', send_updates: 'none', create_meeting_room: false };
+            if (input.end) a.end_datetime = input.end; else a.event_duration_hour = 1;
+            if (input.location) a.location = input.location;
+            if (input.description) a.description = input.description;
+            var ce = await exec('GOOGLECALENDAR_CREATE_EVENT', a);
+            var rd = ce.response_data || ce;
+            return { payload: { id: rd.id, link: rd.htmlLink || ce.display_url || '' } };
+          }
+          throw { code: 'not_in_manifest', message: tool };
+        }
         if (server !== 'Gmail') throw { code: 'server_not_connected', message: server + ' غير متاح في النسخة المستقلة.' };
         if (tool === 'search_threads') {
           var d = await exec('GMAIL_FETCH_EMAILS', { query: input.query || 'in:inbox', max_results: input.pageSize || 15, verbose: false, include_payload: false });
