@@ -72,6 +72,9 @@ ul.list{list-style:none;margin:0;padding:0}
 .lnk{border:0;background:transparent;color:var(--mute);font:14px inherit;font-family:inherit;cursor:pointer;min-height:36px;text-decoration:underline}
 .mic{width:48px;flex:none;padding:0;font-size:20px}
 .mic.on{background:var(--lime);color:var(--navy)}
+.due{font-size:12px;color:var(--mute);white-space:nowrap}.due.late{color:var(--coral);font-weight:600}
+.brief{background:var(--navy);color:#eef1f8;border:0}.brief h2{color:var(--lime)}.brief .note{color:#b9c3dc}
+.brief .out{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 @media(max-width:420px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stat{padding:10px}}
 </style>
@@ -98,6 +101,7 @@ ul.list{list-style:none;margin:0;padding:0}
     <div class="stat"><span>مهام مفتوحة</span><strong id="sTasks">0</strong></div>
     <div class="stat"><span>بريد غير مفروز</span><strong id="sMail">0</strong></div>
   </div>
+  <div class="card brief" id="briefC"><h2>ملخص الصباح</h2><div class="out" id="briefT">وكيلك يشتغل كل يوم الساعة 6:42 الصبح (بتوقيت الكويت): يراجع مهامك وميزانيتك وبريدك، ويكتب لك الملخص هنا ويرسل لك إشعاراً.</div><p class="note" id="briefN"></p></div>
   <div class="card">
     <div class="head2"><h2>اطلب من وكيلك</h2><button class="lnk" id="newChat" type="button">محادثة جديدة</button></div>
     <div class="chat" id="chat" aria-live="polite"></div>
@@ -107,7 +111,7 @@ ul.list{list-style:none;margin:0;padding:0}
   </div>
   <div class="card"><h2>ذاكرة الوكيل</h2><p class="note" style="margin:0 0 6px">أشياء يتذكرها عنك بين المحادثات. احذف أي شي ما تبيه.</p><ul class="list" id="mem"></ul></div>
   <div class="card"><h2>مهامي</h2><ul class="list" id="tasks"></ul>
-    <form id="taskF" style="margin-top:8px"><input id="taskI" placeholder="مهمة جديدة"><button class="btn alt">أضف</button></form></div>
+    <form id="taskF" style="margin-top:8px"><input id="taskI" placeholder="مهمة جديدة"><input id="taskD" type="date" aria-label="موعد التذكير" style="flex:0 1 160px"><button class="btn alt">أضف</button></form></div>
 </section>
 
 <section id="money">
@@ -157,12 +161,13 @@ DEF.mem=[];DEF.chat=[];
 let S;try{S=JSON.parse(localStorage.getItem('wakeeli'))||{}}catch(e){S={}}
 S={...structuredClone(DEF),...S};
 const save=()=>{try{localStorage.setItem('wakeeli',JSON.stringify(S))}catch(e){}};
+const today=()=>new Date().toLocaleDateString('en-CA');
 const spent=()=>S.exp.reduce((a,e)=>a+(+e.a||0),0);
 
 function render(){
   const left=S.income-spent();
   $('sLeft').textContent=kd(left);$('sTasks').textContent=S.tasks.filter(t=>!t.d).length;$('sMail').textContent=mailList().filter(m=>!m.c).length;
-  $('tasks').innerHTML=S.tasks.length?S.tasks.map((t,i)=>`<li><input type="checkbox" data-tk="${i}" ${t.d?'checked':''} style="flex:none;width:22px;min-height:22px"><div class="t" style="${t.d?'text-decoration:line-through;opacity:.6':''}">${esc(t.t)}</div><button class="x" data-del="tasks" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li class="empty">لا توجد مهام</li>';
+  $('tasks').innerHTML=S.tasks.length?S.tasks.map((t,i)=>`<li><input type="checkbox" data-tk="${i}" ${t.d?'checked':''} style="flex:none;width:22px;min-height:22px"><div class="t" style="${t.d?'text-decoration:line-through;opacity:.6':''}">${esc(t.t)}</div>${t.due&&!t.d?`<span class="due ${t.due<=today()?'late':''}">${t.due===today()?'اليوم':t.due<today()?'متأخرة':esc(t.due)}</span>`:''}<button class="x" data-del="tasks" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li class="empty">لا توجد مهام</li>';
   const p=S.income?Math.min(100,spent()/S.income*100):0;$('mBar').style.width=p+'%';
   $('mTxt').textContent=`صرفت ${kd(spent())} من ${kd(S.income)} — المتبقي ${kd(left)}`;$('incI').value=S.income||'';
   $('exp').innerHTML=S.exp.length?S.exp.map((e,i)=>`<li><div class="t">${esc(e.n)}<small>${esc(e.c)}</small></div><span class="num">${esc(kd(e.a))}</span><button class="x" data-del="exp" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li class="empty">لا مصاريف بعد</li>';
@@ -171,7 +176,7 @@ function render(){
   $('cart').innerHTML=S.cart.length?S.cart.map((c,i)=>`<li><div class="t">${esc(c.n)}<small>الكمية ${esc(c.q||1)}</small></div><span class="num">${esc(kd(c.p*(c.q||1)))}</span><button class="x" data-del="cart" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li class="empty">السلة فاضية</li>';
   $('mem').innerHTML=S.mem.length?S.mem.map((m,i)=>`<li><div class="t">${esc(m)}</div><button class="x" data-del="mem" data-i="${i}" aria-label="احذف">×</button></li>`).join(''):'<li class="empty">ما يتذكر شي بعد — قول له مثلاً «تذكّر إن راتبي ينزل يوم 25»</li>';
   $('cartT').textContent=S.cart.length?'الإجمالي التقريبي: '+kd(S.cart.reduce((a,c)=>a+c.p*(c.q||1),0))+' — لا يتم الشراء قبل موافقتك.':'';
-  save();
+  save();queueSync();
 }
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
@@ -183,7 +188,7 @@ document.body.addEventListener('click',e=>{
   const o=e.target.closest('[data-ok]');if(o){S.books[+o.dataset.ok].ok=true;render()}
 });
 document.body.addEventListener('change',e=>{if(e.target.dataset.tk!=null){S.tasks[+e.target.dataset.tk].d=e.target.checked;render()}});
-$('taskF').onsubmit=e=>{e.preventDefault();const v=$('taskI').value.trim();if(v){S.tasks.push({t:v,d:false});$('taskI').value='';render()}};
+$('taskF').onsubmit=e=>{e.preventDefault();const v=$('taskI').value.trim();if(v){const t={t:v,d:false};if($('taskD').value)t.due=$('taskD').value;S.tasks.push(t);$('taskI').value=$('taskD').value='';render()}};
 $('incF').onsubmit=e=>{e.preventDefault();S.income=+$('incI').value||0;render()};
 $('expF').onsubmit=e=>{e.preventDefault();const n=$('expN').value.trim(),a=+$('expA').value;if(n&&a){S.exp.push({n,a,c:$('expC').value});$('expN').value=$('expA').value='';render()}};
 $('bookF').onsubmit=e=>{e.preventDefault();const w=$('bW').value.trim();if(!w)return;S.books.push({type:$('bT').value,where:w,when:$('bD').value.replace('T',' '),people:$('bP').value||1,ok:false});$('bW').value='';render()};
@@ -254,8 +259,8 @@ const findTask=q=>{q=String(q??'').trim();const i=/^\d+$/.test(q)?+q:S.tasks.fin
 const LISTS={tasks:'المهام',exp:'المصاريف',books:'الحجوزات',cart:'السلة',mem:'الذاكرة'};
 const obj=(p,r=[])=>({type:'object',properties:p,required:r});
 const tools=[
- {name:'get_overview',description:'اقرأ حالة المستخدم كاملة (الميزانية، المهام بأرقامها، المصاريف، البريد المعروض، الحجوزات، السلة، الذاكرة). استخدمها قبل أي تحليل أو قرار.',inputSchema:obj({}),execute:()=>JSON.stringify({income:S.income,spent:spent(),left:S.income-spent(),tasks:S.tasks.map((t,i)=>({i,t:t.t,done:t.d})),expenses:S.exp.map((e,i)=>({i,...e})),mail:mailList().map(({f,s,c,tid})=>({from:f,subject:s,cat:c,thread_id:tid})),bookings:S.books.map((b,i)=>({i,...b})),cart:S.cart.map((c,i)=>({i,...c})),memory:S.mem})},
- {name:'add_task',description:'أضف مهمة',inputSchema:obj({title:{type:'string'}},['title']),execute:({title})=>{S.tasks.push({t:String(title),d:false});render();act('مهمة: '+title);return 'تم'}},
+ {name:'get_overview',description:'اقرأ حالة المستخدم كاملة (الميزانية، المهام بأرقامها، المصاريف، البريد المعروض، الحجوزات، السلة، الذاكرة). استخدمها قبل أي تحليل أو قرار.',inputSchema:obj({}),execute:()=>JSON.stringify({income:S.income,spent:spent(),left:S.income-spent(),tasks:S.tasks.map((t,i)=>({i,t:t.t,done:t.d,due:t.due||null})),today:today(),latest_brief:BRIEF||null,expenses:S.exp.map((e,i)=>({i,...e})),mail:mailList().map(({f,s,c,tid})=>({from:f,subject:s,cat:c,thread_id:tid})),bookings:S.books.map((b,i)=>({i,...b})),cart:S.cart.map((c,i)=>({i,...c})),memory:S.mem})},
+ {name:'add_task',description:'أضف مهمة، ومعها due بصيغة YYYY-MM-DD إذا لها موعد (للتذكير اليومي)',inputSchema:obj({title:{type:'string'},due:{type:'string'}},['title']),execute:({title,due})=>{const t={t:String(title),d:false};if(/^\d{4}-\d{2}-\d{2}$/.test(due||''))t.due=due;S.tasks.push(t);render();act('مهمة: '+title+(t.due?' — '+t.due:''));return 'تم'}},
  {name:'complete_task',description:'علّم مهمة كمنجزة (برقمها أو جزء من نصها)',inputSchema:obj({task:{type:'string'}},['task']),execute:({task})=>{const i=findTask(task);if(i<0)throw new Error('ما لقيت المهمة');S.tasks[i].d=true;render();act('أنجزت: '+S.tasks[i].t);return 'تم'}},
  {name:'add_expense',description:'سجّل مصروفاً بالدينار',inputSchema:obj({name:{type:'string'},amount:{type:'number'},category:{type:'string',enum:['أكل','مواصلات','فواتير','تسوق','ترفيه','أخرى']}},['name','amount']),execute:({name,amount,category})=>{if(!(+amount>0))throw new Error('مبلغ غير صحيح');S.exp.push({n:String(name),a:+amount,c:category||'أخرى'});render();act(`مصروف ${name}: ${kd(amount)}`);return 'المتبقي '+(S.income-spent())}},
  {name:'set_income',description:'عدّل الدخل الشهري بالدينار',inputSchema:obj({amount:{type:'number'}},['amount']),execute:({amount})=>{S.income=+amount||0;render();act('الدخل: '+kd(S.income));return 'تم'}},
@@ -282,6 +287,7 @@ const sysPrompt=()=>`${BASE}
 - اختم بسطر أو سطرين: شنو سويت، وشنو الخطوة الجاية المقترحة.
 اليوم ${new Date().toLocaleDateString('ar-KW',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} والساعة ${new Date().toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'})}.
 Gmail ${MCP?'متاح':'غير متاح في هذا العرض'}.
+عندك ملخص صباحي تلقائي يومي يقرأ المهام اللي لها due. إذا المستخدم يبي تذكير بشي، سوّ مهمة بموعد.
 ذاكرتك عن المستخدم: ${S.mem.length?S.mem.map(m=>'- '+m).join('\n'):'(فاضية)'}`;
 let busy=false;
 async function send(text){
@@ -301,6 +307,18 @@ $('newChat').onclick=()=>{S.chat=[];chat.textContent='';hello();save()};
 const hello=()=>bubble('هلا! أنا وكيلك. أخطط وأنفّذ: أقرأ بريدك، أسوي مهام، أتابع ميزانيتك، أجهّز ردود وحجوزات وسلة — وأسألك قبل أي شي يطلع برّا. شنو تبي اليوم؟','ai');
 [['ملخص يومي','سوّ لي ملخص يومي: شوف المهام والميزانية وآخر بريدي الغير مقروء، وقول لي أهم 3 أشياء أسويها اليوم.'],['حوّل بريدي لمهام','شوف إيميلاتي الغير مقروءة آخر 3 أيام، وأي إيميل يحتاج مني إجراء سوّ له مهمة.'],['رد على آخر إيميل مهم','دوّر آخر إيميل مهم يحتاج رد، اقرأه، وجهّز لي مسودة رد مناسبة.'],['راجع مصاريفي','حلّل مصاريفي مقابل دخلي، وإذا في بند عالي اقترح خطة وسوّ لي مهمة متابعة.'],['سجّل مصروف 8 دينار عشاء'],['احجز لي مطعم بكرة 8 بالليل لـ 4']].forEach(([t,p])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(p||t);$('chips').appendChild(b)});
 if(S.chat.length)S.chat.slice(-12).forEach(m=>bubble(m.content,m.role==='user'?'me':'ai'));else hello();
+
+/* ---------- مزامنة مع الوكيل الخلفي (ملخص الصباح اليومي) ---------- */
+let DB=null,BRIEF='',lastSync='',syncT=0;
+const snapshot=()=>JSON.stringify({tasks:S.tasks,income:S.income,spent:spent(),expenses:S.exp.slice(-60),bookings:S.books,cart:S.cart,memory:S.mem});
+function queueSync(){if(!DB)return;clearTimeout(syncT);syncT=setTimeout(async()=>{const s=snapshot();if(s===lastSync)return;try{await DB.doc('sync/state').set({json:s,updatedAt:new Date().toISOString()});lastSync=s}catch(e){}},2500)}
+if(window.claude?.use)claude.use('db').then(db=>{DB=db;if(!db){$('briefN').textContent='الملخص اليومي يظهر عند فتح التطبيق داخل Claude.';return}
+  queueSync();
+  const tm=setTimeout(()=>{$('briefN').textContent='ما قدرت أوصل للملخص الآن — بيظهر لما يتصل.'},10000);
+  db.collection('briefs').orderBy('date','desc').limit(1).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);$('briefN').textContent=''}
+    const d=s.docs[0]?.data();if(d){BRIEF=String(d.text||'');$('briefT').textContent=BRIEF;$('briefN').textContent='ملخص '+String(d.date||'')+(String(d.date)===today()?' (اليوم)':'')}},
+    ()=>{clearTimeout(tm);$('briefN').textContent='تعذّر جلب الملخص.'});
+});
 
 /* إدخال صوتي */
 if(window.claude?.use)claude.use('dictation').then(d=>{if(!d)return;const mb=$('micB');mb.hidden=false;let on=false,base='';
