@@ -710,12 +710,12 @@ const BIO=()=>window.WAKEELI_NATIVE?window.Capacitor?.Plugins?.BiometricAuthNati
 const lockOn=()=>{try{return localStorage.getItem('wakeeli.lock')==='1'}catch(e){return false}};
 let lockedAt=0,unlocking=false;
 async function unlock(){const B=BIO();if(!B||unlocking)return;unlocking=true;
-  try{await B.internalAuthenticate({reason:L('افتح وكيلي','Unlock Wakeeli'),androidTitle:L('وكيلي','Wakeeli'),androidSubtitle:L('أكّد إنه أنت','Confirm it is you'),cancelTitle:L('إلغاء','Cancel'),allowDeviceCredential:true,iosFallbackTitle:L('استخدم الرمز','Use passcode')});
+  try{await B.internalAuthenticate({reason:L('افتح وكيلي','Unlock Wakeeli'),androidTitle:L('وكيلي','Wakeeli'),androidSubtitle:L('أكّد إنه أنت','Confirm it is you'),cancelTitle:L('إلغاء','Cancel'),allowDeviceCredential:true,androidConfirmationRequired:false,iosFallbackTitle:L('استخدم الرمز','Use passcode')});
     document.documentElement.classList.remove('locked');$('lockS').hidden=true}catch(e){$('lockN').textContent=L('ما انفتح. جرّب مرة ثانية.','Not unlocked. Try again.')}unlocking=false}
-function lockNow(){if(!lockOn()||!BIO())return;document.documentElement.classList.add('locked');$('lockS').hidden=false;$('lockN').textContent='';unlock()}
+function lockNow(){if(!lockOn()||!BIO())return;document.documentElement.classList.add('locked');$('lockS').hidden=false;$('lockN').textContent='';requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(unlock,60)))}
 $('lockB').onclick=unlock;
 if(window.WAKEELI_NATIVE){const B=BIO();if(B)B.checkBiometry().then(r=>{if(!r.isAvailable&&!r.deviceIsSecure)return;$('secC').hidden=false;$('lockCk').checked=lockOn();if(lockOn())lockNow();else document.documentElement.classList.remove('locked')}).catch(()=>document.documentElement.classList.remove('locked'));else document.documentElement.classList.remove('locked');
-  $('lockCk').onchange=async e=>{if(e.target.checked){try{await BIO().internalAuthenticate({reason:L('فعّل القفل','Turn on the lock'),allowDeviceCredential:true});localStorage.setItem('wakeeli.lock','1')}catch(x){e.target.checked=false}}else{try{localStorage.setItem('wakeeli.lock','0')}catch(x){}}};
+  $('lockCk').onchange=async e=>{if(e.target.checked){try{await BIO().internalAuthenticate({reason:L('فعّل القفل','Turn on the lock'),allowDeviceCredential:true,androidConfirmationRequired:false});localStorage.setItem('wakeeli.lock','1')}catch(x){e.target.checked=false}}else{try{localStorage.setItem('wakeeli.lock','0')}catch(x){}}};
   const APP=window.Capacitor?.Plugins?.App;
   /* يقفل إذا رجعت للتطبيق بعد أكثر من دقيقة */
   APP?.addListener('appStateChange',({isActive})=>{if(!isActive)lockedAt=Date.now();else if(lockedAt&&Date.now()-lockedAt>60000)lockNow()});
@@ -1176,6 +1176,7 @@ const VOICE={ms:0,at:0,lvl:0,
   let t=0,energy=.35,last=performance.now();
   function proj(x,y,z,R,ox,oy){const f=3.2/(3.2+z);return[ox+x*R*f,oy+y*R*f,f]}
   function frame(now){
+    if(document.documentElement.classList.contains('locked')){last=now;setTimeout(()=>requestAnimationFrame(frame),300);return}
     const dt=Math.min(.05,(now-last)/1000);last=now;
     const vl=Math.max(VOICE.tick(now),ME.tick());const target=ORB.state==='think'?1:ORB.state==='listen'?.5+vl*.7:ORB.state==='speak'?.6+vl*.6:.35;energy+=(target-energy)*Math.min(1,dt*(ORB.state==='speak'||ORB.state==='listen'?10:3));
     t+=dt*(RM.matches?.15:(.5+energy*1.6));
