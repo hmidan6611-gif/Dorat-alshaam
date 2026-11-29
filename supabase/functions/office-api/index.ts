@@ -1,5 +1,5 @@
 // Server side of the standalone office (GitHub Pages + Supabase).
-// Holds the secrets (ANTHROPIC_API_KEY, COMPOSIO_API_KEY): they are set in Supabase → Edge Functions → Secrets,
+// Holds the secrets (ANTHROPIC_API_KEY, COMPOSIO_API_KEY, ELEVENLABS_API_KEY): they are set in Supabase → Edge Functions → Secrets,
 // never in the page. Every call needs a signed-in user; optional ALLOWED_EMAILS limits who may use the paid APIs,
 // and DAILY_REQUEST_LIMIT caps requests per user per day.
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
@@ -17,7 +17,7 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 
 // only what the office uses
 const TOOLKITS = new Set(["gmail", "googledrive", "googlecalendar", "slack"]);
-const SLUGS = new Set(["GMAIL_SEND_EMAIL", "GMAIL_FETCH_EMAILS", "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT", "GOOGLECALENDAR_CREATE_EVENT", "GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS", "SLACK_SEND_MESSAGE"]);
+const SLUGS = new Set(["GMAIL_SEND_EMAIL", "GMAIL_FETCH_EMAILS", "GMAIL_FETCH_MESSAGE_BY_THREAD_ID", "GMAIL_CREATE_EMAIL_DRAFT", "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT", "GOOGLECALENDAR_CREATE_EVENT", "GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS", "SLACK_SEND_MESSAGE"]);
 const EFFORT: Record<string, string> = { quick: "low", default: "medium", complex: "high" };
 
 Deno.serve(async (req) => {
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   let body: Record<string, any>;
   try { body = await req.json(); } catch { return json({ code: "bad_request" }, 400); }
 
-  if (body.route === "status") return json({ ai: !!env("ANTHROPIC_API_KEY") && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, permitted });
+  if (body.route === "status") return json({ ai: !!env("ANTHROPIC_API_KEY") && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!env("ELEVENLABS_API_KEY") && permitted, permitted });
   if (!permitted) return json({ code: "not_granted", message: "حسابك غير مسموح له باستخدام الذكاء والخدمات في هذا المكتب." }, 403);
   const cap = Number(env("DAILY_REQUEST_LIMIT")) || 300;
   const { data: ok, error } = await admin.rpc("bump_usage", { p_user: user.id, p_cap: cap });
@@ -41,6 +41,7 @@ Deno.serve(async (req) => {
 
   if (body.route === "sample") return sample(body);
   if (body.route === "composio") return composio(user.id, body);
+  if (body.route === "tts") return tts(body);
   return json({ code: "bad_request" }, 400);
 });
 
@@ -105,4 +106,25 @@ async function composio(userId: string, body: Record<string, any>) {
   } catch (e: any) {
     return json({ code: "tool_error", message: String(e?.message || e).slice(0, 300) }, 502);
   }
+}
+
+/** Voice (وكيلي): ElevenLabs text to speech, returned as MP3 bytes. The voice is chosen in Supabase secrets
+ *  (ELEVENLABS_VOICE_ID, e.g. a Gulf/Kuwaiti voice from the ElevenLabs voice library), so the page never holds a key. */
+async function tts(body: Record<string, any>) {
+  const key = env("ELEVENLABS_API_KEY");
+  if (!key) return json({ code: "capability_disabled", message: "مفتاح ElevenLabs غير مضبوط في الخادم." }, 503);
+  const text = String(body.text || "").trim().slice(0, 2000);
+  if (!text) return json({ code: "bad_request" }, 400);
+  const voice = env("ELEVENLABS_VOICE_ID") || "JBFqnCBsd6RMkjVDRZzb";
+  const model = env("ELEVENLABS_MODEL") || "eleven_multilingual_v2";
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
+    method: "POST",
+    headers: { "xi-api-key": key, "content-type": "application/json", accept: "audio/mpeg" },
+    body: JSON.stringify({ text, model_id: model, ...(/v2_5|v3/.test(model) ? { language_code: "ar" } : {}), voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true } }),
+  });
+  if (!r.ok) {
+    const msg = (await r.text()).slice(0, 300);
+    return json({ code: r.status === 429 ? "rate_limited" : r.status === 401 ? "capability_disabled" : "upstream_error", message: msg }, r.status === 429 ? 429 : 502);
+  }
+  return new Response(r.body, { headers: { ...CORS, "content-type": "audio/mpeg", "cache-control": "no-store" } });
 }

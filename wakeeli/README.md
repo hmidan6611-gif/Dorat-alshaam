@@ -1,0 +1,33 @@
+# وكيلي
+
+A personal AI agent app in Arabic (Kuwaiti dialect): an agent chat that plans and acts with tools, memory,
+tasks with due dates, budget, Gmail (read and drafts after approval), bookings, shopping cart, a daily morning brief,
+voice input and output, and a glowing orb that moves with the voice.
+
+One file, `index.html`, runs in two places:
+
+| | Inside claude.ai (artifact) | Standalone site (GitHub Pages) |
+| --- | --- | --- |
+| Claude | the viewer's Claude (`sample`) | `office-api` → Anthropic API |
+| Gmail | the viewer's Gmail connector | Composio, connected per signed-in user |
+| Voice out | Claude's voice (standard Arabic) | ElevenLabs, voice set on the server |
+| Voice in | Claude dictation | browser speech recognition (`ar-KW`) |
+| Orb and voice | simulated rhythm | real loudness of the agent's voice and the microphone |
+| Data | artifact database + browser storage | Supabase `docs` table under `data/users/<id>/` |
+
+`standalone.js` is loaded before the app's script. On `*.github.io` (or with `?standalone`) it shows a login and
+provides the same `window.claude.use(...)` backed by Supabase; anywhere else it does nothing.
+
+## Standalone setup
+
+Uses the same Supabase project and `office-api` function as `ai-office` (`supabase/functions/office-api`).
+Secrets in Supabase → Edge Functions → Secrets (never in the page):
+
+- `ANTHROPIC_API_KEY`, `COMPOSIO_API_KEY` (already used by ai-office), `ALLOWED_EMAILS`, optional `DAILY_REQUEST_LIMIT`
+- `ELEVENLABS_API_KEY`: ElevenLabs key with text-to-speech access
+- `ELEVENLABS_VOICE_ID`: the voice id of a Gulf/Kuwaiti voice from the ElevenLabs voice library
+- optional `ELEVENLABS_MODEL` (default `eleven_multilingual_v2`; `eleven_v3` also sends `language_code: ar`)
+
+The page is served from GitHub Pages at `/wakeeli/` once this folder is on the branch Pages publishes.
+
+The daily morning brief (scheduled task) writes to the artifact database, so it shows inside claude.ai only.

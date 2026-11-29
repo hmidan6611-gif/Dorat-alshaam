@@ -1,0 +1,332 @@
+// «وكيلي» outside claude.ai (GitHub Pages): provides the same window.claude.use(...) the app uses inside Claude,
+// backed by the existing Supabase project and its `office-api` function (Claude, Composio, ElevenLabs keys live there).
+// Inside claude.ai this file does nothing. It is a classic script so window.claude exists before the app's script runs.
+(function () {
+  'use strict';
+  var C = {
+    supabaseUrl: 'https://kurlpqljtslbuqlqymoi.supabase.co',
+    publishableKey: 'sb_publishable_AAVetEqcMYc70mYZATnyzQ_HT5c_eXM',
+    fn: 'https://kurlpqljtslbuqlqymoi.supabase.co/functions/v1/office-api',
+  };
+  var onOwnSite = /\.github\.io$/i.test(location.hostname) || new URLSearchParams(location.search).has('standalone');
+  if (!onOwnSite || window.claude) return;
+
+  window.WAKEELI_STANDALONE = true;
+  var resolveReady, caps = {};
+  var ready = new Promise(function (r) { resolveReady = r; });
+  window.claude = { use: async function (name) { await ready; return caps[name] || null; } };
+  boot().then(function (c) { Object.assign(caps, c); resolveReady(); })
+    .catch(function (err) { console.error(err); notice('تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حدّث الصفحة.'); resolveReady(); });
+
+  async function boot() {
+    var mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
+    var sb = mod.createClient(C.supabaseUrl, C.publishableKey, { auth: { persistSession: true, autoRefreshToken: true } });
+    var session = (await sb.auth.getSession()).data.session;
+    if (!session) session = await loginScreen(sb);
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') location.reload(); });
+    var user = session.user;
+    window.WAKEELI_ACCOUNT = { email: user.email || '', signOut: function () { return sb.auth.signOut(); } };
+    var fn = makeFn(sb);
+    var status = {};
+    try { var r = await fn('status'); status = r.ok ? await r.json() : {}; } catch (e) { status = {}; }
+    if (status.permitted === false) notice('حسابك غير مسموح له باستخدام الذكاء والخدمات. اطلب إضافة بريدك إلى ALLOWED_EMAILS.');
+    window.WAKEELI_CONNECT = async function (toolkit) {
+      var r = await fn('composio', { action: 'connect', toolkit: toolkit });
+      if (!r.ok) throw await errOf(r);
+      var j = await r.json(); return j.redirect_url;
+    };
+    return {
+      db: makeDb(sb, user.id),
+      user: { id: async function () { return user.id; }, me: async function () { return { id: user.id, name: (user.email || '').split('@')[0] }; }, isOwner: async function () { return true; }, canEdit: async function () { return true; }, can: async function () { return true; }, profiles: async function (ids) { return Object.fromEntries(ids.map(function (i) { return [i, { id: i, name: '' }]; })); } },
+      sample: status.ai ? makeSample(fn) : null,
+      mcp: status.composio ? makeMcp(fn) : null,
+      tts: status.tts ? makeTts(fn) : null,
+      dictation: makeDictation(),
+    };
+  }
+
+  function makeFn(sb) {
+    return async function (route, body, signal) {
+      var s = (await sb.auth.getSession()).data.session;
+      return fetch(C.fn, { method: 'POST', signal: signal, headers: { 'content-type': 'application/json', apikey: C.publishableKey, authorization: 'Bearer ' + ((s && s.access_token) || '') }, body: JSON.stringify(Object.assign({ route: route }, body || {})) });
+    };
+  }
+  async function errOf(r, fallback) {
+    var e = {}; try { e = await r.json(); } catch (x) { /* not json */ }
+    return { code: e.code || (r.status === 429 ? 'rate_limited' : fallback || 'unavailable'), message: e.message || ('HTTP ' + r.status) };
+  }
+
+  /* ---------------- database: the app's paths live under data/users/<uid>/ (row-level security) */
+  function makeDb(sb, uid) {
+    var base = 'data/users/' + uid + '/';
+    var fail = function (e) { throw { code: 'unavailable', message: (e && e.message) || 'db error' }; };
+    var split = function (p) { var i = p.lastIndexOf('/'); return [base + p.slice(0, i), p.slice(i + 1)]; };
+    var meta = { fromCache: false, hasPendingWrites: false };
+    function docRef(path) {
+      var s = split(path), col = s[0], id = s[1];
+      return {
+        id: id, path: path,
+        get: async function () { var q = await sb.from('docs').select('data').eq('col', col).eq('id', id).maybeSingle(); if (q.error) fail(q.error); return { id: id, exists: !!q.data, data: function () { return q.data ? q.data.data : undefined; }, metadata: meta }; },
+        set: async function (data) { var q = await sb.from('docs').upsert({ col: col, id: id, owner: uid, data: data, updated_at: new Date().toISOString() }); if (q.error) fail(q.error); },
+        update: async function (patch) { var cur = (await this.get()).data() || {}; return this.set(Object.assign({}, cur, patch)); },
+        delete: async function () { var q = await sb.from('docs').delete().eq('col', col).eq('id', id); if (q.error) fail(q.error); },
+      };
+    }
+    function query(colPath, order, lim) {
+      var col = base + colPath;
+      return {
+        path: colPath,
+        doc: function (id) { return docRef(colPath + '/' + id); },
+        orderBy: function (f, dir) { return query(colPath, { f: f, dir: dir || 'asc' }, lim); },
+        limit: function (n) { return query(colPath, order, n); },
+        get: async function () {
+          var q = await sb.from('docs').select('id,data').eq('col', col).limit(1000);
+          if (q.error) fail(q.error);
+          var rows = q.data.map(function (r) { return { id: r.id, exists: true, data: function () { return r.data; }, metadata: meta }; });
+          if (order) rows.sort(function (a, b) { var x = a.data()[order.f], y = b.data()[order.f]; var c = x < y ? -1 : x > y ? 1 : 0; return order.dir === 'desc' ? -c : c; });
+          if (lim) rows = rows.slice(0, lim);
+          return { docs: rows, size: rows.length, empty: !rows.length, metadata: meta, docChanges: function () { return []; } };
+        },
+        onSnapshot: function (next, onErr) {
+          var stop = false, self = this;
+          var tick = async function () { if (stop) return; try { next(await self.get()); } catch (e) { if (onErr) onErr(e); } if (!stop) setTimeout(tick, 30000); };
+          tick();
+          return function () { stop = true; };
+        },
+      };
+    }
+    return { doc: docRef, collection: function (p) { return query(p); } };
+  }
+
+  /* ---------------- Claude through office-api (streams NDJSON; runs the page's tools between rounds) */
+  function makeSample(fn) {
+    var dec = new TextDecoder();
+    async function sample(input, opts) {
+      opts = opts || {};
+      var messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input.map(function (m) { return { role: m.role, content: m.content }; });
+      var tools = Array.isArray(opts.tools) ? opts.tools : [];
+      var defs = tools.map(function (t) { return { name: t.name, description: t.description, input_schema: t.inputSchema || { type: 'object', properties: {} } }; });
+      var all = '';
+      for (var round = 0; round < 10; round++) {
+        var r;
+        try { r = await fn('sample', { messages: messages, tools: defs, tier: opts.modelTier || 'default' }, opts.signal); }
+        catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'unavailable', message: String((e && e.message) || e), text: all || undefined }; }
+        if (!r.ok) { var er = await errOf(r); er.text = all || undefined; throw er; }
+        var prefix = all ? all + '\n\n' : '', buf = '', roundText = '', fin = null, reader = r.body.getReader();
+        for (;;) {
+          var chunk = await reader.read(); if (chunk.done) break;
+          buf += dec.decode(chunk.value, { stream: true });
+          var i;
+          while ((i = buf.indexOf('\n')) >= 0) {
+            var line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue;
+            var o = JSON.parse(line);
+            if (typeof o.t === 'string') { roundText += o.t; if (opts.onText) opts.onText({ text: prefix + roundText, delta: o.t }); }
+            else if (o.final) fin = o.final;
+            else if (o.error) throw Object.assign({}, o.error, { text: (prefix + roundText) || undefined });
+          }
+        }
+        if (!fin) throw { code: 'unavailable', message: 'انقطع الرد.', text: (prefix + roundText) || undefined };
+        if (roundText) all = prefix + roundText;
+        if (fin.stop_reason !== 'tool_use' || !tools.length) {
+          if (!all.trim()) throw { code: 'empty_completion', message: 'empty' };
+          return { text: all, truncated: fin.stop_reason === 'max_tokens' };
+        }
+        messages = messages.concat([{ role: 'assistant', content: fin.content }]);
+        var uses = fin.content.filter(function (b) { return b.type === 'tool_use'; });
+        var results = await Promise.all(uses.map(async function (u) {
+          var t = tools.find(function (x) { return x.name === u.name; });
+          try {
+            if (!t) throw new Error('Unknown tool');
+            var out = await t.execute(u.input || {});
+            return { type: 'tool_result', tool_use_id: u.id, content: typeof out === 'string' ? out : JSON.stringify(out == null ? null : out) };
+          } catch (e) { return { type: 'tool_result', tool_use_id: u.id, content: 'Error: ' + ((e && e.message) || String(e)), is_error: true }; }
+        }));
+        messages.push({ role: 'user', content: results });
+      }
+      throw { code: 'unavailable', message: 'too many tool rounds', text: all || undefined };
+    }
+    sample.json = async function (prompt, opts) {
+      var res = await sample(typeof prompt === 'string' ? prompt + '\n\nأعد JSON فقط بلا أي نص قبله أو بعده.' : prompt, opts);
+      var text = res.text, tryP = function (s) { try { return JSON.parse(s); } catch (e) { return undefined; } };
+      var v = tryP(text.trim());
+      if (v === undefined) { var m = text.match(/```(?:json)?\s*([\s\S]*?)```/); if (m) v = tryP(m[1]); }
+      if (v === undefined) { var a = text.search(/[[{]/), b = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']')); if (a >= 0 && b > a) v = tryP(text.slice(a, b + 1)); }
+      if (v === undefined) throw { code: 'invalid_json', message: 'invalid json', text: text };
+      return v;
+    };
+    sample.limits = async function () { return { tools: { maxCount: 12 } }; };
+    return sample;
+  }
+
+  /* ---------------- Gmail through Composio on the server (same call shapes as the Gmail connector) */
+  function makeMcp(fn) {
+    var threadOf = {};
+    var call = async function (body) { var r = await fn('composio', body); if (!r.ok) throw await errOf(r, 'tool_error'); return r.json(); };
+    var exec = async function (slug, args) {
+      var r = await call({ action: 'execute', slug: slug, arguments: args });
+      if (!r.successful) {
+        var msg = String(r.error || 'failed');
+        if (/connect|auth|account|not found for user/i.test(msg)) {
+          var url = ''; try { url = await window.WAKEELI_CONNECT('gmail'); } catch (e) { /* no link */ }
+          throw { code: 'server_not_connected', message: 'Gmail غير مربوط بعد.', connectUrl: url };
+        }
+        throw { code: 'tool_error', message: msg };
+      }
+      return r.data || {};
+    };
+    var pick = function (o, keys) { for (var k = 0; k < keys.length; k++) { var v = keys[k].split('.').reduce(function (x, p) { return x == null ? x : x[p]; }, o); if (v) return v; } return ''; };
+    var list = function (d) { return d.messages || (d.response_data && d.response_data.messages) || []; };
+    return {
+      listTools: async function () { return { servers: [{ server: 'Gmail', authStatus: 'unknown', tools: [] }] }; },
+      callTool: async function (server, tool, input) {
+        input = input || {};
+        if (server !== 'Gmail') throw { code: 'server_not_connected', message: server + ' غير متاح في النسخة المستقلة.' };
+        if (tool === 'search_threads') {
+          var d = await exec('GMAIL_FETCH_EMAILS', { query: input.query || 'in:inbox', max_results: input.pageSize || 15, verbose: false, include_payload: false });
+          return { payload: { threads: list(d).map(function (m) {
+            var tid = pick(m, ['threadId', 'thread_id']), mid = pick(m, ['messageId', 'id']);
+            if (mid && tid) threadOf[mid] = tid;
+            return { id: tid || mid, messages: [{ id: mid, threadId: tid, sender: pick(m, ['sender', 'from']), subject: pick(m, ['subject']), snippet: pick(m, ['preview.body', 'snippet']) }] };
+          }) } };
+        }
+        if (tool === 'get_thread') {
+          var t = await exec('GMAIL_FETCH_MESSAGE_BY_THREAD_ID', { thread_id: String(input.threadId || '') });
+          return { payload: { messages: list(t).map(function (m) {
+            var mid = pick(m, ['messageId', 'id']); if (mid) threadOf[mid] = String(input.threadId || '');
+            return { id: mid, sender: pick(m, ['sender', 'from']), toRecipients: [pick(m, ['to'])].filter(Boolean), subject: pick(m, ['subject']), date: pick(m, ['messageTimestamp', 'date']), plaintextBody: pick(m, ['messageText', 'preview.body', 'snippet']) };
+          }) } };
+        }
+        if (tool === 'create_draft') {
+          var to = input.to || [];
+          var args = { recipient_email: to[0] || '', extra_recipients: to.slice(1), subject: input.subject || '', body: input.body || '' };
+          // a reply stays in its thread only when no subject is set
+          if (input.replyToMessageId && threadOf[input.replyToMessageId]) { args.thread_id = threadOf[input.replyToMessageId]; delete args.subject; }
+          var dr = await exec('GMAIL_CREATE_EMAIL_DRAFT', args);
+          return { payload: { id: pick(dr, ['id', 'response_data.id']) } };
+        }
+        throw { code: 'not_in_manifest', message: tool };
+      },
+    };
+  }
+
+  /* ---------------- Voice: ElevenLabs MP3 from the server, played through Web Audio so the orb gets real levels */
+  function makeTts(fn) {
+    var ctx = null, an = null, buf = null, src = null, current = null, rate = 1, startAt = 0, timer = 0;
+    var stH = new Set(), posH = new Set(), state = 'idle';
+    var emit = function (s, reason) { state = s; stH.forEach(function (h) { h(reason ? { state: s, reason: reason } : { state: s }); }); };
+    var ensure = function () {
+      if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); an = ctx.createAnalyser(); an.fftSize = 512; an.connect(ctx.destination); buf = new Float32Array(an.fftSize); }
+      if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+    };
+    // unlock audio on the first touch or key (Safari needs a gesture)
+    var unlock = function () { try { ensure(); } catch (e) { /* no audio */ } };
+    addEventListener('pointerdown', unlock, { once: true, capture: true });
+    addEventListener('keydown', unlock, { once: true, capture: true });
+    var end = function (reason) {
+      clearInterval(timer);
+      if (src) { try { src.onended = null; src.stop(); } catch (e) { /* stopped */ } src = null; }
+      var c = current; current = null; emit('idle', reason);
+      return c;
+    };
+    var api = {
+      speak: async function (what, opts) {
+        opts = opts || {};
+        var text = typeof what === 'string' ? what : (what || []).map(function (l) { return l.text; }).join('\n');
+        var prev = end('replaced'); if (prev) prev.rej({ code: 'stopped', reason: 'replaced' });
+        ensure(); emit('starting');
+        var r = await fn('tts', { text: text });
+        if (!r.ok) { var e = await errOf(r); emit('idle', 'error'); throw e; }
+        var audio = await ctx.decodeAudioData(await r.arrayBuffer());
+        return new Promise(function (res, rej) {
+          src = ctx.createBufferSource(); src.buffer = audio; src.playbackRate.value = +(opts.rate || rate) || 1; src.connect(an);
+          current = { res: res, rej: rej };
+          src.onended = function () { var c = end('completed'); if (c) c.res({ playedMs: audio.duration * 1000 }); };
+          startAt = ctx.currentTime; src.start();
+          emit('speaking');
+          timer = setInterval(function () { var ms = (ctx.currentTime - startAt) * 1000; posH.forEach(function (h) { h({ ms: ms, line: 0 }); }); }, 100);
+        });
+      },
+      add: function (what, opts) { return api.speak(what, opts); },
+      stop: async function () { var c = end('viewer_stopped'); if (c) c.rej({ code: 'stopped', reason: 'viewer_stopped' }); },
+      pause: async function () { if (ctx && state === 'speaking') { await ctx.suspend(); emit('paused'); } },
+      resume: async function () { if (ctx && state === 'paused') { await ctx.resume(); emit('speaking'); } },
+      setRate: async function (r) { rate = +r || 1; if (src) src.playbackRate.value = rate; },
+      active: function () { return state !== 'idle'; },
+      voices: async function () { return ['buttery']; },
+      languages: async function () { return ['ar']; },
+      onState: function (h) { stH.add(h); return function () { stH.delete(h); }; },
+      onLine: function () { return function () {}; },
+      onPosition: function (h) { posH.add(h); return function () { posH.delete(h); }; },
+      /** 0..1 loudness of what is playing now (only in the standalone site) */
+      level: function () { if (!an || state !== 'speaking') return 0; an.getFloatTimeDomainData(buf); var s = 0; for (var i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.sqrt(s / buf.length); },
+      standalone: true,
+    };
+    return api;
+  }
+
+  /* ---------------- Dictation: the browser's speech recognition in Kuwaiti Arabic */
+  function makeDictation() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+    var rec = null, pH = new Set(), fH = new Set(), sH = new Set(), stopRes = null;
+    var emit = function (set, v) { set.forEach(function (h) { h(v); }); };
+    return {
+      start: async function () {
+        if (rec) return;
+        rec = new SR(); rec.lang = 'ar-KW'; rec.continuous = true; rec.interimResults = true;
+        rec.onstart = function () { emit(sH, { state: 'listening' }); };
+        rec.onresult = function (e) {
+          var interim = '';
+          for (var i = e.resultIndex; i < e.results.length; i++) { var t = e.results[i][0].transcript; if (e.results[i].isFinal) emit(fH, { text: t.trim() }); else interim += t; }
+          if (interim) emit(pH, { text: interim.trim() });
+        };
+        rec.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { rec = null; emit(sH, { state: 'idle', reason: 'not_granted' }); } };
+        rec.onend = function () { rec = null; emit(sH, { state: 'idle', reason: 'stopped' }); if (stopRes) { stopRes(); stopRes = null; } };
+        rec.start();
+      },
+      stop: function () { return new Promise(function (res) { if (!rec) return res(); stopRes = res; rec.stop(); }); },
+      onPartial: function (h) { pH.add(h); return function () { pH.delete(h); }; },
+      onFinal: function (h) { fH.add(h); return function () { fH.delete(h); }; },
+      onState: function (h) { sH.add(h); return function () { sH.delete(h); }; },
+    };
+  }
+
+  /* ---------------- screens */
+  function notice(text) {
+    var d = document.createElement('p'); d.className = 'note'; d.setAttribute('role', 'alert');
+    d.style.cssText = 'position:fixed;inset:auto 16px 16px;z-index:50;margin:0;padding:12px 16px;border-radius:14px;background:#2a1552;color:#f1eaff;border:1px solid #5d3a9c';
+    d.textContent = text; document.body.append(d);
+  }
+  function loginScreen(sb) {
+    return new Promise(function (resolve) {
+      var w = document.createElement('div');
+      w.style.cssText = 'position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 70% at 50% 18%,#3a1675,#0e0522 75%)';
+      w.innerHTML = '<form class="card" id="lg" style="width:min(100%,380px);display:grid;gap:10px" novalidate>' +
+        '<h2 style="margin:0;color:#d9c4ff">وكيلي</h2><p class="note" style="margin:0">سجّل الدخول بحساب مكتبك. بياناتك محفوظة في حسابك ولا يراها غيرك.</p>' +
+        '<input id="lgE" type="email" dir="ltr" autocomplete="email" placeholder="البريد الإلكتروني" required>' +
+        '<input id="lgP" type="password" dir="ltr" autocomplete="current-password" placeholder="كلمة المرور" minlength="8" required>' +
+        '<button class="btn" id="lgB" type="submit">دخول</button><button class="btn alt" id="lgU" type="button">حساب جديد</button>' +
+        '<p class="note" id="lgM" role="status" style="margin:0"></p></form>';
+      document.body.append(w);
+      var q = function (id) { return w.querySelector('#' + id); };
+      var msg = function (t) { q('lgM').textContent = t; };
+      var AR = { 'Invalid login credentials': 'البريد أو كلمة المرور غير صحيحة.', 'Email not confirmed': 'فعّل حسابك من الرابط اللي وصلك على بريدك أولاً.', 'User already registered': 'هذا البريد مسجّل. سجّل الدخول بدلاً من ذلك.' };
+      var go = async function (signup) {
+        var email = q('lgE').value.trim(), password = q('lgP').value;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg('اكتب بريداً صحيحاً.');
+        if (password.length < 8) return msg('كلمة المرور 8 أحرف على الأقل.');
+        q('lgB').disabled = q('lgU').disabled = true; msg('لحظة…');
+        try {
+          var res = signup ? await sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: location.origin + location.pathname } }) : await sb.auth.signInWithPassword({ email: email, password: password });
+          if (res.error) throw res.error;
+          if (!res.data.session) { msg('أرسلنا رابط تفعيل إلى بريدك. افتحه ثم ارجع وسجّل الدخول.'); return; }
+          w.remove(); resolve(res.data.session);
+        } catch (err) { msg(AR[err && err.message] || ('تعذّر الدخول: ' + ((err && err.message) || ''))); }
+        finally { q('lgB').disabled = q('lgU').disabled = false; }
+      };
+      q('lg').onsubmit = function (e) { e.preventDefault(); go(false); };
+      q('lgU').onclick = function () { go(true); };
+      setTimeout(function () { q('lgE').focus(); }, 50);
+    });
+  }
+})();
