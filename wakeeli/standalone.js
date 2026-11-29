@@ -40,6 +40,7 @@
     if (status.permitted === false) notice(L('حسابك غير مسموح له باستخدام الذكاء والخدمات. اطلب إضافة بريدك إلى ALLOWED_EMAILS.', 'Your account is not allowed to use AI and services. Ask for your email to be added to ALLOWED_EMAILS.'));
     window.WAKEELI_REMIND = makeReminders(sb, fn, user.id);
     window.WAKEELI_FAMILY = makeFamily(sb, user.id);
+    window.WAKEELI_DOCS = makeDocs(sb, user.id);
     if (status.wa) window.WAKEELI_WA = {
       call: async function (route, body) { var r = await fn(route, body || {}); if (!r.ok) throw await errOf(r); return r.json(); },
       status: function () { return this.call('wa_status'); },
@@ -369,6 +370,23 @@
       add: async function (fid, kind, text, amount, byName) { return ok(await sb.from('family_items').insert({ family_id: fid, kind: kind, text: String(text).slice(0, 120), amount: amount == null ? null : +amount, by_user: uid, by_name: String(byName || '').slice(0, 40) }).select('id').single()); },
       toggle: async function (id, done) { ok(await sb.from('family_items').update({ done: !!done, updated_at: new Date().toISOString() }).eq('id', id)); },
       del: async function (id) { ok(await sb.from('family_items').delete().eq('id', id)); },
+    };
+  }
+
+  /* ---------------- Documents vault: private bucket wakeeli-docs/<uid>/..., rows in public.documents */
+  function makeDocs(sb, uid) {
+    var ok = function (q) { if (q.error) throw { code: 'unavailable', message: q.error.message }; return q.data; };
+    var B = sb.storage.from('wakeeli-docs');
+    return {
+      list: async function () { return ok(await sb.from('documents').select('id,title,kind,expires_on,path,mime,size_bytes,created_at').order('expires_on', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false })); },
+      upload: async function (file, meta) {
+        var ext = (file.name.match(/\.[a-z0-9]{2,5}$/i) || [''])[0].toLowerCase(), path = uid + '/' + crypto.randomUUID() + ext;
+        ok(await B.upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false }));
+        try { return ok(await sb.from('documents').insert({ owner: uid, title: String(meta.title).slice(0, 120), kind: meta.kind, expires_on: meta.expires_on || null, path: path, mime: file.type || '', size_bytes: file.size || 0 }).select('id').single()); }
+        catch (e) { await B.remove([path]); throw e; }
+      },
+      url: async function (path) { return ok(await B.createSignedUrl(path, 300)).signedUrl; },
+      del: async function (id, path) { ok(await B.remove([path])); ok(await sb.from('documents').delete().eq('id', id)); },
     };
   }
 

@@ -6,7 +6,11 @@ with your «وكيلي» account (Supabase), and uses the phone's own features:
 - **Reminders**: scheduled on the phone (local notifications), also when offline. Reminders made on WhatsApp
   or on another device are put on the phone the next time the app opens.
 - **Voice input**: the phone's speech recognition (Kuwaiti Arabic or English).
-- **Receipts**: camera or photo library.
+- **Receipts and documents**: camera or photo library.
+- **Fingerprint / Face ID lock** (Home → الأمان): locks when you leave the app for more than a minute.
+- **Home-screen widget (Android)**: what is left of the budget, today's tasks, and a 🎤 button that opens the
+  agent listening (`wakeeli://voice`). Long-press the home screen → Widgets → وكيلي. An iPhone widget needs a
+  WidgetKit extension added in Xcode; not included yet.
 
 ## Android
 

@@ -10,8 +10,10 @@
     "ios": "node copy-web.mjs && npx cap sync ios && npx cap open ios"
   },
   "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^9.1.2",
     "@capacitor-community/speech-recognition": "7.0.1",
     "@capacitor/android": "7.6.11",
+    "@capacitor/app": "^7.1.2",
     "@capacitor/core": "7.6.11",
     "@capacitor/ios": "7.6.11",
     "@capacitor/local-notifications": "7.0.7"
