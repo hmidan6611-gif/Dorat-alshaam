@@ -182,7 +182,7 @@
       if (v === undefined) throw { code: 'invalid_json', message: 'invalid json', text: text };
       return v;
     };
-    sample.limits = async function () { return { tools: { maxCount: 20 }, images: true }; };
+    sample.limits = async function () { return { tools: { maxCount: 40 }, images: true }; };
     return sample;
   }
 
