@@ -31,4 +31,6 @@ Secrets in Supabase → Edge Functions → Secrets (never in the page):
 
 The page is served from GitHub Pages at `/wakeeli/` once this folder is on the branch Pages publishes.
 
-The daily morning brief (scheduled task) writes to the artifact database, so it shows inside claude.ai only.
+Morning brief: inside claude.ai the 7:00 scheduled task writes it to the artifact database (with a phone notification).
+On the standalone site the page writes it itself the first time it is opened each day after 5:00 Kuwait time
+(tasks, budget, unread Gmail, today's calendar), saved under `data/users/<id>/briefs/<date>`. «حدّث الملخص» rewrites it in both.
