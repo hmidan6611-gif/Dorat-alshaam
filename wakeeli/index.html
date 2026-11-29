@@ -116,6 +116,7 @@ a{color:#d9c4ff}
 .orbw span{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;margin-top:2px}
 .orbw span::before{content:"";width:8px;height:8px;border-radius:50%;background:#7ee08a;box-shadow:0 0 8px #7ee08a}
 .orbw[data-s=think] span::before{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.orbw[data-s=speak] span::before{background:#ff9de2;box-shadow:0 0 8px #ff9de2}
 .orbw[data-s=listen] span::before{background:#c9a8ff;box-shadow:0 0 8px #c9a8ff}
 </style>
 </head>
@@ -137,6 +138,7 @@ a{color:#d9c4ff}
 <main>
 <section id="home" class="on">
   <button class="orbw" id="orbW" type="button" data-s="idle" aria-label="كلّم وكيلك"><canvas id="orb" aria-hidden="true"></canvas><span id="orbS">جاهز</span></button>
+  <div style="text-align:center;margin:-2px 0 12px"><button class="btn alt" id="voiceB" type="button" hidden style="min-height:38px;padding:6px 16px;font-size:14px">🔈 صوت الوكيل: متوقف</button></div>
   <div class="stats">
     <div class="stat"><span>المتبقي</span><strong id="sLeft">0</strong></div>
     <div class="stat"><span>مهام مفتوحة</span><strong id="sTasks">0</strong></div>
@@ -332,7 +334,12 @@ Gmail ${MCP?'متاح':'غير متاح في هذا العرض'}.
 ذاكرتك عن المستخدم: ${S.mem.length?S.mem.map(m=>'- '+m).join('\n'):'(فاضية)'}`;
 let busy=false;
 /* ---------- الكرة المتوهجة: نبض الوكيل (هادئ / يفكّر / يسمع) ---------- */
-const ORB={state:'idle',set(s,label){this.state=s;$('orbS').textContent=label||{idle:'جاهز',think:'يفكّر ويشتغل…',listen:'أسمعك…'}[s];$('orbW').dataset.s=s}};
+const ORB={state:'idle',set(s,label){this.state=s;$('orbS').textContent=label||{idle:'جاهز',think:'يفكّر ويشتغل…',listen:'أسمعك…',speak:'يتكلّم…'}[s];$('orbW').dataset.s=s}};
+/* غلاف صوتي: المنصّة ما تعطي مستوى الصوت، فنولّد نبض مقاطع كلام يمشي فقط والصوت شغّال فعلاً (onPosition) */
+const VOICE={ms:0,at:0,lvl:0,
+  tick(now){const live=ORB.state==='speak'&&now-this.at<350;const ms=this.ms+(live?now-this.at:0);
+    const s=ms/1000,syl=Math.max(0,Math.sin(s*2*Math.PI*4.3+Math.sin(s*1.7)*2)),word=.55+.45*Math.sin(s*2*Math.PI*.9+1),grain=.75+.25*Math.sin(s*37)*Math.sin(s*23);
+    const target=live?Math.min(1,syl*word*grain*1.25):0;this.lvl+=(target-this.lvl)*(target>this.lvl?.45:.18);return this.lvl}};
 (()=>{
   const cv=$('orb'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)');
   let W=0,H=0,DPR=1;
@@ -346,10 +353,10 @@ const ORB={state:'idle',set(s,label){this.state=s;$('orbS').textContent=label||{
   function proj(x,y,z,R,ox,oy){const f=3.2/(3.2+z);return[ox+x*R*f,oy+y*R*f,f]}
   function frame(now){
     const dt=Math.min(.05,(now-last)/1000);last=now;
-    const target=ORB.state==='think'?1:ORB.state==='listen'?.75:.35;energy+=(target-energy)*Math.min(1,dt*3);
+    const vl=VOICE.tick(now);const target=ORB.state==='think'?1:ORB.state==='listen'?.75:ORB.state==='speak'?.6+vl*.6:.35;energy+=(target-energy)*Math.min(1,dt*(ORB.state==='speak'?10:3));
     t+=dt*(RM.matches?.15:(.5+energy*1.6));
     cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
-    const ox=W/2,oy=H/2,R=Math.min(W,H)*.40*(1+Math.sin(t*1.3)*.015*(1+energy*2));
+    const ox=W/2,oy=H/2,R=Math.min(W,H)*.40*(1+Math.sin(t*1.3)*.015*(1+energy*2)+vl*.09);
     cx.globalCompositeOperation='lighter';
     // هالة خلفية
     let g=cx.createRadialGradient(ox,oy,0,ox,oy,Math.min(W,H)*.49);g.addColorStop(0,`rgba(157,92,245,${.28+energy*.2})`);g.addColorStop(1,'rgba(157,92,245,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
@@ -357,7 +364,7 @@ const ORB={state:'idle',set(s,label){this.state=s;$('orbS').textContent=label||{
     for(const k of rings){
       const rz=t*k.sp+k.ph,cA=Math.cos(k.ax),sA=Math.sin(k.ax),cZ=Math.cos(rz),sZ=Math.sin(rz),cY=Math.cos(k.ay),sY=Math.sin(k.ay);
       cx.beginPath();
-      for(let s=0;s<=64;s++){const u=s/64*6.2832;let x=Math.cos(u)*k.r,y=Math.sin(u)*k.r,z=0;
+      const wob=vl*.07;for(let s=0;s<=64;s++){const u=s/64*6.2832,rr=k.r*(1+wob*Math.sin(u*3+t*6+k.ph));let x=Math.cos(u)*rr,y=Math.sin(u)*rr,z=0;
         [y,z]=[y*cA,y*sA];[x,z]=[x*cY+z*sY,-x*sY+z*cY];[x,y]=[x*cZ-y*sZ,x*sZ+y*cZ];
         const[p,q]=proj(x,y,z,R,ox,oy);s?cx.lineTo(p,q):cx.moveTo(p,q)}
       const col=k.amber?'242,166,90':'200,160,255';
@@ -365,7 +372,7 @@ const ORB={state:'idle',set(s,label){this.state=s;$('orbS').textContent=label||{
     }
     cx.shadowBlur=0;
     // النواة
-    const cr=R*.3;
+    const cr=R*(.3+vl*.08);
     g=cx.createRadialGradient(ox,oy,0,ox,oy,cr);g.addColorStop(0,'rgba(255,245,255,.95)');g.addColorStop(.25,`rgba(190,140,255,${.55+energy*.3})`);g.addColorStop(1,'rgba(60,20,120,0)');
     cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,cr,0,6.2832);cx.fill();
     cx.strokeStyle='rgba(230,215,255,.55)';cx.lineWidth=2;cx.beginPath();cx.arc(ox,oy,cr*1.05,0,6.2832);cx.stroke();
@@ -376,7 +383,7 @@ const ORB={state:'idle',set(s,label){this.state=s;$('orbS').textContent=label||{
     if(!RM.matches||ORB.state!=='idle'||!frame.drawn){frame.drawn=true;requestAnimationFrame(frame)}else setTimeout(()=>requestAnimationFrame(frame),400);
   }
   requestAnimationFrame(frame);
-  $('orbW').onclick=()=>{const mb=$('micB');if(!mb.hidden)mb.click();else $('chatI').focus()};
+  $('orbW').onclick=()=>{if(ORB.state==='speak'&&TTS){TTS.stop().catch(()=>{});return}const mb=$('micB');if(!mb.hidden)mb.click();else $('chatI').focus()};
 })();
 
 async function send(text){
@@ -387,7 +394,7 @@ async function send(text){
   const h=S.chat.slice(-20);while(h.length&&h[0].role!=='user')h.shift();
   const msgs=[{role:'user',content:sysPrompt()+'\n\n--- رسالة المستخدم ---\n'+h[0].content},...h.slice(1)];
   try{const r=await AI(msgs,{tools,onText:({text})=>{out.textContent=text||'…';chat.scrollTop=chat.scrollHeight}});
-    out.textContent=r.text||'تم ✓';S.chat.push({role:'assistant',content:r.text||'تم'});S.chat=S.chat.slice(-40)}
+    out.textContent=r.text||'تم ✓';sayReply(r.text);S.chat.push({role:'assistant',content:r.text||'تم'});S.chat=S.chat.slice(-40)}
   catch(err){out.textContent=err.code==='rate_limited'?'ضغط كبير، جرّب بعد شوي.':err.code==='not_granted'?'ما سمحت للوكيل يستخدم Claude. فعّله من الصلاحيات.':'تعذّر الرد الآن.';S.chat.pop()}
   busy=false;ORB.set('idle');$('chatF').querySelector('.btn:not(.mic)').disabled=false;render();
 }
@@ -407,6 +414,17 @@ if(window.claude?.use)claude.use('db').then(db=>{DB=db;if(!db){$('briefN').textC
   db.collection('briefs').orderBy('date','desc').limit(1).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);$('briefN').textContent=''}
     const d=s.docs[0]?.data();if(d){BRIEF=String(d.text||'');$('briefT').textContent=BRIEF;$('briefN').textContent='ملخص '+String(d.date||'')+(String(d.date)===today()?' (اليوم)':'')}},
     ()=>{clearTimeout(tm);$('briefN').textContent='تعذّر جلب الملخص.'});
+});
+
+/* ---------- صوت الوكيل: يقرأ ردوده، والكرة تتحرك مع كلامه ---------- */
+let TTS=null;
+const voiceOn=()=>{try{return localStorage.getItem('wakeeli.voice')==='1'}catch(e){return false}};
+const paintVoice=()=>{$('voiceB').textContent=voiceOn()?'🔊 صوت الوكيل: يعمل':'🔈 صوت الوكيل: متوقف'};
+function sayReply(text){if(!TTS||!voiceOn()||!text)return;TTS.speak(String(text).replace(/[✓✗•*#]/g,'').slice(0,1900)).catch(err=>{if(err?.code==='not_granted'){$('voiceB').hidden=true;try{localStorage.setItem('wakeeli.voice','0')}catch(e){}}})}
+if(window.claude?.use)claude.use('tts').then(t=>{TTS=t;if(!t)return;const vb=$('voiceB');vb.hidden=false;paintVoice();
+  vb.onclick=()=>{const on=!voiceOn();try{localStorage.setItem('wakeeli.voice',on?'1':'0')}catch(e){}paintVoice();if(on)t.speak('هلا! صرت أكلمك بصوتي.').catch(()=>{});else t.stop().catch(()=>{})};
+  t.onState(({state})=>{if(state==='speaking'){VOICE.at=performance.now();ORB.set('speak')}else if(state==='idle'||state==='paused'){if(ORB.state==='speak')ORB.set(busy?'think':'idle')}});
+  t.onPosition(({ms})=>{VOICE.ms=ms;VOICE.at=performance.now()});
 });
 
 /* إدخال صوتي */
