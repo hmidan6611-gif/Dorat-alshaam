@@ -1258,7 +1258,7 @@ const spOpts=()=>({language:AR,voice:VP.voice,rate:+VP.rate||1});
 const forEar=s=>String(s).replace(/[✓✗•*#_`]/g,'').replace(/^\s*-\s*/gm,'، ').replace(/د\.ك/g,'دينار').replace(/\bKD\b/g,'dinars').replace(/\n{2,}/g,'\n').slice(0,1900);
 let LAST_SAY=Promise.resolve();
 function sayReply(text,force){if(!TTS||(!voiceOn()&&!force)||!text)return Promise.resolve();return TTS.speak(forEar(text),spOpts()).catch(err=>{if(err?.code==='not_granted'){$('voiceB').hidden=true;try{localStorage.setItem('wakeeli.voice','0')}catch(e){}}})}
-if(window.claude?.use)claude.use('tts').then(async t=>{TTS=t;if(!t)return;paintCall();const vb=$('voiceB');vb.hidden=false;paintVoice();
+if(window.claude?.use)claude.use('tts').then(async t=>{TTS=t;if(!t)return;paintCall();const vb=$('voiceB');vb.hidden=false;paintVoice();if(t.device)$('voiceN').textContent=L('يقرأ بصوت جوالك (فصحى). للهجة الكويتية يحتاج مفتاح ElevenLabs على الخادم.','Reading with your phone’s own voice.');
   const langs=await t.languages?.().catch(()=>undefined);
   if(Array.isArray(langs)){const hit=langs.find(l=>new RegExp('^'+(EN?'en':'ar')+'\\b','i').test(l));if(hit)AR=hit.split('-')[0];else if(!EN)$('voiceN').textContent='العربية غير مدعومة رسمياً هنا — بيحاول يقرأها بس النطق ممكن يكون غير دقيق.'}
   const vs=$('voiceSet'),sv=()=>{try{localStorage.setItem('wakeeli.vp',JSON.stringify(VP))}catch(e){}};
