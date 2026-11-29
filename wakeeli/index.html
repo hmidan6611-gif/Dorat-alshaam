@@ -111,6 +111,12 @@ input[type=date]{color-scheme:dark}
 .due.late{color:var(--lime)}
 .mic.on{background:var(--lime);color:#1b0b3c;border-color:var(--lime)}
 a{color:#d9c4ff}
+.orbw{display:block;width:100%;border:0;background:transparent;padding:0;margin:-4px 0 6px;cursor:pointer;text-align:center;color:inherit;font:inherit}
+.orbw canvas{display:block;width:min(100%,340px);height:min(78vw,300px);margin:0 auto}
+.orbw span{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;margin-top:2px}
+.orbw span::before{content:"";width:8px;height:8px;border-radius:50%;background:#7ee08a;box-shadow:0 0 8px #7ee08a}
+.orbw[data-s=think] span::before{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.orbw[data-s=listen] span::before{background:#c9a8ff;box-shadow:0 0 8px #c9a8ff}
 </style>
 </head>
 <body>
@@ -130,6 +136,7 @@ a{color:#d9c4ff}
 </header>
 <main>
 <section id="home" class="on">
+  <button class="orbw" id="orbW" type="button" data-s="idle" aria-label="كلّم وكيلك"><canvas id="orb" aria-hidden="true"></canvas><span id="orbS">جاهز</span></button>
   <div class="stats">
     <div class="stat"><span>المتبقي</span><strong id="sLeft">0</strong></div>
     <div class="stat"><span>مهام مفتوحة</span><strong id="sTasks">0</strong></div>
@@ -324,17 +331,65 @@ Gmail ${MCP?'متاح':'غير متاح في هذا العرض'}.
 عندك ملخص صباحي تلقائي يومي يقرأ المهام اللي لها due. إذا المستخدم يبي تذكير بشي، سوّ مهمة بموعد.
 ذاكرتك عن المستخدم: ${S.mem.length?S.mem.map(m=>'- '+m).join('\n'):'(فاضية)'}`;
 let busy=false;
+/* ---------- الكرة المتوهجة: نبض الوكيل (هادئ / يفكّر / يسمع) ---------- */
+const ORB={state:'idle',set(s,label){this.state=s;$('orbS').textContent=label||{idle:'جاهز',think:'يفكّر ويشتغل…',listen:'أسمعك…'}[s];$('orbW').dataset.s=s}};
+(()=>{
+  const cv=$('orb'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)');
+  let W=0,H=0,DPR=1;
+  const fit=()=>{DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR};
+  fit();addEventListener('resize',fit);
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  // حلقات مدارية بزوايا ميل مختلفة — بنفسجي وكهرماني
+  const rings=Array.from({length:9},(_,i)=>({r:rnd(.62,1),ax:rnd(0,Math.PI),ay:rnd(-1.2,1.2),sp:rnd(.12,.35)*(i%2?1:-1),ph:rnd(0,6.3),amber:i%4===1}));
+  const dust=Array.from({length:70},()=>({a:rnd(0,6.3),b:Math.acos(rnd(-1,1)),rr:rnd(.05,.32),sp:rnd(.2,.8)}));
+  let t=0,energy=.35,last=performance.now();
+  function proj(x,y,z,R,ox,oy){const f=3.2/(3.2+z);return[ox+x*R*f,oy+y*R*f,f]}
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    const target=ORB.state==='think'?1:ORB.state==='listen'?.75:.35;energy+=(target-energy)*Math.min(1,dt*3);
+    t+=dt*(RM.matches?.15:(.5+energy*1.6));
+    cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+    const ox=W/2,oy=H/2,R=Math.min(W,H)*.40*(1+Math.sin(t*1.3)*.015*(1+energy*2));
+    cx.globalCompositeOperation='lighter';
+    // هالة خلفية
+    let g=cx.createRadialGradient(ox,oy,0,ox,oy,Math.min(W,H)*.49);g.addColorStop(0,`rgba(157,92,245,${.28+energy*.2})`);g.addColorStop(1,'rgba(157,92,245,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    // الحلقات
+    for(const k of rings){
+      const rz=t*k.sp+k.ph,cA=Math.cos(k.ax),sA=Math.sin(k.ax),cZ=Math.cos(rz),sZ=Math.sin(rz),cY=Math.cos(k.ay),sY=Math.sin(k.ay);
+      cx.beginPath();
+      for(let s=0;s<=64;s++){const u=s/64*6.2832;let x=Math.cos(u)*k.r,y=Math.sin(u)*k.r,z=0;
+        [y,z]=[y*cA,y*sA];[x,z]=[x*cY+z*sY,-x*sY+z*cY];[x,y]=[x*cZ-y*sZ,x*sZ+y*cZ];
+        const[p,q]=proj(x,y,z,R,ox,oy);s?cx.lineTo(p,q):cx.moveTo(p,q)}
+      const col=k.amber?'242,166,90':'200,160,255';
+      cx.strokeStyle=`rgba(${col},${.35+energy*.35})`;cx.lineWidth=1.4;cx.shadowColor=`rgba(${k.amber?'242,166,90':'157,92,245'},.9)`;cx.shadowBlur=10+energy*10;cx.stroke();
+    }
+    cx.shadowBlur=0;
+    // النواة
+    const cr=R*.3;
+    g=cx.createRadialGradient(ox,oy,0,ox,oy,cr);g.addColorStop(0,'rgba(255,245,255,.95)');g.addColorStop(.25,`rgba(190,140,255,${.55+energy*.3})`);g.addColorStop(1,'rgba(60,20,120,0)');
+    cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,cr,0,6.2832);cx.fill();
+    cx.strokeStyle='rgba(230,215,255,.55)';cx.lineWidth=2;cx.beginPath();cx.arc(ox,oy,cr*1.05,0,6.2832);cx.stroke();
+    // غبار نجمي داخل النواة
+    for(const d of dust){const a=d.a+t*d.sp,x=Math.sin(d.b)*Math.cos(a)*d.rr,y=Math.cos(d.b)*d.rr,z=Math.sin(d.b)*Math.sin(a)*d.rr;const[p,q,f]=proj(x,y,z,R,ox,oy);
+      cx.fillStyle=`rgba(255,240,255,${.35+f*.4})`;cx.fillRect(p,q,1.6*f,1.6*f)}
+    cx.globalCompositeOperation='source-over';
+    if(!RM.matches||ORB.state!=='idle'||!frame.drawn){frame.drawn=true;requestAnimationFrame(frame)}else setTimeout(()=>requestAnimationFrame(frame),400);
+  }
+  requestAnimationFrame(frame);
+  $('orbW').onclick=()=>{const mb=$('micB');if(!mb.hidden)mb.click();else $('chatI').focus()};
+})();
+
 async function send(text){
   if(busy)return;bubble(text,'me');S.chat.push({role:'user',content:text});
   if(!AI){bubble('الوكيل الذكي يشتغل لما تفتح التطبيق داخل Claude. جرّب الأقسام فوق يدوياً.','ai');S.chat.pop();return}
-  busy=true;$('chatF').querySelector('.btn:not(.mic)').disabled=true;
+  busy=true;ORB.set('think');$('chatF').querySelector('.btn:not(.mic)').disabled=true;
   const out=bubble('…','ai');
   const h=S.chat.slice(-20);while(h.length&&h[0].role!=='user')h.shift();
   const msgs=[{role:'user',content:sysPrompt()+'\n\n--- رسالة المستخدم ---\n'+h[0].content},...h.slice(1)];
   try{const r=await AI(msgs,{tools,onText:({text})=>{out.textContent=text||'…';chat.scrollTop=chat.scrollHeight}});
     out.textContent=r.text||'تم ✓';S.chat.push({role:'assistant',content:r.text||'تم'});S.chat=S.chat.slice(-40)}
   catch(err){out.textContent=err.code==='rate_limited'?'ضغط كبير، جرّب بعد شوي.':err.code==='not_granted'?'ما سمحت للوكيل يستخدم Claude. فعّله من الصلاحيات.':'تعذّر الرد الآن.';S.chat.pop()}
-  busy=false;$('chatF').querySelector('.btn:not(.mic)').disabled=false;render();
+  busy=false;ORB.set('idle');$('chatF').querySelector('.btn:not(.mic)').disabled=false;render();
 }
 $('chatF').onsubmit=e=>{e.preventDefault();const v=$('chatI').value.trim();if(v){$('chatI').value='';send(v)}};
 $('newChat').onclick=()=>{S.chat=[];chat.textContent='';hello();save()};
@@ -357,7 +412,7 @@ if(window.claude?.use)claude.use('db').then(db=>{DB=db;if(!db){$('briefN').textC
 /* إدخال صوتي */
 if(window.claude?.use)claude.use('dictation').then(d=>{if(!d)return;const mb=$('micB');mb.hidden=false;let on=false,base='';
   d.onPartial(({text})=>{$('chatI').value=(base+' '+text).trim()});d.onFinal(({text})=>{base=(base+' '+text).trim();$('chatI').value=base});
-  d.onState(({state})=>{on=state==='listening';mb.classList.toggle('on',on);mb.setAttribute('aria-label',on?'أوقف':'تكلّم')});
+  d.onState(({state})=>{on=state==='listening';if(!busy)ORB.set(on?'listen':'idle');mb.classList.toggle('on',on);mb.setAttribute('aria-label',on?'أوقف':'تكلّم')});
   mb.onclick=()=>{if(on){d.stop().then(()=>{if($('chatI').value.trim())$('chatF').requestSubmit()}).catch(()=>{});return}base=$('chatI').value.trim();d.start().catch(err=>{if(err?.code==='not_granted')mb.hidden=true})};
 });
 
