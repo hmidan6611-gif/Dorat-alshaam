@@ -62,7 +62,7 @@ function sample(body: Record<string, any>) {
     fallbacks: "default",
   };
   if (typeof body.system === "string" && body.system) params.system = body.system;
-  if (Array.isArray(body.tools) && body.tools.length) params.tools = body.tools.slice(0, 20).map((t: any) => ({ name: String(t.name), description: String(t.description || ""), input_schema: t.input_schema || { type: "object", properties: {} } }));
+  if (Array.isArray(body.tools) && body.tools.length) params.tools = body.tools.slice(0, 40).map((t: any) => ({ name: String(t.name), description: String(t.description || ""), input_schema: t.input_schema || { type: "object", properties: {} } }));
   const enc = new TextEncoder();
   // deno-lint-ignore no-explicit-any
   const stream = (client.beta.messages as any).stream(params);
