@@ -333,7 +333,8 @@
           cur = { res: res, rej: rej }; t0 = Date.now(); emit('speaking');
           timer = setInterval(function () { var ms = Date.now() - t0; posH.forEach(function (h) { h({ ms: ms, line: 0 }); }); }, 100);
           if (NT) {
-            NT.speak({ text: text, lang: loc, rate: r, pitch: 1, volume: 1, category: 'playback', queueStrategy: 0 })
+            var say = function (lang) { return NT.speak({ text: text, lang: lang, rate: r, pitch: 1, volume: 1, category: 'playback', queueStrategy: 0 }); };
+            say(loc).catch(function (e) { if (!cur || cur.res !== res) throw e; return say(loc.slice(0, 2)); })
               .then(function () { if (cur && cur.res === res) done('completed'); })
               .catch(function (e) { if (cur && cur.res === res) done('error', { code: 'unavailable', message: String(e && e.message || e) }); });
           } else {
@@ -469,24 +470,35 @@
   function makeDictation() {
     var NSR = PLUG('SpeechRecognition');
     if (NSR) {
-      var on = false, h = { p: new Set(), f: new Set(), s: new Set() }, last = '', subs = [];
+      /* The Android plugin resolves start() at once and reports errors (no speech, no network, language) nowhere,
+         and says "stopped" before the final words arrive. So: wait a moment after "stopped" for the last words,
+         and watch isListening() so a silent error still ends the session instead of hanging on «أسمعك…». */
+      var on = false, ended = false, h = { p: new Set(), f: new Set(), s: new Set() }, last = '', subs = [], tEnd = 0, watch = 0, t0 = 0;
       var fire = function (set, v) { set.forEach(function (x) { x(v); }); };
+      var endSoon = function (ms) { clearTimeout(tEnd); tEnd = setTimeout(finish, ms); };
       return {
         start: async function () {
           if (on) return;
           var av = await NSR.available(); if (!av.available) throw { code: 'unsupported' };
           var perm = await NSR.requestPermissions(); if (perm.speechRecognition !== 'granted') { fire(h.s, { state: 'idle', reason: 'not_granted' }); throw { code: 'not_granted' }; }
-          last = ''; on = true; fire(h.s, { state: 'listening' });
-          subs.push(await NSR.addListener('partialResults', function (d) { var t = (d.matches && d.matches[0]) || ''; if (t) { last = t; fire(h.p, { text: t }); } }));
-          subs.push(await NSR.addListener('listeningState', function (d) { if (d.status === 'stopped' && on) finish(); }));
+          last = ''; on = true; ended = false; t0 = Date.now(); fire(h.s, { state: 'listening' });
+          subs.push(await NSR.addListener('partialResults', function (d) { var t = (d.matches && d.matches[0]) || ''; if (t) { last = t; fire(h.p, { text: t }); } if (ended) endSoon(250); }));
+          subs.push(await NSR.addListener('listeningState', function (d) { if (d.status === 'stopped' && on) { ended = true; endSoon(1500); } }));
+          clearInterval(watch);
+          watch = setInterval(function () {
+            if (!on) return;
+            if (Date.now() - t0 > 60000) { NSR.stop().catch(function () {}); finish(); return; }
+            if (Date.now() - t0 < 1500 || ended) return;
+            NSR.isListening().then(function (r) { if (on && !ended && !r.listening) { ended = true; endSoon(400); } }).catch(function () {});
+          }, 700);
           NSR.start({ language: EN() ? 'en-US' : 'ar-KW', maxResults: 1, partialResults: true, popup: false }).catch(function () { finish(); });
         },
-        stop: async function () { try { await NSR.stop(); } catch (e) { /* already stopped */ } finish(); },
+        stop: async function () { try { await NSR.stop(); } catch (e) { /* already stopped */ } if (on) { ended = true; endSoon(700); await new Promise(function (r) { var w = setInterval(function () { if (!on) { clearInterval(w); r(); } }, 50); }); } },
         onPartial: function (x) { h.p.add(x); return function () { h.p.delete(x); }; },
         onFinal: function (x) { h.f.add(x); return function () { h.f.delete(x); }; },
         onState: function (x) { h.s.add(x); return function () { h.s.delete(x); }; },
       };
-      function finish() { if (!on) return; on = false; if (last) fire(h.f, { text: last }); last = ''; subs.forEach(function (s) { s.remove(); }); subs = []; fire(h.s, { state: 'idle', reason: 'stopped' }); }
+      function finish() { if (!on) return; on = false; clearTimeout(tEnd); clearInterval(watch); var t = last; last = ''; subs.forEach(function (s) { s.remove(); }); subs = []; if (t) fire(h.f, { text: t }); fire(h.s, { state: 'idle', reason: 'stopped' }); }
     }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return null;
