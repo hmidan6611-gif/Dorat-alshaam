@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وكيلي – مساعدك الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident personal assistant app, warm and direct, Gulf Arabic.
+   IDEA: a phone app whose home is a live agent console that acts on every section.
+   PICTURE: the working agent chat + status tiles fill the first screen.
+   COLOUR and TYPE: ink navy field, coral action, lime accent; Readex Pro + IBM Plex Sans Arabic.
+   LAYOUT: one column app, sticky header, scrollable section tabs, cards per section. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#0b0f1c);--card:light-dark(#fff,#151b2e);--ink:light-dark(#14213d,#eef1f8);--mute:light-dark(#5b6581,#9aa3bd);--line:light-dark(#e3e6ee,#252d45);--navy:#14213d;--coral:#ff6b4a;--lime:#c6f432}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Readex Pro",sans-serif;margin:0;line-height:1.2}
+.app{max-width:760px;margin:0 auto;min-height:100vh}
+header{background:var(--navy);color:#fff;padding:20px 18px 0;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{width:40px;height:40px;border-radius:12px;background:var(--lime);display:grid;place-items:center;color:var(--navy);font:700 22px "Readex Pro"}
+.logo h1{font-size:24px}
+.top small{color:#b9c3dc;font-size:13px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 12px;scrollbar-width:none}
+.tabs button{flex:none;border:0;border-radius:999px;padding:9px 15px;font:500 15px inherit;font-family:inherit;background:#22315a;color:#dfe5f5;cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--lime);color:var(--navy)}
+main{padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font-size:19px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat span{display:block;color:var(--mute);font-size:13px}
+.stat strong{font:700 clamp(18px,5vw,24px) "Readex Pro";white-space:nowrap}
+.chat{height:min(52vh,440px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 10px}
+.msg{max-width:86%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-start;background:var(--coral);color:#fff;border-end-start-radius:4px}
+.msg.ai{align-self:flex-end;background:light-dark(#eef1f8,#1f2742);border-end-end-radius:4px}
+.msg.act{align-self:center;background:transparent;border:1px dashed var(--line);color:var(--mute);font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;font:14px inherit;font-family:inherit;cursor:pointer;min-height:38px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{flex:1 1 140px;font:16px inherit;font-family:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{flex-basis:100%;min-height:80px;resize:vertical}
+.btn{border:0;border-radius:12px;padding:11px 18px;font:600 16px inherit;font-family:inherit;background:var(--coral);color:#fff;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--navy);color:#fff}
+:root[data-theme=dark] .btn.alt{background:var(--lime);color:var(--navy)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.alt{background:var(--lime);color:var(--navy)}}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.btn:disabled{opacity:.55}
+ul.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.list .t{flex:1}.list .t small{display:block;color:var(--mute);font-size:13px}
+.num{font:600 16px "Readex Pro";white-space:nowrap;direction:ltr}
+.x{border:0;background:transparent;color:var(--mute);font-size:20px;cursor:pointer;width:40px;height:40px;border-radius:10px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;background:light-dark(#eef1f8,#1f2742)}
+.tag.مهم{background:var(--coral);color:#fff}.tag.عمل{background:var(--navy);color:#fff}.tag.عروض{background:var(--lime);color:var(--navy)}.tag.مزعج{background:#888;color:#fff}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--coral);border-radius:99px;transition:width .5s}
+.out{white-space:pre-wrap;line-height:1.75;margin-top:12px}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.empty{color:var(--mute);text-align:center;padding:14px 0}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:420px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stat{padding:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="top">
+    <div class="logo"><b>و</b><div><h1>وكيلي</h1><small>وكيلك الذكي يشتغل عنك</small></div></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-s="home" class="on">الوكيل</button>
+    <button data-s="money">أموالي</button>
+    <button data-s="fit">لياقتي</button>
+    <button data-s="mail">بريدي</button>
+    <button data-s="book">حجوزاتي</button>
+    <button data-s="shop">تسوّقي</button>
+  </nav>
+</header>
+<main>
+<section id="home" class="on">
+  <div class="stats">
+    <div class="stat"><span>المتبقي</span><strong id="sLeft">0</strong></div>
+    <div class="stat"><span>مهام مفتوحة</span><strong id="sTasks">0</strong></div>
+    <div class="stat"><span>بريد غير مفروز</span><strong id="sMail">0</strong></div>
+  </div>
+  <div class="card">
+    <h2>اطلب من وكيلك</h2>
+    <div class="chat" id="chat"></div>
+    <div class="chips" id="chips"></div>
+    <form id="chatF"><input id="chatI" placeholder="مثلاً: سجّل مصروف 12 دينار غداء" autocomplete="off"><button class="btn">أرسل</button></form>
+    <p class="note" id="aiNote"></p>
+  </div>
+  <div class="card"><h2>مهامي</h2><ul class="list" id="tasks"></ul>
+    <form id="taskF" style="margin-top:8px"><input id="taskI" placeholder="مهمة جديدة"><button class="btn alt">أضف</button></form></div>
+</section>
+
+<section id="money">
+  <div class="card"><h2>ميزانية الشهر</h2>
+    <form id="incF"><input id="incI" type="number" min="0" inputmode="decimal" placeholder="الدخل الشهري (د.ك)"><button class="btn alt">حفظ</button></form>
+    <div class="bar"><i id="mBar"></i></div><p class="note" id="mTxt"></p></div>
+  <div class="card"><h2>المصاريف</h2><ul class="list" id="exp"></ul>
+    <form id="expF" style="margin-top:8px"><input id="expN" placeholder="البند"><input id="expA" type="number" min="0" step="0.001" inputmode="decimal" placeholder="المبلغ"><select id="expC"><option>أكل</option><option>مواصلات</option><option>فواتير</option><option>تسوق</option><option>ترفيه</option><option>أخرى</option></select><button class="btn alt">أضف</button></form></div>
+  <div class="card"><h2>خطة التوفير</h2><button class="btn" data-ai="save">حلّل مصاريفي ووفّر لي</button><div class="out" id="saveOut"></div></div>
+</section>
+
+<section id="fit">
+  <div class="card"><h2>خطة لياقة بدنية</h2>
+    <form id="fitF"><select id="fG"><option>خسارة وزن</option><option>بناء عضل</option><option>لياقة عامة</option><option>مرونة وصحة</option></select><select id="fL"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select><select id="fD"><option value="3">3 أيام بالأسبوع</option><option value="4">4 أيام</option><option value="5">5 أيام</option></select><select id="fP"><option>البيت بدون أدوات</option><option>النادي</option></select><button class="btn">أنشئ خطتي</button></form>
+    <div class="out" id="fitOut"></div></div>
+</section>
+
+<section id="mail">
+  <div class="card"><h2>صندوق الوارد</h2><button class="btn" id="sortB">افرز بريدي</button><p class="note">رسائل تجريبية — ربط Gmail الحقيقي يأتي في نسخة التطبيق الكاملة.</p><ul class="list" id="inbox" style="margin-top:8px"></ul></div>
+</section>
+
+<section id="book">
+  <div class="card"><h2>طلب حجز</h2>
+    <form id="bookF"><select id="bT"><option>مطعم</option><option>فندق</option><option>طيران</option><option>موعد صالون</option><option>موعد طبيب</option></select><input id="bW" placeholder="المكان أو الوجهة"><input id="bD" type="datetime-local"><input id="bP" type="number" min="1" value="2" placeholder="عدد الأشخاص"><button class="btn">اطلب الحجز</button></form>
+    <p class="note">الوكيل يجهّز الطلب، وأنت تؤكّد قبل أي دفع.</p></div>
+  <div class="card"><h2>حجوزاتي</h2><ul class="list" id="books"></ul></div>
+</section>
+
+<section id="shop">
+  <div class="card"><h2>تسوّق عنّي</h2>
+    <form id="needF"><input id="needI" placeholder="مثلاً: أغراض عشاء لـ 6 أشخاص بميزانية 20 د.ك"><button class="btn">جهّز السلة</button></form>
+    <div class="out" id="shopOut"></div></div>
+  <div class="card"><h2>السلة</h2><ul class="list" id="cart"></ul><p class="note" id="cartT"></p></div>
+</section>
+<p class="note" style="text-align:center">نموذج أولي للتطبيق — البيانات محفوظة في جهازك فقط.</p>
+</main>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kd=n=>(+n||0).toLocaleString('ar-KW',{maximumFractionDigits:3})+' د.ك';
+const DEF={income:600,tasks:[{t:'دفع فاتورة الكهرباء',d:false},{t:'الاتصال بالبنك',d:false}],exp:[{n:'غداء',a:4.5,c:'أكل'},{n:'بنزين',a:6,c:'مواصلات'},{n:'اشتراك نتفلكس',a:3.5,c:'ترفيه'},{n:'إنترنت',a:12,c:'فواتير'}],books:[],cart:[],mail:[
+{f:'البنك الوطني',s:'كشف حسابك الشهري جاهز',c:''},{f:'أحمد – المدير',s:'اجتماع الأحد الساعة 10 الصبح',c:''},{f:'طلبات',s:'خصم 40% على طلبك الجاي!',c:''},{f:'مجهول',s:'ربحت جائزة! اضغط هنا لاستلامها',c:''},{f:'وزارة الداخلية',s:'تذكير: تجديد البطاقة المدنية',c:''},{f:'سارة – العميل',s:'ملاحظات على التصميم الأخير',c:''},{f:'أمازون',s:'عروض الجمعة البيضاء بدأت',c:''},{f:'المدرسة',s:'موعد اجتماع أولياء الأمور',c:''}]};
+let S;try{S=JSON.parse(localStorage.getItem('wakeeli'))||structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
+const save=()=>{try{localStorage.setItem('wakeeli',JSON.stringify(S))}catch(e){}};
+const spent=()=>S.exp.reduce((a,e)=>a+(+e.a||0),0);
+
+function render(){
+  const left=S.income-spent();
+  $('sLeft').textContent=kd(left);$('sTasks').textContent=S.tasks.filter(t=>!t.d).length;$('sMail').textContent=S.mail.filter(m=>!m.c).length;
+  $('tasks').innerHTML=S.tasks.length?S.tasks.map((t,i)=>`<li><input type="checkbox" data-tk="${i}" ${t.d?'checked':''} style="flex:none;width:22px;min-height:22px"><div class="t" style="${t.d?'text-decoration:line-through;opacity:.6':''}">${esc(t.t)}</div><button class="x" data-del="tasks" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li class="empty">لا توجد مهام</li>';
+  const p=S.income?Math.min(100,spent()/S.income*100):0;$('mBar').style.width=p+'%';
+  $('mTxt').textContent=`صرفت ${kd(spent())} من ${kd(S.income)} — المتبقي ${kd(left)}`;$('incI').value=S.income||'';
+  $('exp').innerHTML=S.exp.length?S.exp.map((e,i)=>`<li><div class="t">${esc(e.n)}<small>${esc(e.c)}</small></div><span class="num">${esc(kd(e.a))}</span><button class="x" data-del="exp" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li class="empty">لا مصاريف بعد</li>';
+  $('inbox').innerHTML=S.mail.map(m=>`<li><div class="t">${esc(m.s)}<small>${esc(m.f)}</small></div>${m.c?`<span class="tag ${esc(m.c)}">${esc(m.c)}</span>`:''}</li>`).join('');
+  $('books').innerHTML=S.books.length?S.books.map((b,i)=>`<li><div class="t">${esc(b.type)} — ${esc(b.where)}<small>${esc(b.when||'بدون موعد')} · ${esc(b.people)} أشخاص</small></div><span class="tag">${b.ok?'مؤكد':'بانتظار تأكيدك'}</span>${b.ok?'':`<button class="btn alt" data-ok="${i}" style="padding:8px 12px">أكّد</button>`}<button class="x" data-del="books" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li class="empty">لا حجوزات</li>';
+  $('cart').innerHTML=S.cart.length?S.cart.map((c,i)=>`<li><div class="t">${esc(c.n)}<small>الكمية ${esc(c.q||1)}</small></div><span class="num">${esc(kd(c.p*(c.q||1)))}</span><button class="x" data-del="cart" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li class="empty">السلة فاضية</li>';
+  $('cartT').textContent=S.cart.length?'الإجمالي التقريبي: '+kd(S.cart.reduce((a,c)=>a+c.p*(c.q||1),0))+' — لا يتم الشراء قبل موافقتك.':'';
+  save();
+}
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));scrollTo(0,0);
+});
+document.body.addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');if(d){S[d.dataset.del].splice(+d.dataset.i,1);render()}
+  const o=e.target.closest('[data-ok]');if(o){S.books[+o.dataset.ok].ok=true;render()}
+});
+document.body.addEventListener('change',e=>{if(e.target.dataset.tk!=null){S.tasks[+e.target.dataset.tk].d=e.target.checked;render()}});
+$('taskF').onsubmit=e=>{e.preventDefault();const v=$('taskI').value.trim();if(v){S.tasks.push({t:v,d:false});$('taskI').value='';render()}};
+$('incF').onsubmit=e=>{e.preventDefault();S.income=+$('incI').value||0;render()};
+$('expF').onsubmit=e=>{e.preventDefault();const n=$('expN').value.trim(),a=+$('expA').value;if(n&&a){S.exp.push({n,a,c:$('expC').value});$('expN').value=$('expA').value='';render()}};
+$('bookF').onsubmit=e=>{e.preventDefault();const w=$('bW').value.trim();if(!w)return;S.books.push({type:$('bT').value,where:w,when:$('bD').value.replace('T',' '),people:$('bP').value||1,ok:false});$('bW').value='';render()};
+
+/* ---------- الذكاء الاصطناعي ---------- */
+let AI=null;
+const rules=m=>/ربحت|جائزة|اضغط هنا/.test(m.s)?'مزعج':/خصم|عروض|%/.test(m.s)?'عروض':/اجتماع|العميل|المدير|تصميم/.test(m.s+m.f)?'عمل':'مهم';
+function needAI(out){if(!AI){out.textContent='الذكاء الاصطناعي غير متاح في هذا العرض. افتح الصفحة داخل Claude لتفعيله.';return true}return false}
+async function ask(prompt,out,btn){
+  if(needAI(out))return;btn&&(btn.disabled=true);out.textContent='جارٍ التفكير…';
+  try{await AI(prompt,{onText:({text})=>{out.textContent=text}})}catch(err){out.textContent=err.code==='rate_limited'?'ضغط كبير، جرّب بعد شوي.':'تعذّر الرد الآن.'}
+  btn&&(btn.disabled=false);
+}
+const BASE='أنت "وكيلي"، مساعد شخصي ذكي يتكلم باللهجة الخليجية الكويتية بإيجاز ووضوح. العملة الدينار الكويتي (د.ك). لا تستخدم Markdown ولا رموز النجمة، استخدم أسطر قصيرة وشرطات.';
+document.querySelector('[data-ai=save]').onclick=e=>ask(`${BASE}\nالدخل الشهري: ${S.income} د.ك\nالمصاريف: ${JSON.stringify(S.exp)}\nحلّل المصاريف وأعطني: نسبة الصرف، أكبر بند، 4 خطوات توفير عملية بأرقام تقديرية، وهدف ادخار شهري واقعي.`,$('saveOut'),e.currentTarget);
+$('fitF').onsubmit=e=>{e.preventDefault();ask(`${BASE}\nأنشئ خطة لياقة بدنية أسبوعية آمنة. الهدف: ${$('fG').value}. المستوى: ${$('fL').value}. الأيام: ${$('fD').value} بالأسبوع. المكان: ${$('fP').value}.\nلكل يوم: التمارين مع عدد الجولات والتكرار، والإحماء والتهدئة. ثم 4 نصائح أكل عامة متوازنة بدون أرقام سعرات. واختم بتنبيه مراجعة الطبيب قبل البدء إذا عنده مشكلة صحية.`,$('fitOut'),e.submitter)};
+$('sortB').onclick=async e=>{
+  const b=e.currentTarget;
+  if(!AI){S.mail.forEach(m=>m.c=rules(m));render();return}
+  b.disabled=true;b.textContent='جارٍ الفرز…';
+  try{const r=await AI.json(`صنّف كل رسالة بريد إلى واحدة من: مهم، عمل، عروض، مزعج. أعد مصفوفة JSON فقط من النصوص بنفس الترتيب.\n${JSON.stringify(S.mail.map(m=>m.f+': '+m.s))}`);
+    const ok=['مهم','عمل','عروض','مزعج'];S.mail.forEach((m,i)=>m.c=ok.includes(r?.[i])?r[i]:rules(m));}catch(err){S.mail.forEach(m=>m.c=rules(m))}
+  b.disabled=false;b.textContent='افرز بريدي';render();
+};
+$('needF').onsubmit=async e=>{
+  e.preventDefault();const need=$('needI').value.trim(),out=$('shopOut');if(!need||needAI(out))return;
+  const b=e.submitter;b.disabled=true;out.textContent='أجهّز لك السلة…';
+  try{const r=await AI.json(`${BASE}\nالطلب: ${need}\nأعد JSON فقط بالشكل {"note":"جملة قصيرة","items":[{"n":"اسم المنتج","q":1,"p":1.25}]} بأسعار تقديرية واقعية في الكويت بالدينار، 4 إلى 10 منتجات، ضمن الميزانية إن ذُكرت.`);
+    (r.items||[]).forEach(i=>S.cart.push({n:String(i.n),q:+i.q||1,p:+i.p||0}));out.textContent=(r.note||'')+'\nالأسعار تقديرية — راجع السلة تحت.';render();}
+  catch(err){out.textContent='تعذّر تجهيز السلة الآن.'}
+  b.disabled=false;
+};
+
+/* وكيل المحادثة مع أدوات تنفّذ داخل التطبيق */
+const chat=$('chat'),hist=[];
+const bubble=(t,c)=>{const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d};
+const tools=[
+ {name:'add_task',description:'أضف مهمة لقائمة المهام',inputSchema:{type:'object',properties:{title:{type:'string'}},required:['title']},execute:({title})=>{S.tasks.push({t:title,d:false});render();bubble('✓ أضفت مهمة: '+title,'act');return 'تم'}},
+ {name:'add_expense',description:'سجّل مصروفاً بالدينار',inputSchema:{type:'object',properties:{name:{type:'string'},amount:{type:'number'},category:{type:'string',enum:['أكل','مواصلات','فواتير','تسوق','ترفيه','أخرى']}},required:['name','amount']},execute:({name,amount,category})=>{S.exp.push({n:name,a:+amount,c:category||'أخرى'});render();bubble(`✓ سجلت مصروف ${name}: ${kd(amount)}`,'act');return 'المتبقي '+(S.income-spent())}},
+ {name:'request_booking',description:'جهّز طلب حجز ينتظر تأكيد المستخدم (لا يدفع)',inputSchema:{type:'object',properties:{type:{type:'string'},where:{type:'string'},when:{type:'string'},people:{type:'number'}},required:['type','where']},execute:i=>{S.books.push({type:i.type,where:i.where,when:i.when||'',people:i.people||1,ok:false});render();bubble('✓ جهزت طلب حجز: '+i.where+' — أكّده من قسم حجوزاتي','act');return 'بانتظار التأكيد'}},
+ {name:'add_to_cart',description:'أضف منتجاً للسلة بسعر تقديري بالدينار (لا يشتري)',inputSchema:{type:'object',properties:{name:{type:'string'},qty:{type:'number'},price:{type:'number'}},required:['name','price']},execute:i=>{S.cart.push({n:i.name,q:i.qty||1,p:+i.price});render();bubble('✓ أضفت للسلة: '+i.name,'act');return 'تم'}},
+ {name:'get_overview',description:'اقرأ حالة المستخدم: الميزانية والمهام والبريد والحجوزات',inputSchema:{type:'object',properties:{}},execute:()=>JSON.stringify({income:S.income,spent:spent(),tasks:S.tasks,mail:S.mail,books:S.books,cart:S.cart})}
+];
+async function send(text){
+  bubble(text,'me');hist.push({role:'user',content:text});
+  if(!AI){bubble('الوكيل الذكي يشتغل لما تفتح التطبيق داخل Claude. جرّب الأقسام فوق يدوياً.','ai');return}
+  const out=bubble('…','ai');
+  const msgs=[{role:'user',content:BASE+' تقدر تنفّذ أوامر المستخدم باستخدام الأدوات المتاحة (مهام، مصاريف، حجوزات، سلة تسوق). لا تدفع ولا تؤكد حجوزات بنفسك أبداً. اليوم '+new Date().toLocaleDateString('ar-KW')+'.\n\nرسالة المستخدم: '+hist[0].content},...hist.slice(1)];
+  try{const r=await AI(msgs,{tools,onText:({text})=>{out.textContent=text||'…';chat.scrollTop=chat.scrollHeight}});out.textContent=r.text||'تم ✓';hist.push({role:'assistant',content:r.text||'تم'})}
+  catch(err){out.textContent=err.code==='rate_limited'?'ضغط كبير، جرّب بعد شوي.':'تعذّر الرد الآن.';hist.pop()}
+}
+$('chatF').onsubmit=e=>{e.preventDefault();const v=$('chatI').value.trim();if(v){$('chatI').value='';send(v)}};
+['سجّل مصروف 8 دينار عشاء','ذكّرني أجدد الإقامة','احجز لي مطعم بكرة 8 بالليل لـ 4','كيف وضع ميزانيتي؟','ضيف حليب وخبز للسلة'].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);$('chips').appendChild(b)});
+bubble('هلا! أنا وكيلك. أقدر أسجّل مصاريفك، أضيف مهام، أجهّز حجوزات، وأتسوّق عنك. شنو تبي اليوم؟','ai');
+
+render();
+if(window.claude?.use)claude.use('sample').then(s=>{AI=s;$('aiNote').textContent=s?'':'الذكاء الاصطناعي يعمل عند فتح التطبيق داخل Claude.'});
+else $('aiNote').textContent='الذكاء الاصطناعي يعمل عند فتح التطبيق داخل Claude.';
+}
+</script>
+</body>
+</html>
