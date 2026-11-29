@@ -138,7 +138,11 @@ a{color:#d9c4ff}
 <main>
 <section id="home" class="on">
   <button class="orbw" id="orbW" type="button" data-s="idle" aria-label="كلّم وكيلك"><canvas id="orb" aria-hidden="true"></canvas><span id="orbS">جاهز</span></button>
-  <div style="text-align:center;margin:-2px 0 12px"><button class="btn alt" id="voiceB" type="button" hidden style="min-height:38px;padding:6px 16px;font-size:14px">🔈 صوت الوكيل: متوقف</button></div>
+  <div style="text-align:center;margin:-2px 0 12px"><button class="btn alt" id="voiceB" type="button" hidden style="min-height:38px;padding:6px 16px;font-size:14px">🔈 صوت الوكيل: متوقف</button>
+    <div id="voiceSet" hidden style="display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+      <select id="vVoice" aria-label="نبرة الصوت" style="flex:0 1 150px;min-height:38px;padding:6px 12px;font-size:14px"><option value="buttery">نبرة دافئة</option><option value="airy">نبرة خفيفة</option><option value="glassy">نبرة صافية</option><option value="rounded">نبرة عميقة</option></select>
+      <select id="vRate" aria-label="سرعة الكلام" style="flex:0 1 130px;min-height:38px;padding:6px 12px;font-size:14px"><option value="0.85">بطيء</option><option value="1" selected>عادي</option><option value="1.15">سريع</option></select>
+    </div><p class="note" id="voiceN" style="margin:4px 0 0"></p></div>
   <div class="stats">
     <div class="stat"><span>المتبقي</span><strong id="sLeft">0</strong></div>
     <div class="stat"><span>مهام مفتوحة</span><strong id="sTasks">0</strong></div>
@@ -434,9 +438,21 @@ if(window.claude?.use)claude.use('db').then(db=>{DB=db;if(!db){$('briefN').textC
 let TTS=null;
 const voiceOn=()=>{try{return localStorage.getItem('wakeeli.voice')==='1'}catch(e){return false}};
 const paintVoice=()=>{$('voiceB').textContent=voiceOn()?'🔊 صوت الوكيل: يعمل':'🔈 صوت الوكيل: متوقف'};
-function sayReply(text){if(!TTS||!voiceOn()||!text)return;TTS.speak(String(text).replace(/[✓✗•*#]/g,'').slice(0,1900)).catch(err=>{if(err?.code==='not_granted'){$('voiceB').hidden=true;try{localStorage.setItem('wakeeli.voice','0')}catch(e){}}})}
-if(window.claude?.use)claude.use('tts').then(t=>{TTS=t;if(!t)return;const vb=$('voiceB');vb.hidden=false;paintVoice();
-  vb.onclick=()=>{const on=!voiceOn();try{localStorage.setItem('wakeeli.voice',on?'1':'0')}catch(e){}paintVoice();if(on)t.speak('هلا! صرت أكلمك بصوتي.').catch(()=>{});else t.stop().catch(()=>{})};
+const VP=(()=>{try{return JSON.parse(localStorage.getItem('wakeeli.vp'))||{}}catch(e){return{}}})();VP.voice??='buttery';VP.rate??=1;
+let AR='ar';
+const spOpts=()=>({language:AR,voice:VP.voice,rate:+VP.rate||1});
+const forEar=s=>String(s).replace(/[✓✗•*#_`]/g,'').replace(/^\s*-\s*/gm,'، ').replace(/د\.ك/g,'دينار').replace(/\n{2,}/g,'\n').slice(0,1900);
+function sayReply(text){if(!TTS||!voiceOn()||!text)return;TTS.speak(forEar(text),spOpts()).catch(err=>{if(err?.code==='not_granted'){$('voiceB').hidden=true;try{localStorage.setItem('wakeeli.voice','0')}catch(e){}}})}
+if(window.claude?.use)claude.use('tts').then(async t=>{TTS=t;if(!t)return;const vb=$('voiceB');vb.hidden=false;paintVoice();
+  const langs=await t.languages?.().catch(()=>undefined);
+  if(Array.isArray(langs)){const hit=langs.find(l=>/^ar\b/i.test(l));if(hit)AR=hit.split('-')[0];else $('voiceN').textContent='العربية غير مدعومة رسمياً هنا — بيحاول يقرأها بس النطق ممكن يكون غير دقيق.'}
+  const vs=$('voiceSet'),sv=()=>{try{localStorage.setItem('wakeeli.vp',JSON.stringify(VP))}catch(e){}};
+  const showSet=()=>{vs.hidden=!voiceOn();vs.style.display=voiceOn()?'flex':'none'};showSet();
+  $('vVoice').value=VP.voice;$('vRate').value=String(VP.rate);t.setRate?.(+VP.rate||1);
+  const sample=()=>t.speak('هلا والله! هذا صوتي الحين، شرايك؟',spOpts()).catch(()=>{});
+  $('vVoice').onchange=e=>{VP.voice=e.target.value;sv();sample()};
+  $('vRate').onchange=e=>{VP.rate=+e.target.value;sv();t.setRate?.(VP.rate);sample()};
+  vb.onclick=()=>{const on=!voiceOn();try{localStorage.setItem('wakeeli.voice',on?'1':'0')}catch(e){}paintVoice();showSet();if(on)t.speak('هلا! صرت أكلمك بصوتي.',spOpts()).catch(()=>{});else t.stop().catch(()=>{})};
   t.onState(({state})=>{if(state==='speaking'){VOICE.at=performance.now();ORB.set('speak')}else if(state==='idle'||state==='paused'){if(ORB.state==='speak')ORB.set(busy?'think':'idle')}});
   t.onPosition(({ms})=>{VOICE.ms=ms;VOICE.at=performance.now()});
 });
