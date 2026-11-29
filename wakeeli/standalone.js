@@ -323,7 +323,7 @@
       if (!LN) return;
       var now = Date.now(), list = rows.filter(function (r) { return new Date(r.due_at).getTime() > now; })
         .map(function (r) { return { id: nid(r.id), title: 'وكيلي', body: r.title, schedule: { at: new Date(r.due_at), allowWhileIdle: true }, smallIcon: 'ic_stat_wakeeli' }; });
-      try { var pend = (await LN.getPending()).notifications || []; if (pend.length) await LN.cancel({ notifications: pend.map(function (p) { return { id: p.id }; }) }); } catch (e) { /* none */ }
+      try { var pend = (await LN.getPending()).notifications || []; pend = pend.filter(function (p) { return p.id <= 2000000000; }); /* prayer alerts use higher ids */ if (pend.length) await LN.cancel({ notifications: pend.map(function (p) { return { id: p.id }; }) }); } catch (e) { /* none */ }
       if (list.length) await LN.schedule({ notifications: list });
     };
     var api = {
