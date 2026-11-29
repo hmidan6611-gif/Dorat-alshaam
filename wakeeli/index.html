@@ -196,6 +196,7 @@ a{color:#d9c4ff}
 <p class="note" style="text-align:center">بياناتك وذاكرة الوكيل محفوظة في جهازك فقط. البريد يُقرأ من Gmail ولا يُحفظ.</p>
 </main>
 </div>
+<script src="standalone.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -280,11 +281,12 @@ async function loadGmail(btn){
   if(!MCP){$('gmailN').textContent='ربط Gmail يعمل عند فتح التطبيق داخل Claude.';return}
   btn&&(btn.disabled=true);$('gmailN').textContent='أجيب رسائلك من Gmail…';
   try{G=await gmailSearch('in:inbox',15);$('gmailN').textContent=`آخر ${G.length} رسالة من Gmail — قراءة فقط، ما تنحفظ في جهازك. اضغط العنوان لفتحه.`;$('gmailB').textContent='حدّث';render()}
-  catch(err){$('gmailN').textContent=gmailMsg(err)}
+  catch(err){$('gmailN').textContent=gmailMsg(err);if(/^https:\/\//.test(err?.connectUrl||'')){const a=document.createElement('a');a.href=err.connectUrl;a.target='_blank';a.rel='noopener';a.textContent=' اربط Gmail من هنا، وبعدها اضغط «حدّث».';$('gmailN').append(a)}}
   btn&&(btn.disabled=false);
 }
 $('gmailB').onclick=e=>loadGmail(e.currentTarget);
 if(window.claude?.use)claude.use('mcp').then(async m=>{MCP=m;if(!m){$('gmailB').hidden=true;return}
+  if(window.WAKEELI_STANDALONE){loadGmail();return}
   try{const p=await claude.use('permissions');const st=p?await p.state('mcp:Gmail').catch(()=>'unavailable'):'unavailable';if(st==='granted')loadGmail()}catch(e){}});
 else $('gmailB').hidden=true;
 
@@ -357,7 +359,7 @@ const ME={lvl:0,kick:0,an:null,buf:null,stream:null,ctx:null,
 const VOICE={ms:0,at:0,lvl:0,
   tick(now){const live=ORB.state==='speak'&&now-this.at<350;const ms=this.ms+(live?now-this.at:0);
     const s=ms/1000,syl=Math.max(0,Math.sin(s*2*Math.PI*4.3+Math.sin(s*1.7)*2)),word=.55+.45*Math.sin(s*2*Math.PI*.9+1),grain=.75+.25*Math.sin(s*37)*Math.sin(s*23);
-    const target=live?Math.min(1,syl*word*grain*1.25):0;this.lvl+=(target-this.lvl)*(target>this.lvl?.45:.18);return this.lvl}};
+    const real=live&&typeof TTS?.level==='function';const target=!live?0:real?Math.min(1,TTS.level()*5.5):Math.min(1,syl*word*grain*1.25);this.lvl+=(target-this.lvl)*(target>this.lvl?.45:.18);return this.lvl}};
 (()=>{
   const cv=$('orb'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)');
   let W=0,H=0,DPR=1;
@@ -448,7 +450,7 @@ if(window.claude?.use)claude.use('tts').then(async t=>{TTS=t;if(!t)return;const 
   if(Array.isArray(langs)){const hit=langs.find(l=>/^ar\b/i.test(l));if(hit)AR=hit.split('-')[0];else $('voiceN').textContent='العربية غير مدعومة رسمياً هنا — بيحاول يقرأها بس النطق ممكن يكون غير دقيق.'}
   const vs=$('voiceSet'),sv=()=>{try{localStorage.setItem('wakeeli.vp',JSON.stringify(VP))}catch(e){}};
   const showSet=()=>{vs.hidden=!voiceOn();vs.style.display=voiceOn()?'flex':'none'};showSet();
-  $('vVoice').value=VP.voice;$('vRate').value=String(VP.rate);t.setRate?.(+VP.rate||1);
+  $('vVoice').value=VP.voice;if(t.standalone)$('vVoice').hidden=true;$('vRate').value=String(VP.rate);t.setRate?.(+VP.rate||1);
   const sample=()=>t.speak('هلا والله! هذا صوتي الحين، شرايك؟',spOpts()).catch(()=>{});
   $('vVoice').onchange=e=>{VP.voice=e.target.value;sv();sample()};
   $('vRate').onchange=e=>{VP.rate=+e.target.value;sv();t.setRate?.(VP.rate);sample()};
