@@ -34,13 +34,14 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ code: "bad_request" }, 400); }
 
   if (body.route === "push_key") return json({ key: (await vapid()).pub });
-  if (body.route === "status") return json({ ai: !!env("ANTHROPIC_API_KEY") && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!env("ELEVENLABS_API_KEY") && permitted, permitted });
+  if (body.route === "status") return json({ ai: !!env("ANTHROPIC_API_KEY") && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!env("ELEVENLABS_API_KEY") && permitted, wa: !!(env("TWILIO_ACCOUNT_SID") && env("TWILIO_AUTH_TOKEN") && env("TWILIO_WHATSAPP_FROM")), permitted });
   if (!permitted) return json({ code: "not_granted", message: "حسابك غير مسموح له باستخدام الذكاء والخدمات في هذا المكتب." }, 403);
   const cap = Number(env("DAILY_REQUEST_LIMIT")) || 300;
   const { data: ok, error } = await admin.rpc("bump_usage", { p_user: user.id, p_cap: cap });
   if (error) return json({ code: "unavailable", message: "تعذّر التحقق من الاستخدام." }, 503);
   if (ok === false) return json({ code: "rate_limited", message: "وصلت إلى الحد اليومي للطلبات. جرّب غداً." }, 429);
 
+  if (typeof body.route === "string" && body.route.startsWith("wa_")) return whatsapp(user.id, body);
   if (body.route === "sample") return sample(body);
   if (body.route === "composio") return composio(user.id, body);
   if (body.route === "tts") return tts(body);
@@ -143,4 +144,25 @@ async function vapid() {
     pub = again.data?.v;
   }
   return { pub: pub as string };
+}
+
+/** «وكيلي» WhatsApp link (Twilio): ask for a one-time code for a phone, read the state, unlink, reminders on/off. */
+async function whatsapp(owner: string, body: Record<string, any>) {
+  const from = env("TWILIO_WHATSAPP_FROM").replace(/^whatsapp:/, "");
+  if (!from) return json({ code: "capability_disabled", message: "واتساب غير مضبوط في الخادم (أسرار Twilio)." }, 503);
+  const row = async () => (await admin.from("wa_links").select("phone,pending_phone,code_expires,remind").eq("owner", owner).maybeSingle()).data;
+  if (body.route === "wa_status") { const r = await row(); return json({ number: from, phone: r?.phone || null, pending: r?.pending_phone || null, remind: r?.remind ?? true }); }
+  if (body.route === "wa_link") {
+    const phone = String(body.phone || "").replace(/[\s-]/g, "");
+    if (!/^\+\d{8,15}$/.test(phone)) return json({ code: "bad_request", message: "اكتب الرقم بالصيغة الدولية، مثلاً +96550000000" }, 400);
+    const { data: taken } = await admin.from("wa_links").select("owner").eq("phone", phone).maybeSingle();
+    if (taken && taken.owner !== owner) return json({ code: "conflict", message: "هذا الرقم مربوط بحساب ثاني." }, 409);
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
+    const { error } = await admin.from("wa_links").upsert({ owner, pending_phone: phone, code, code_expires: new Date(Date.now() + 15 * 60e3).toISOString(), updated_at: new Date().toISOString() }, { onConflict: "owner" });
+    if (error) return json({ code: "unavailable", message: error.message }, 503);
+    return json({ number: from, code, expires_in_min: 15 });
+  }
+  if (body.route === "wa_unlink") { await admin.from("wa_links").delete().eq("owner", owner); return json({ ok: true }); }
+  if (body.route === "wa_remind") { await admin.from("wa_links").update({ remind: !!body.on, updated_at: new Date().toISOString() }).eq("owner", owner); return json({ ok: true }); }
+  return json({ code: "bad_request" }, 400);
 }

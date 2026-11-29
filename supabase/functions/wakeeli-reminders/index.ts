@@ -33,6 +33,7 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails("https://kurlpqljtslbuqlqymoi.supabase.co", keys.pub, keys.priv);
   const owners = [...new Set(due.map((r) => r.owner))];
   const { data: subs } = await admin.from("push_subs").select("endpoint,owner,p256dh,auth").in("owner", owners);
+  const { data: wa } = await admin.from("wa_links").select("owner,phone,remind,last_inbound").in("owner", owners).not("phone", "is", null);
   let sent = 0;
   for (const r of due) {
     const payload = JSON.stringify({ title: "وكيلي", body: r.title, tag: "rem-" + r.id, url: "./index.html" });
@@ -40,8 +41,24 @@ Deno.serve(async (req) => {
       try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 3600, urgency: "high" }); sent++; }
       catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await admin.from("push_subs").delete().eq("endpoint", s.endpoint); }
     }
+    // WhatsApp: free text within 24 h of the user's last message; after that only with an approved template
+    const w = (wa || []).find((x) => x.owner === r.owner && x.remind);
+    if (w) {
+      const fresh = w.last_inbound && Date.now() - new Date(w.last_inbound).getTime() < 23.5 * 3600e3;
+      const tpl = env("TWILIO_REMINDER_CONTENT_SID");
+      if (fresh || tpl) { await sendWhatsApp(w.phone, "⏰ " + r.title, fresh ? undefined : tpl); sent++; }
+    }
     // marked sent even with no device, so an old reminder is not pushed days later
     await admin.from("reminders").update({ sent_at: new Date().toISOString() }).eq("id", r.id);
   }
   return json({ due: due.length, sent });
 });
+
+async function sendWhatsApp(to: string, body: string, contentSid?: string) {
+  const sid = env("TWILIO_ACCOUNT_SID"), tok = env("TWILIO_AUTH_TOKEN"), from = env("TWILIO_WHATSAPP_FROM");
+  if (!sid || !tok || !from) return;
+  const p = new URLSearchParams({ From: from, To: "whatsapp:" + to });
+  if (contentSid) { p.set("ContentSid", contentSid); p.set("ContentVariables", JSON.stringify({ 1: body.replace(/^⏰ /, "") })); } else p.set("Body", body);
+  const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, { method: "POST", headers: { authorization: "Basic " + btoa(`${sid}:${tok}`), "content-type": "application/x-www-form-urlencoded" }, body: p });
+  if (!r.ok) console.error("twilio", r.status, (await r.text()).slice(0, 200));
+}
