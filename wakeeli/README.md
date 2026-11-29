@@ -22,6 +22,8 @@ One file, `index.html`, runs in two places:
 | Sync | across devices through the artifact database | across devices through Supabase (`sync/state`); the newest change wins, a device pulls before it writes |
 | Recurring tasks, goals, monthly report | yes | yes; the report downloads as an HTML file |
 | Family | – | `families`, `family_members`, `family_items` (row-level security, invite code): shared shopping list and expenses |
+| Documents | – | private Storage bucket `wakeeli-docs` + `documents` table; reminders 30 and 7 days before expiry |
+| Phone app | – | fingerprint/Face ID lock, Android home-screen widget (see `mobile/README.md`) |
 | Voice out | Claude's voice (standard Arabic) | ElevenLabs, voice set on the server |
 | Voice in | Claude dictation | browser speech recognition (`ar-KW`) |
 | Orb and voice | simulated rhythm | real loudness of the agent's voice and the microphone |

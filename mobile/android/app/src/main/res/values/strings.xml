@@ -4,4 +4,5 @@
     <string name="title_activity_main">وكيلي</string>
     <string name="package_name">com.wakeeli.app</string>
     <string name="custom_url_scheme">com.wakeeli.app</string>
+    <string name="widget_description">مهام اليوم والباقي من الميزانية، وزر يفتح الوكيل بالصوت</string>
 </resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="14dp" android:background="@drawable/widget_bg"
+    android:layoutDirection="locale">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/wTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="وكيلي" android:textColor="#FFD9C4FF" android:textSize="15sp" android:textStyle="bold" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="2dp">
+                <TextView android:id="@+id/wLeftLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFB6A3D9" android:textSize="12sp" />
+                <TextView android:id="@+id/wLeft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textColor="#FFF2A65A" android:textSize="15sp" android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/wMic" android:layout_width="46dp" android:layout_height="46dp" android:gravity="center" android:text="🎤" android:textSize="20sp" android:background="@drawable/widget_mic_bg" android:contentDescription="كلّم وكيلك" />
+    </LinearLayout>
+    <TextView android:id="@+id/wTasks" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="10dp"
+        android:textColor="#FFF1EAFF" android:textSize="13sp" android:lineSpacingExtra="3dp" android:maxLines="4" android:ellipsize="end" android:textAlignment="viewStart" />
+</LinearLayout>
