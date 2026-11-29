@@ -5,22 +5,22 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ar</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>وكيلي يستخدم Face ID عشان يقفل التطبيق ويحمي بياناتك.</string>
+	<string>ليو يستخدم Face ID عشان يقفل التطبيق ويحمي بياناتك.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>وكيلي يستخدم المايك عشان تكلّمه بصوتك.</string>
+	<string>ليو يستخدم المايك عشان تكلّمه بصوتك.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>وكيلي يحوّل كلامك لنص عشان ينفّذ طلبك.</string>
+	<string>ليو يحوّل كلامك لنص عشان ينفّذ طلبك.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>وكيلي يستخدم الكاميرا لتصوير الفواتير وتسجيل المصاريف.</string>
+	<string>ليو يستخدم الكاميرا لتصوير الفواتير وتسجيل المصاريف.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>تختار صورة فاتورة من صورك عشان وكيلي يسجّلها.</string>
+	<string>تختار صورة فاتورة من صورك عشان ليو يسجّلها.</string>
 	<key>CFBundleDisplayName</key>
-        <string>وكيلي</string>
+        <string>ليو</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLSchemes</key>
-			<array><string>wakeeli</string></array>
+			<array><string>leo</string></array>
 		</dict>
 	</array>
 	<key>CFBundleExecutable</key>

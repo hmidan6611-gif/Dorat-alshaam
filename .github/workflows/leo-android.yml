@@ -1,0 +1,46 @@
+# Builds the «ليو» Android app (debug APK) from leo/ + mobile/ and keeps it as a download on the run.
+# On the default branch it also replaces leo.apk on the release «leo-latest», a fixed download link:
+# https://github.com/<owner>/<repo>/releases/download/leo-latest/leo.apk
+name: Leo Android app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['leo/**', 'mobile/**', '.github/workflows/leo-android.yml']
+permissions:
+  contents: write # the release with the download link
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Install and copy the web app
+        working-directory: mobile
+        run: |
+          npm ci
+          node copy-web.mjs
+          npx cap sync android
+      - name: Build the APK
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leo-android
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+      - name: Publish the download link (default branch only)
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk leo.apk
+          if ! gh release view leo-latest >/dev/null 2>&1; then
+            gh release create leo-latest --target "$GITHUB_SHA" --prerelease --title "ليو — أحدث نسخة أندرويد" \
+              --notes "نسخة تجريبية (debug) تتحدث تلقائياً مع كل تحديث. نزّل leo.apk وثبّته على جوالك (اسمح بالتثبيت من مصادر غير معروفة)."
+          fi
+          gh release upload leo-latest leo.apk --clobber
+          gh release edit leo-latest --notes "نسخة تجريبية (debug) تتحدث تلقائياً مع كل تحديث. آخر بناء: ${GITHUB_SHA::7}. نزّل leo.apk وثبّته على جوالك (اسمح بالتثبيت من مصادر غير معروفة)."

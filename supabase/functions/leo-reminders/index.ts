@@ -1,4 +1,4 @@
-// «وكيلي» reminders: pg_cron calls this every minute (header x-cron, checked against the vault).
+// «ليو» reminders: pg_cron calls this every minute (header x-cron, checked against the vault).
 // Sends a web push to every device of the owner for each reminder that is due, then marks it sent.
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import webpush from "npm:web-push@3.6.7";
@@ -22,7 +22,7 @@ async function vapid() {
 
 Deno.serve(async (req) => {
   const token = req.headers.get("x-cron") || "";
-  const { data: ok } = await admin.rpc("wakeeli_cron_ok", { p_token: token });
+  const { data: ok } = await admin.rpc("leo_cron_ok", { p_token: token });
   if (!token || ok !== true) return json({ code: "unauthorized" }, 401);
 
   const { data: due, error } = await admin.from("reminders").select("id,owner,title,due_at").is("sent_at", null).lte("due_at", new Date().toISOString()).order("due_at").limit(100);
@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
   const { data: wa } = await admin.from("wa_links").select("owner,phone,remind,last_inbound").in("owner", owners).not("phone", "is", null);
   let sent = 0;
   for (const r of due) {
-    const payload = JSON.stringify({ title: "وكيلي", body: r.title, tag: "rem-" + r.id, url: "./index.html" });
+    const payload = JSON.stringify({ title: "ليو", body: r.title, tag: "rem-" + r.id, url: "./index.html" });
     for (const s of (subs || []).filter((x) => x.owner === r.owner)) {
       try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 3600, urgency: "high" }); sent++; }
       catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await admin.from("push_subs").delete().eq("endpoint", s.endpoint); }

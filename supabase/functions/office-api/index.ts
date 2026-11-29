@@ -111,7 +111,7 @@ async function composio(userId: string, body: Record<string, any>) {
   }
 }
 
-/** Voice (وكيلي): ElevenLabs text to speech, returned as MP3 bytes. The voice is chosen in Supabase secrets
+/** Voice (ليو): ElevenLabs text to speech, returned as MP3 bytes. The voice is chosen in Supabase secrets
  *  (ELEVENLABS_VOICE_ID, e.g. a Gulf/Kuwaiti voice from the ElevenLabs voice library), so the page never holds a key. */
 async function tts(body: Record<string, any>) {
   const key = env("ELEVENLABS_API_KEY");
@@ -132,8 +132,8 @@ async function tts(body: Record<string, any>) {
   return new Response(r.body, { headers: { ...CORS, "content-type": "audio/mpeg", "cache-control": "no-store" } });
 }
 
-/** Web push keys for «وكيلي» reminders: public.app_keys (service role only), made once on first use.
- *  The wakeeli-reminders function has the same helper and uses the private key to send. */
+/** Web push keys for «ليو» reminders: public.app_keys (service role only), made once on first use.
+ *  The leo-reminders function has the same helper and uses the private key to send. */
 async function vapid() {
   const { data } = await admin.from("app_keys").select("k,v").in("k", ["vapid_public", "vapid_private"]);
   let pub = data?.find((r) => r.k === "vapid_public")?.v;
@@ -146,7 +146,7 @@ async function vapid() {
   return { pub: pub as string };
 }
 
-/** «وكيلي» WhatsApp link (Twilio): ask for a one-time code for a phone, read the state, unlink, reminders on/off. */
+/** «ليو» WhatsApp link (Twilio): ask for a one-time code for a phone, read the state, unlink, reminders on/off. */
 async function whatsapp(owner: string, body: Record<string, any>) {
   const from = env("TWILIO_WHATSAPP_FROM").replace(/^whatsapp:/, "");
   if (!from) return json({ code: "capability_disabled", message: "واتساب غير مضبوط في الخادم (أسرار Twilio)." }, 503);

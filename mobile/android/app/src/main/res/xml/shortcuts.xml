@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: «كلّم ليو» opens the agent listening (leo://voice) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="voice"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_voice"
+        android:shortcutLongLabel="@string/shortcut_voice_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="leo://voice"
+            android:targetPackage="com.leo.app"
+            android:targetClass="com.leo.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="brief"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_brief"
+        android:shortcutLongLabel="@string/shortcut_brief">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="leo://brief"
+            android:targetPackage="com.leo.app"
+            android:targetClass="com.leo.app.MainActivity" />
+    </shortcut>
+</shortcuts>
