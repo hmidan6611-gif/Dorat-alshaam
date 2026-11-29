@@ -1,4 +1,4 @@
-// «وكيلي» outside claude.ai (GitHub Pages): provides the same window.claude.use(...) the app uses inside Claude,
+// «ليو» outside claude.ai (GitHub Pages): provides the same window.claude.use(...) the app uses inside Claude,
 // backed by the existing Supabase project and its `office-api` function (Claude, Composio, ElevenLabs keys live there).
 // Inside claude.ai this file does nothing. It is a classic script so window.claude exists before the app's script runs.
 (function () {
@@ -398,7 +398,7 @@
     var schedule = async function (rows) {
       if (!LN) return;
       var now = Date.now(), list = rows.filter(function (r) { return new Date(r.due_at).getTime() > now; })
-        .map(function (r) { return { id: nid(r.id), title: 'وكيلي', body: r.title, schedule: { at: new Date(r.due_at), allowWhileIdle: true }, smallIcon: 'ic_stat_wakeeli' }; });
+        .map(function (r) { return { id: nid(r.id), title: 'ليو', body: r.title, schedule: { at: new Date(r.due_at), allowWhileIdle: true }, smallIcon: 'ic_stat_wakeeli' }; });
       try { var pend = (await LN.getPending()).notifications || []; pend = pend.filter(function (p) { return p.id <= 2000000000; }); /* prayer alerts use higher ids */ if (pend.length) await LN.cancel({ notifications: pend.map(function (p) { return { id: p.id }; }) }); } catch (e) { /* none */ }
       if (list.length) await LN.schedule({ notifications: list });
     };
@@ -536,7 +536,7 @@
       var w = document.createElement('div');
       w.style.cssText = 'position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 70% at 50% 18%,#3a1675,#0e0522 75%)';
       w.innerHTML = '<form class="card" id="lg" style="width:min(100%,380px);display:grid;gap:10px" novalidate>' +
-        '<h2 style="margin:0;color:#d9c4ff">' + L('وكيلي', 'Wakeeli') + '</h2><p class="note" style="margin:0">' + L('سجّل الدخول بحساب مكتبك. بياناتك محفوظة في حسابك ولا يراها غيرك.', 'Sign in with your office account. Your data stays in your account and nobody else can see it.') + '</p>' +
+        '<h2 style="margin:0;color:#d9c4ff">' + L('ليو', 'Leo') + '</h2><p class="note" style="margin:0">' + L('سجّل الدخول بحساب مكتبك. بياناتك محفوظة في حسابك ولا يراها غيرك.', 'Sign in with your office account. Your data stays in your account and nobody else can see it.') + '</p>' +
         '<input id="lgE" type="email" dir="ltr" autocomplete="email" placeholder="' + L('البريد الإلكتروني', 'Email') + '" required>' +
         '<input id="lgP" type="password" dir="ltr" autocomplete="current-password" placeholder="' + L('كلمة المرور', 'Password') + '" minlength="8" required>' +
         '<button class="btn" id="lgB" type="submit">' + L('دخول', 'Sign in') + '</button><button class="btn alt" id="lgU" type="button">' + L('حساب جديد', 'Create account') + '</button>' +

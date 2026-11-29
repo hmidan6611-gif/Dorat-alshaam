@@ -1,4 +1,4 @@
-# وكيلي
+# ليو
 
 A personal AI agent app in Arabic (Kuwaiti dialect): an agent chat that plans and acts with tools, memory,
 tasks with due dates, budget, Gmail (read and drafts after approval), bookings, shopping cart, a daily morning brief,

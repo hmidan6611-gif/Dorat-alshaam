@@ -1,4 +1,4 @@
-// «وكيلي» offline shell for the installed app. Only this folder's own files are cached; API calls
+// «ليو» offline shell for the installed app. Only this folder's own files are cached; API calls
 // (Supabase, office-api) and everything from other hosts always go to the network.
 const CACHE = 'wakeeli-v2';
 const SHELL = ['./', './index.html', './standalone.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
 // reminders pushed by the wakeeli-reminders function
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'وكيلي', { body: d.body || '', tag: d.tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './index.html' }, vibrate: [120, 60, 120] }));
+  e.waitUntil(self.registration.showNotification(d.title || 'ليو', { body: d.body || '', tag: d.tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './index.html' }, vibrate: [120, 60, 120] }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

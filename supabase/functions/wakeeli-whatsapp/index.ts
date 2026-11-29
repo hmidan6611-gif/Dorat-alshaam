@@ -1,4 +1,4 @@
-// «وكيلي» on WhatsApp (Twilio). Twilio posts each incoming WhatsApp message here.
+// «ليو» on WhatsApp (Twilio). Twilio posts each incoming WhatsApp message here.
 // - Checks Twilio's signature (TWILIO_AUTH_TOKEN), so only Twilio can call it.
 // - A 6-digit code links the phone to the account that asked for it on the site.
 // - From a linked phone, the message goes to Claude with a few tools; the answer is sent back with Twilio's API.
@@ -73,7 +73,7 @@ async function agent(owner: string, text: string, history: { role: string; conte
     }
     return "أداة غير معروفة";
   };
-  const system = `أنت "وكيلي"، مساعد شخصي على واتساب. رد بلغة رسالة المستخدم (اللهجة الكويتية إذا كتب بالعربي، وإنجليزي إذا كتب بالإنجليزي). ردود قصيرة جداً تناسب واتساب، بدون Markdown. العملة الدينار الكويتي. الوقت الحين ${kwNow()} بتوقيت الكويت.
+  const system = `أنت "ليو"، مساعد شخصي على واتساب. رد بلغة رسالة المستخدم (اللهجة الكويتية إذا كتب بالعربي، وإنجليزي إذا كتب بالإنجليزي). ردود قصيرة جداً تناسب واتساب، بدون Markdown. العملة الدينار الكويتي. الوقت الحين ${kwNow()} بتوقيت الكويت.
 تقدر تضيف مهام وتذكيرات بوقت ومصاريف، وتقرأ حالة المستخدم وملخص اليوم. المهام والمصاريف توصل للتطبيق أول ما يفتحه. لا تدفع ولا ترسل إيميلات من هنا.`;
   const client = new Anthropic({ apiKey: env("ANTHROPIC_API_KEY") });
   let messages: any[] = [...history.slice(-10), { role: "user", content: text.slice(0, 2000) }];
@@ -103,11 +103,11 @@ Deno.serve(async (req) => {
     const { data: row } = await admin.from("wa_links").select("owner,pending_phone,code_expires").eq("code", code).maybeSingle();
     if (row && row.pending_phone === from && new Date(row.code_expires) > new Date()) {
       await admin.from("wa_links").update({ phone: from, pending_phone: null, code: null, code_expires: null, last_inbound: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("owner", row.owner);
-      return twiml("✓ تم ربط واتساب بوكيلي. اكتب لي أي شي، مثلاً: ذكّرني بكرة الساعة 9 أتصل بالبنك.\n✓ WhatsApp is linked to Wakeeli.");
+      return twiml("✓ تم ربط واتساب بليو. اكتب لي أي شي، مثلاً: ذكّرني بكرة الساعة 9 أتصل بالبنك.\n✓ WhatsApp is linked to Leo.");
     }
     return twiml("الرمز غير صحيح أو انتهى. اطلب رمز جديد من التطبيق.\nThe code is wrong or expired. Get a new one in the app.");
   }
-  if (!linked) return twiml("هذا الرقم مو مربوط بوكيلي. افتح التطبيق ← بريدي ← واتساب، واطلب رمز الربط.\nThis number is not linked. Open the app → Mail → WhatsApp to get a link code.");
+  if (!linked) return twiml("هذا الرقم مو مربوط بليو. افتح التطبيق ← بريدي ← واتساب، واطلب رمز الربط.\nThis number is not linked. Open the app → Mail → WhatsApp to get a link code.");
 
   await admin.from("wa_links").update({ last_inbound: new Date().toISOString() }).eq("owner", linked.owner);
   const { data: ok } = await admin.rpc("bump_usage", { p_user: linked.owner, p_cap: Number(env("DAILY_REQUEST_LIMIT")) || 300 });

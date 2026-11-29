@@ -34,7 +34,7 @@ public class WakeeliWidget extends AppWidgetProvider {
 
     static RemoteViews build(Context ctx) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.wakeeli_widget);
-        String title = "وكيلي", leftLabel = "المتبقي", left = "—", empty = "افتح وكيلي مرة عشان تظهر مهامك هنا";
+        String title = "ليو", leftLabel = "المتبقي", left = "—", empty = "افتح ليو مرة عشان تظهر مهامك هنا";
         StringBuilder tasks = new StringBuilder();
         try {
             JSONObject d = new JSONObject(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("data", "{}"));

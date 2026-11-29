@@ -7,7 +7,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Health Connect shows this when the user asks why Wakeeli wants their steps and sleep. */
+/** Health Connect shows this when the user asks why Leo wants their steps and sleep. */
 class HealthRationaleActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -18,8 +18,8 @@ class HealthRationaleActivity : Activity() {
         box.setPadding(pad, pad, pad, pad)
         val text = TextView(this)
         text.textSize = 17f
-        text.text = "وكيلي يقرأ خطواتك ونومك من Health Connect بس عشان يعرضها لك في «صحتي» ويحسب معدلاتك وتحدياتك. ما يكتب أي بيانات، ولا يرسلها لأحد غيرك.\n\n" +
-            "Wakeeli reads your steps and sleep from Health Connect only to show them in Health and to work out your averages and challenges. It writes nothing and shares nothing."
+        text.text = "ليو يقرأ خطواتك ونومك من Health Connect بس عشان يعرضها لك في «صحتي» ويحسب معدلاتك وتحدياتك. ما يكتب أي بيانات، ولا يرسلها لأحد غيرك.\n\n" +
+            "Leo reads your steps and sleep from Health Connect only to show them in Health and to work out your averages and challenges. It writes nothing and shares nothing."
         val close = Button(this)
         close.text = "تمام / OK"
         close.setOnClickListener { finish() }

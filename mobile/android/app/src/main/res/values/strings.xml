@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">وكيلي</string>
-    <string name="title_activity_main">وكيلي</string>
+    <string name="app_name">ليو</string>
+    <string name="title_activity_main">ليو</string>
     <string name="package_name">com.wakeeli.app</string>
     <string name="custom_url_scheme">com.wakeeli.app</string>
     <string name="widget_description">مهام اليوم والباقي من الميزانية، وزر يفتح الوكيل بالصوت</string>
-    <string name="shortcut_voice">كلّم وكيلي</string>
-    <string name="shortcut_voice_long">هلا وكيلي: كلّمه بالصوت</string>
+    <string name="shortcut_voice">كلّم ليو</string>
+    <string name="shortcut_voice_long">هلا ليو: كلّمه بالصوت</string>
     <string name="shortcut_brief">ملخص اليوم</string>
 </resources>
