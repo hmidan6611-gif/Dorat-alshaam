@@ -10,7 +10,7 @@
 /* VOICE: a confident personal assistant app, warm and direct, Gulf Arabic.
    IDEA: a phone app whose home is a live agent console that acts on every section.
    PICTURE: the working agent chat + status tiles fill the first screen.
-   COLOUR and TYPE: ink navy field, coral action, lime accent; Readex Pro + IBM Plex Sans Arabic.
+   COLOUR and TYPE: deep violet night field, glowing purple action, amber accent; Readex Pro + IBM Plex Sans Arabic.
    LAYOUT: one column app, sticky header, scrollable section tabs, cards per section. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#0b0f1c);--card:light-dark(#fff,#151b2e);--ink:light-dark(#14213d,#eef1f8);--mute:light-dark(#5b6581,#9aa3bd);--line:light-dark(#e3e6ee,#252d45);--navy:#14213d;--coral:#ff6b4a;--lime:#c6f432}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -77,6 +77,40 @@ ul.list{list-style:none;margin:0;padding:0}
 .brief .out{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 @media(max-width:420px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stat{padding:10px}}
+
+/* ---- ثيم بنفسجي ليلي متوهّج ---- */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0e0522;--card:rgba(32,14,66,.72);--ink:#f1eaff;--mute:#b6a3d9;--line:#43277a;--navy:#1b0b3c;--coral:#9d5cf5;--lime:#f2a65a;--glow:0 0 22px rgba(157,92,245,.45)}
+body{background:radial-gradient(120% 70% at 50% 18%,#3a1675 0%,#1f0b45 38%,#0e0522 75%) fixed,#0e0522;color:var(--ink)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23a77bf0' stroke-width='1'%3E%3Cpath d='M0 260 C80 200 140 330 220 270 S340 190 400 250'/%3E%3Cpath d='M0 400 C90 450 150 330 240 400 S350 470 400 410'/%3E%3Cpath d='M0 560 C70 510 160 610 250 550 S350 500 400 560'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
+.app{position:relative;z-index:1}
+header{background:rgba(14,5,34,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo b{background:radial-gradient(circle at 40% 35%,#e9dcff,#9d5cf5 55%,#3a1675);color:#fff;box-shadow:var(--glow)}
+.logo h1{color:#c9a8ff;text-shadow:0 0 14px rgba(157,92,245,.7)}
+.top small{color:var(--mute)}
+.tabs button{background:transparent;border:1.5px solid var(--line);color:var(--mute)}
+.tabs button.on{background:rgba(157,92,245,.18);border-color:#a77bf0;color:#e4d4ff;box-shadow:var(--glow)}
+.card,.stat{background:var(--card);border-color:var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card h2{color:#d9c4ff}
+.btn{background:linear-gradient(135deg,#a86cf8,#7b3fe4);color:#fff;border-radius:999px;box-shadow:var(--glow)}
+.btn.alt,:root[data-theme=dark] .btn.alt{background:transparent;color:#e4d4ff;border:1.5px solid #7d55c7;box-shadow:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.alt{background:transparent;color:#e4d4ff}}
+.chips button{border-color:var(--line);color:#e4d4ff;border-radius:999px}
+input,select,textarea{background:rgba(14,5,34,.6);border:1.5px solid var(--line);border-radius:999px;color:var(--ink)}
+textarea{border-radius:16px}
+input::placeholder{color:#8f7bb8}
+input[type=date]{color-scheme:dark}
+.msg.me{background:linear-gradient(135deg,#a86cf8,#7b3fe4);color:#fff}
+.msg.ai{background:rgba(60,30,110,.7);border:1px solid var(--line)}
+.msg.act{border-color:#5d3a9c;color:var(--mute)}
+.msg.ask{border-color:#a77bf0;box-shadow:var(--glow)}
+.brief{background:linear-gradient(160deg,rgba(80,36,150,.75),rgba(27,11,60,.85));border:1px solid #5d3a9c}
+.brief h2{color:var(--lime)}
+.bar{background:#2a1552}.bar i{background:linear-gradient(90deg,#f2a65a,#a86cf8)}
+.tag{background:rgba(157,92,245,.18);color:#e4d4ff}
+.tag.مهم{background:#9d5cf5;color:#fff}.tag.عمل{background:#2f1a5e;color:#e4d4ff;border:1px solid #7d55c7}.tag.عروض{background:var(--lime);color:#1b0b3c}
+.due.late{color:var(--lime)}
+.mic.on{background:var(--lime);color:#1b0b3c;border-color:var(--lime)}
+a{color:#d9c4ff}
 </style>
 </head>
 <body>
