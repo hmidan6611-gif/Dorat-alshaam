@@ -710,12 +710,12 @@ const BIO=()=>window.WAKEELI_NATIVE?window.Capacitor?.Plugins?.BiometricAuthNati
 const lockOn=()=>{try{return localStorage.getItem('wakeeli.lock')==='1'}catch(e){return false}};
 let lockedAt=0,unlocking=false;
 async function unlock(){const B=BIO();if(!B||unlocking)return;unlocking=true;
-  try{await B.internalAuthenticate({reason:L('افتح وكيلي','Unlock Wakeeli'),androidTitle:L('وكيلي','Wakeeli'),androidSubtitle:L('أكّد إنه أنت','Confirm it is you'),cancelTitle:L('إلغاء','Cancel'),allowDeviceCredential:true,iosFallbackTitle:L('استخدم الرمز','Use passcode')});
+  try{await B.internalAuthenticate({reason:L('افتح وكيلي','Unlock Wakeeli'),androidTitle:L('وكيلي','Wakeeli'),androidSubtitle:L('أكّد إنه أنت','Confirm it is you'),cancelTitle:L('إلغاء','Cancel'),allowDeviceCredential:true,androidConfirmationRequired:false,iosFallbackTitle:L('استخدم الرمز','Use passcode')});
     document.documentElement.classList.remove('locked');$('lockS').hidden=true}catch(e){$('lockN').textContent=L('ما انفتح. جرّب مرة ثانية.','Not unlocked. Try again.')}unlocking=false}
-function lockNow(){if(!lockOn()||!BIO())return;document.documentElement.classList.add('locked');$('lockS').hidden=false;$('lockN').textContent='';unlock()}
+function lockNow(){if(!lockOn()||!BIO())return;document.documentElement.classList.add('locked');$('lockS').hidden=false;$('lockN').textContent='';requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(unlock,60)))}
 $('lockB').onclick=unlock;
 if(window.WAKEELI_NATIVE){const B=BIO();if(B)B.checkBiometry().then(r=>{if(!r.isAvailable&&!r.deviceIsSecure)return;$('secC').hidden=false;$('lockCk').checked=lockOn();if(lockOn())lockNow();else document.documentElement.classList.remove('locked')}).catch(()=>document.documentElement.classList.remove('locked'));else document.documentElement.classList.remove('locked');
-  $('lockCk').onchange=async e=>{if(e.target.checked){try{await BIO().internalAuthenticate({reason:L('فعّل القفل','Turn on the lock'),allowDeviceCredential:true});localStorage.setItem('wakeeli.lock','1')}catch(x){e.target.checked=false}}else{try{localStorage.setItem('wakeeli.lock','0')}catch(x){}}};
+  $('lockCk').onchange=async e=>{if(e.target.checked){try{await BIO().internalAuthenticate({reason:L('فعّل القفل','Turn on the lock'),allowDeviceCredential:true,androidConfirmationRequired:false});localStorage.setItem('wakeeli.lock','1')}catch(x){e.target.checked=false}}else{try{localStorage.setItem('wakeeli.lock','0')}catch(x){}}};
   const APP=window.Capacitor?.Plugins?.App;
   /* يقفل إذا رجعت للتطبيق بعد أكثر من دقيقة */
   APP?.addListener('appStateChange',({isActive})=>{if(!isActive)lockedAt=Date.now();else if(lockedAt&&Date.now()-lockedAt>60000)lockNow()});
@@ -1176,6 +1176,7 @@ const VOICE={ms:0,at:0,lvl:0,
   let t=0,energy=.35,last=performance.now();
   function proj(x,y,z,R,ox,oy){const f=3.2/(3.2+z);return[ox+x*R*f,oy+y*R*f,f]}
   function frame(now){
+    if(document.documentElement.classList.contains('locked')){last=now;setTimeout(()=>requestAnimationFrame(frame),300);return}
     const dt=Math.min(.05,(now-last)/1000);last=now;
     const vl=Math.max(VOICE.tick(now),ME.tick());const target=ORB.state==='think'?1:ORB.state==='listen'?.5+vl*.7:ORB.state==='speak'?.6+vl*.6:.35;energy+=(target-energy)*Math.min(1,dt*(ORB.state==='speak'||ORB.state==='listen'?10:3));
     t+=dt*(RM.matches?.15:(.5+energy*1.6));
@@ -1257,7 +1258,7 @@ let AR=EN?'en':'ar';
 const spOpts=()=>({language:AR,voice:VP.voice,rate:+VP.rate||1});
 const forEar=s=>String(s).replace(/[✓✗•*#_`]/g,'').replace(/^\s*-\s*/gm,'، ').replace(/د\.ك/g,'دينار').replace(/\bKD\b/g,'dinars').replace(/\n{2,}/g,'\n').slice(0,1900);
 let LAST_SAY=Promise.resolve();
-function sayReply(text,force){if(!TTS||(!voiceOn()&&!force)||!text)return Promise.resolve();return TTS.speak(forEar(text),spOpts()).catch(err=>{if(err?.code==='not_granted'){$('voiceB').hidden=true;try{localStorage.setItem('wakeeli.voice','0')}catch(e){}}})}
+function sayReply(text,force){if(!TTS||(!voiceOn()&&!force)||!text)return Promise.resolve();return TTS.speak(forEar(text),spOpts()).catch(err=>{if(err?.code==='not_granted'){$('voiceB').hidden=true;try{localStorage.setItem('wakeeli.voice','0')}catch(e){}}else if(err?.code!=='stopped')$('voiceN').textContent=L('ما قدرت أقرأ الرد بصوت: ','Could not read the reply aloud: ')+(err?.message||err?.code||'')+L(' — تأكد إن العربي مثبّت في إعدادات الجوال: تحويل النص إلى كلام.',' — check Text-to-speech in your phone settings.')})}
 if(window.claude?.use)claude.use('tts').then(async t=>{TTS=t;if(!t)return;paintCall();const vb=$('voiceB');vb.hidden=false;paintVoice();if(t.device)$('voiceN').textContent=L('يقرأ بصوت جوالك (فصحى). للهجة الكويتية يحتاج مفتاح ElevenLabs على الخادم.','Reading with your phone’s own voice.');
   const langs=await t.languages?.().catch(()=>undefined);
   if(Array.isArray(langs)){const hit=langs.find(l=>new RegExp('^'+(EN?'en':'ar')+'\\b','i').test(l));if(hit)AR=hit.split('-')[0];else if(!EN)$('voiceN').textContent='العربية غير مدعومة رسمياً هنا — بيحاول يقرأها بس النطق ممكن يكون غير دقيق.'}
@@ -1318,11 +1319,11 @@ const paintCall=()=>{$('callB').hidden=!(D&&TTS&&AI);$('callB').textContent=CALL
 function endCall(note){if(!CALL.on)return;CALL.on=false;clearTimeout(CALL.t);CALL.buf='';CALL.speaking=false;try{D?.stop()}catch(e){}TTS?.stop?.().catch(()=>{});ORB.set('idle');paintCall();bubble(note||L('📞 انتهت المكالمة.','📞 Call ended.'),'act')}
 /* بعد سكتة قصيرة يرسل اللي قلته، وينتظر الوكيل يخلص كلامه، وبعدين يرجع يسمعك */
 async function callFlush(){const t=(CALL.buf||$('chatI').value).trim();CALL.buf='';$('chatI').value='';if(!t||busy||!CALL.on)return;
-  CALL.speaking=true;try{await send(t);await LAST_SAY;await new Promise(r=>setTimeout(r,500))}finally{CALL.speaking=false;if(CALL.on)ORB.set('listen')}}
+  CALL.speaking=true;try{await D?.stop().catch(()=>{});await send(t);await LAST_SAY;await new Promise(r=>setTimeout(r,500))}finally{CALL.speaking=false;if(CALL.on){ORB.set('listen');D?.start().catch(()=>endCall(L('وقف الاستماع. اضغط 📞 مرة ثانية.','Listening stopped. Tap 📞 again.')))}}}
 $('callB').onclick=()=>{if(CALL.on){endCall();return}if(!D||!TTS)return;CALL.on=true;DTARGET='chat';CALL.buf='';paintCall();
   bubble(L('📞 بدأت المكالمة: تكلّم، وأنا أرد بصوتي. اضغط «أنهِ المكالمة» لما تخلص.','📞 Call started: speak and I answer out loud. Tap “End call” when done.'),'act');
   D.start().catch(()=>endCall(L('ما قدرت أشغّل المايك.','Could not start the microphone.')))};
-if(window.claude?.use)claude.use('dictation').then(d=>{if(!d)return;D=d;const mb=$('micB');mb.hidden=false;$('noteMic').hidden=false;paintCall();let on=false,base='',plen=0;
+if(window.claude?.use)claude.use('dictation').then(d=>{if(!d)return;D=d;const mb=$('micB');mb.hidden=false;$('noteMic').hidden=false;paintCall();let on=false,base='',plen=0,autoSend=false;
   const box=()=>DTARGET==='note'?$('noteI'):$('chatI');
   d.onPartial(({text})=>{ME.bump(Math.abs(text.length-plen));plen=text.length;
     if(CALL.on){if(CALL.speaking||busy)return;clearTimeout(CALL.t);CALL.t=setTimeout(callFlush,1600);$('chatI').value=(CALL.buf+' '+text).trim();return}
@@ -1333,8 +1334,9 @@ if(window.claude?.use)claude.use('dictation').then(d=>{if(!d)return;D=d;const mb
     mb.classList.toggle('on',on&&DTARGET==='chat'&&!CALL.on);$('noteMic').classList.toggle('on',on&&DTARGET==='note');mb.setAttribute('aria-label',on?L('أوقف','Stop'):L('تكلّم','Speak'));
     if(!on&&DTARGET==='note')DTARGET='chat';
     /* بعض المتصفحات توقف الاستماع بعد سكوت؛ في المكالمة نرجّعه */
-    if(!on&&CALL.on)setTimeout(()=>{if(CALL.on)d.start().catch(()=>endCall(L('وقف الاستماع. اضغط 📞 مرة ثانية.','Listening stopped. Tap 📞 again.')))},350)});
-  mb.onclick=()=>{if(CALL.on)return;DTARGET='chat';if(on){d.stop().then(()=>{if($('chatI').value.trim())$('chatF').requestSubmit()}).catch(()=>{});return}base=$('chatI').value.trim();d.start().catch(err=>{if(err?.code==='not_granted')mb.hidden=true})};
+    if(!on){const go=!CALL.on&&DTARGET==='chat'&&autoSend&&$('chatI').value.trim()&&!busy;autoSend=false;if(go)$('chatF').requestSubmit()}
+    if(!on&&CALL.on&&!CALL.speaking&&!busy)setTimeout(()=>{if(CALL.on&&!CALL.speaking&&!busy)d.start().catch(()=>endCall(L('وقف الاستماع. اضغط 📞 مرة ثانية.','Listening stopped. Tap 📞 again.')))},350)});
+  mb.onclick=()=>{if(CALL.on)return;DTARGET='chat';if(on){autoSend=false;d.stop().then(()=>{if($('chatI').value.trim())$('chatF').requestSubmit()}).catch(()=>{});return}base=$('chatI').value.trim();autoSend=true;d.start().catch(err=>{autoSend=false;ORB.set('idle');if(err?.code==='not_granted')mb.hidden=true;$('voiceN').textContent=err?.code==='not_granted'?L('ما سمحت للمايك. فعّله من إعدادات التطبيق.','Microphone not allowed. Turn it on in the app settings.'):L('ما قدرت أشغّل المايك.','Could not start the microphone.')})};
   $('noteMic').onclick=()=>{if(CALL.on)return;if(on){d.stop().catch(()=>{});return}DTARGET='note';base=$('noteI').value.trim();d.start().catch(()=>{DTARGET='chat'})};
 });
 
@@ -1348,7 +1350,7 @@ if(window.WAKEELI_STANDALONE&&!window.WAKEELI_NATIVE&&/iphone|ipad/i.test(naviga
 if(FRESH&&!window.claude?.use)setTimeout(showOnb,300);
 runRec();runSubs();addEventListener('focus',()=>{runRec();runSubs();renderInsights()});refreshFx();setTimeout(schedulePrayers,3000);
 render();
-if(window.claude?.use)claude.use('sample').then(s=>{AI=s;$('aiNote').textContent=s?'':L('الذكاء الاصطناعي يعمل عند فتح التطبيق داخل Claude.','AI works when the app is opened inside Claude.');if(s){$('briefB').hidden=false;autoBrief();paintCall()}});
+if(window.claude?.use)claude.use('sample').then(s=>{AI=s;paintCall();$('aiNote').textContent=s?'':L('الذكاء الاصطناعي يعمل عند فتح التطبيق داخل Claude.','AI works when the app is opened inside Claude.');if(s){$('briefB').hidden=false;autoBrief();paintCall()}});
 else $('aiNote').textContent=L('الذكاء الاصطناعي يعمل عند فتح التطبيق داخل Claude.','AI works when the app is opened inside Claude.');
 }
 </script>
