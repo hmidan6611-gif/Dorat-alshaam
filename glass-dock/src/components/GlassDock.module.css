@@ -1,0 +1,104 @@
+/* The 1080 × 1350 stage; useLoop scales and centres it in the window */
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  overflow: hidden;
+  transform-origin: 0 0;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  background: var(--stage-ground);
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--scene-zoom));
+  transform-origin: var(--scene-origin);
+}
+
+/* the dock's soft shadow-light on the ground below it */
+.refl {
+  position: absolute;
+  height: var(--refl-h);
+  border-radius: var(--refl-r);
+  background: var(--refl);
+  filter: var(--refl-blur);
+}
+.dock {
+  position: absolute;
+  overflow: hidden;
+  top: 0;
+  left: 0;
+  height: var(--dock-h);
+  border-radius: var(--dock-r);
+  background: var(--dock-fill);
+  border: 1px solid var(--dock-line);
+  backdrop-filter: var(--dock-blur);
+  box-shadow: var(--dock-shadow);
+}
+/* the highlight that follows the pointer along the dock's top edge (render sets its gradient) */
+.spec {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--dock-r);
+  pointer-events: none;
+}
+/* the running-app dots under opened icons */
+.runDot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--run-dot);
+}
+.slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--icon);
+  height: var(--icon);
+  transform-origin: 50% 100%;
+  perspective: var(--slot-depth);
+}
+.ico {
+  position: absolute;
+  inset: 0;
+  perspective: var(--icon-depth);
+}
+.tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: var(--tip-h);
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: var(--fs-tip);
+  font-weight: 500;
+  color: var(--tip-ink);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  background: var(--tip-fill);
+  border: 1px solid var(--tip-line);
+  backdrop-filter: var(--tip-blur);
+  box-shadow: var(--tip-shadow);
+}
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 40px;
+  z-index: 50;
+  pointer-events: none;
+}
+.cursorPath {
+  fill: var(--cursor);
+  stroke: var(--cursor-line);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}

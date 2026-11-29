@@ -1,0 +1,274 @@
+/* The five icons, each a solid back shape behind a frosted glass front pane, drawn in a 104 × 104 box.
+   render(t) only writes transforms, opacity and the equalizer heights. */
+.ly {
+  position: absolute;
+}
+.glass {
+  background: var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shine);
+}
+.line {
+  position: absolute;
+  height: 4px;
+  border-radius: 2px;
+}
+
+/* ---------- Files: a blue folder; on open the front tips forward and two sheets lift out */
+.fBack {
+  left: 10px;
+  top: 18px;
+  width: 84px;
+  height: 66px;
+  border-radius: 14px;
+  background: var(--files-back);
+}
+.fTab {
+  left: 10px;
+  top: 12px;
+  width: 40px;
+  height: 20px;
+  border-radius: 10px 12px 0 0;
+  background: var(--files-tab);
+}
+.fP1 {
+  left: 22px;
+  top: 22px;
+  width: 56px;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--sheet);
+  box-shadow: var(--sheet-shadow);
+}
+.fP1L1 {
+  left: 10px;
+  top: 12px;
+  width: 30px;
+  background: var(--files-line);
+}
+.fP1L2 {
+  left: 10px;
+  top: 22px;
+  width: 22px;
+  background: var(--files-line);
+}
+.fP2 {
+  left: 30px;
+  top: 24px;
+  width: 52px;
+  height: 50px;
+  border-radius: 8px;
+  background: var(--sheet-warm);
+  box-shadow: var(--sheet-shadow);
+}
+.fP2L1 {
+  left: 10px;
+  top: 12px;
+  width: 26px;
+  background: var(--files-line-warm);
+}
+.fFront {
+  left: 6px;
+  top: 36px;
+  width: 92px;
+  height: 58px;
+  border-radius: 14px;
+  transform-origin: 50% 100%;
+  background: var(--files-front);
+}
+
+/* ---------- Messages: a coral bubble behind a glass bubble with typing dots; a small bubble flies off on click */
+.mBack {
+  left: 36px;
+  top: 8px;
+  width: 62px;
+  height: 52px;
+  clip-path: path("M14 0H48a14 14 0 0 1 14 14v16a14 14 0 0 1-14 14H46l4 8-13-8H14A14 14 0 0 1 0 30V14A14 14 0 0 1 14 0Z");
+  background: var(--msg-back);
+}
+.mFront {
+  left: 4px;
+  top: 26px;
+  width: 78px;
+  height: 66px;
+}
+.mGlass {
+  position: absolute;
+  inset: 0;
+  border: none;
+  clip-path: path("M18 0H60a18 18 0 0 1 18 18v20a18 18 0 0 1-18 18H30l-16 10 3-10.6A18 18 0 0 1 0 38V18A18 18 0 0 1 18 0Z");
+  background: var(--msg-front);
+}
+.mOutline {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.mLine {
+  fill: none;
+  stroke: var(--white-90);
+  stroke-width: 1.2;
+}
+.mDots {
+  position: absolute;
+  left: 21px;
+  top: 25px;
+  width: 40px;
+  height: 8px;
+}
+.dot {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--sheet);
+}
+.mFly {
+  left: 40px;
+  top: 10px;
+  width: 31px;
+  height: 26px;
+  clip-path: path("M7 0H24a7 7 0 0 1 7 7v8a7 7 0 0 1-7 7H23l2 4-6.5-4H7A7 7 0 0 1 0 15V7A7 7 0 0 1 7 0Z");
+  background: var(--msg-back);
+  opacity: 0;
+}
+.badge {
+  position: absolute;
+  right: -6px;
+  top: -8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--badge);
+  color: var(--badge-ink);
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--badge-ring);
+  z-index: 5;
+}
+
+/* ---------- Music: a violet record behind a glass sleeve; on play the two part, the record spins, the bars dance */
+.uDisc {
+  left: 28px;
+  top: 14px;
+  width: 70px;
+  height: 70px;
+  border-radius: 35px;
+  background: var(--music-disc);
+  box-shadow: var(--music-disc-rim);
+}
+.uLabel {
+  position: absolute;
+  left: 25px;
+  top: 25px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--music-label);
+}
+.uHole {
+  position: absolute;
+  left: 32px;
+  top: 32px;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--music-hole);
+}
+.uSleeve {
+  left: 6px;
+  top: 12px;
+  width: 72px;
+  height: 76px;
+  border-radius: 16px;
+  background: var(--music-sleeve);
+}
+.uEq {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  width: 44px;
+  height: 30px;
+}
+.bar {
+  position: absolute;
+  bottom: 0;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--sheet);
+}
+
+/* ---------- Photos: sun and pink circles behind a glass print with a white mountain */
+.pSun {
+  left: 46px;
+  top: 10px;
+  width: 46px;
+  height: 46px;
+  border-radius: 23px;
+  background: var(--photo-sun);
+}
+.pPink {
+  left: 20px;
+  top: 30px;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--photo-pink);
+}
+.pFront {
+  left: 8px;
+  top: 30px;
+  width: 86px;
+  height: 62px;
+  border-radius: 16px;
+  background: var(--photo-front);
+}
+.pHill {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+}
+
+.pHillPath {
+  fill: var(--white-95);
+}
+
+/* ---------- Calendar: a green top with two rings behind a glass page with the date */
+.cTop {
+  left: 14px;
+  top: 10px;
+  width: 76px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--cal-top);
+}
+.cRing {
+  top: 4px;
+  width: 8px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--cal-ring);
+}
+.cFront {
+  left: 8px;
+  top: 26px;
+  width: 88px;
+  height: 68px;
+  border-radius: 16px;
+  background: var(--cal-front);
+}
+.cDate {
+  position: absolute;
+  left: 0;
+  width: 88px;
+  top: 8px;
+  text-align: center;
+  font-size: var(--fs-date);
+  font-weight: 600;
+  color: var(--cal-date);
+  letter-spacing: -1px;
+}

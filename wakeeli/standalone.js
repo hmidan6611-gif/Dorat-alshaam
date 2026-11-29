@@ -58,7 +58,7 @@
       user: { id: async function () { return user.id; }, me: async function () { return { id: user.id, name: (user.email || '').split('@')[0] }; }, isOwner: async function () { return true; }, canEdit: async function () { return true; }, can: async function () { return true; }, profiles: async function (ids) { return Object.fromEntries(ids.map(function (i) { return [i, { id: i, name: '' }]; })); } },
       sample: status.ai ? makeSample(fn) : null,
       mcp: status.composio ? makeMcp(fn) : null,
-      tts: status.tts ? makeTts(fn) : null,
+      tts: withFallback(status.tts ? makeTts(fn) : null, makeDeviceTts()),
       dictation: makeDictation(),
     };
   }
@@ -310,6 +310,81 @@
       level: function () { if (!an || state !== 'speaking') return 0; an.getFloatTimeDomainData(buf); var s = 0; for (var i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.sqrt(s / buf.length); },
       standalone: true,
     };
+    return api;
+  }
+
+  /* ---------------- Device voice: the phone's own text-to-speech (native plugin in the app, speechSynthesis in a browser).
+     Used when ElevenLabs is not set up on the server, or when it fails. */
+  function makeDeviceTts() {
+    var NT = PLUG('TextToSpeech'), WS = window.speechSynthesis;
+    if (!NT && !WS) return null;
+    var stH = new Set(), posH = new Set(), state = 'idle', rate = 1, t0 = 0, timer = 0, cur = null;
+    var emit = function (st, reason) { state = st; stH.forEach(function (h) { try { h({ state: st, reason: reason }); } catch (e) { /* listener */ } }); };
+    var locale = function (lang) { return /^en/i.test(lang || '') ? 'en-US' : 'ar-SA'; };
+    var done = function (reason, err) { clearInterval(timer); var c = cur; cur = null; emit('idle', reason); if (c) { if (err) c.rej(err); else c.res({ playedMs: Date.now() - t0 }); } };
+    var pickVoice = function (loc) { var vs = WS.getVoices() || [], l = loc.slice(0, 2); return vs.find(function (v) { return /^ar-KW/i.test(v.lang) && l === 'ar'; }) || vs.find(function (v) { return v.lang === loc; }) || vs.find(function (v) { return v.lang.slice(0, 2) === l; }) || null; };
+    var api = {
+      speak: function (what, opts) {
+        opts = opts || {};
+        var text = typeof what === 'string' ? what : (what || []).map(function (l) { return l.text; }).join('\n');
+        if (cur) { var p = cur; cur = null; clearInterval(timer); p.rej({ code: 'stopped', reason: 'replaced' }); if (NT) NT.stop().catch(function () {}); else WS.cancel(); }
+        var loc = locale(opts.language), r = +(opts.rate || rate) || 1;
+        return new Promise(function (res, rej) {
+          cur = { res: res, rej: rej }; t0 = Date.now(); emit('speaking');
+          timer = setInterval(function () { var ms = Date.now() - t0; posH.forEach(function (h) { h({ ms: ms, line: 0 }); }); }, 100);
+          if (NT) {
+            NT.speak({ text: text, lang: loc, rate: r, pitch: 1, volume: 1, category: 'playback', queueStrategy: 0 })
+              .then(function () { if (cur && cur.res === res) done('completed'); })
+              .catch(function (e) { if (cur && cur.res === res) done('error', { code: 'unavailable', message: String(e && e.message || e) }); });
+          } else {
+            var u = new SpeechSynthesisUtterance(text); u.lang = loc; u.rate = r; var v = pickVoice(loc); if (v) u.voice = v;
+            u.onend = function () { if (cur && cur.res === res) done('completed'); };
+            u.onerror = function (e) { if (cur && cur.res === res) done(e.error === 'interrupted' || e.error === 'canceled' ? 'viewer_stopped' : 'error', { code: e.error === 'interrupted' || e.error === 'canceled' ? 'stopped' : 'unavailable', message: e.error }); };
+            WS.cancel(); WS.speak(u);
+          }
+        });
+      },
+      add: function (what, opts) { return api.speak(what, opts); },
+      stop: async function () { if (NT) await NT.stop().catch(function () {}); else WS.cancel(); if (cur) done('viewer_stopped', { code: 'stopped', reason: 'viewer_stopped' }); },
+      pause: async function () { if (!NT && state === 'speaking') { WS.pause(); emit('paused'); } },
+      resume: async function () { if (!NT && state === 'paused') { WS.resume(); emit('speaking'); } },
+      setRate: async function (r) { rate = +r || 1; },
+      active: function () { return state !== 'idle'; },
+      voices: async function () { return ['buttery']; },
+      languages: async function () { return ['ar', 'en']; },
+      onState: function (h) { stH.add(h); return function () { stH.delete(h); }; },
+      onLine: function () { return function () {}; },
+      onPosition: function (h) { posH.add(h); return function () { posH.delete(h); }; },
+      /** no audio stream to measure: a speech-like pulse so the orb still moves */
+      level: function () { if (state !== 'speaking') return 0; var t = (Date.now() - t0) / 1000; return Math.max(0, .12 + .1 * Math.sin(t * 9) + .06 * Math.sin(t * 23 + 1)); },
+      device: true,
+      standalone: true,
+    };
+    return api;
+  }
+
+  /** ElevenLabs first; if it is missing or fails, the phone's own voice reads it instead */
+  function withFallback(main, dev) {
+    if (!main) return dev;
+    if (!dev) return main;
+    var useDev = false, cur = function () { return useDev ? dev : main; };
+    var api = Object.assign({}, main, {
+      speak: async function (what, opts) {
+        if (useDev) return dev.speak(what, opts);
+        try { return await main.speak(what, opts); }
+        catch (e) { if (e && e.code === 'stopped') throw e; useDev = true; setTimeout(function () { useDev = false; }, 10 * 60000); return dev.speak(what, opts); }
+      },
+      add: function (what, opts) { return api.speak(what, opts); },
+      stop: function () { return Promise.all([main.stop(), dev.stop()]).then(function () {}); },
+      pause: function () { return cur().pause(); },
+      resume: function () { return cur().resume(); },
+      setRate: function (r) { return Promise.all([main.setRate(r), dev.setRate(r)]).then(function () {}); },
+      active: function () { return main.active() || dev.active(); },
+      languages: async function () { return ['ar', 'en']; },
+      onState: function (h) { var a = main.onState(h), b = dev.onState(h); return function () { a(); b(); }; },
+      onPosition: function (h) { var a = main.onPosition(h), b = dev.onPosition(h); return function () { a(); b(); }; },
+      level: function () { return Math.max(main.level(), dev.level()); },
+    });
     return api;
   }
 
