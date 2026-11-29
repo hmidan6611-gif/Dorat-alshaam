@@ -14,6 +14,7 @@ One file, `index.html`, runs in two places:
 | Claude | the viewer's Claude (`sample`) | `office-api` → Anthropic API |
 | Gmail | the viewer's Gmail connector | Composio, connected per signed-in user |
 | Google Calendar | not available | Composio: «تقويمي» tab, agent reads and adds events after approval, confirmed bookings go to the calendar |
+| Slack | not available | Composio: saved channel, agent posts after approval, optional morning brief to Slack |
 | Voice out | Claude's voice (standard Arabic) | ElevenLabs, voice set on the server |
 | Voice in | Claude dictation | browser speech recognition (`ar-KW`) |
 | Orb and voice | simulated rhythm | real loudness of the agent's voice and the microphone |

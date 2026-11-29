@@ -164,9 +164,9 @@
   function makeMcp(fn) {
     var threadOf = {};
     var call = async function (body) { var r = await fn('composio', body); if (!r.ok) throw await errOf(r, 'tool_error'); return r.json(); };
-    var NAMES = { gmail: 'Gmail', googlecalendar: 'Google Calendar' };
+    var NAMES = { gmail: 'Gmail', googlecalendar: 'Google Calendar', slack: 'Slack' };
     var exec = async function (slug, args) {
-      var toolkit = /^GOOGLECALENDAR_/.test(slug) ? 'googlecalendar' : 'gmail';
+      var toolkit = /^GOOGLECALENDAR_/.test(slug) ? 'googlecalendar' : /^SLACK_/.test(slug) ? 'slack' : 'gmail';
       var r, msg = '';
       try { r = await call({ action: 'execute', slug: slug, arguments: args }); if (r.successful) return r.data || {}; msg = String(r.error || 'failed'); }
       catch (e) { if (e && e.code !== 'tool_error') throw e; msg = String((e && e.message) || 'failed'); }
@@ -182,6 +182,10 @@
       listTools: async function () { return { servers: [{ server: 'Gmail', authStatus: 'unknown', tools: [] }, { server: 'Google Calendar', authStatus: 'unknown', tools: [] }] }; },
       callTool: async function (server, tool, input) {
         input = input || {};
+        if (server === 'Slack' && tool === 'send_message') {
+          var sm = await exec('SLACK_SEND_MESSAGE', { channel: String(input.channel || '').replace(/^#/, ''), markdown_text: String(input.text || '') });
+          return { payload: { ok: true, ts: (sm.response_data && sm.response_data.ts) || sm.ts || '' } };
+        }
         if (server === 'Google Calendar') {
           if (tool === 'list_events') {
             var ev = await exec('GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS', { time_min: input.from, time_max: input.to, response_detail: 'minimal', single_events: true, max_results_per_calendar: input.max || 50 });

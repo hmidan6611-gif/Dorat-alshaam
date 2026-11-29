@@ -183,6 +183,11 @@ a{color:#d9c4ff}
 
 <section id="mail">
   <div class="card"><h2>صندوق الوارد</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="gmailB">اربط Gmail</button><button class="btn" id="sortB">افرز بريدي</button></div><p class="note" id="gmailN">رسائل تجريبية — اضغط «اربط Gmail» لعرض آخر رسائلك الحقيقية (قراءة فقط).</p><ul class="list" id="inbox" style="margin-top:8px"></ul></div>
+  <div class="card" id="slackC" hidden><h2>Slack</h2>
+    <form id="slackF"><input id="slackCh" placeholder="اسم القناة بدون # (مثلاً general)" autocomplete="off" dir="auto"><button class="btn alt">حفظ</button></form>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="slackAuto" style="flex:none;width:22px;min-height:22px">أرسل ملخص الصباح لـ Slack تلقائياً</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="slackSend" type="button">أرسل الملخص الحين</button></div>
+    <p class="note" id="slackN">الوكيل يقدر يرسل رسائل لـ Slack بعد موافقتك.</p></div>
 </section>
 
 <section id="book">
@@ -216,7 +221,7 @@ const $=id=>document.getElementById(id);
 const LANG=(()=>{try{return localStorage.getItem('wakeeli.lang')==='en'?'en':'ar'}catch(e){return 'ar'}})(),EN=LANG==='en';
 document.documentElement.lang=LANG;document.documentElement.dir=EN?'ltr':'rtl';
 const L=(a,e)=>EN?e:a;
-const TX={"🔈 صوت الوكيل: متوقف": "🔈 Agent voice: off", "و": "W", "وكيلي": "Wakeeli", "وكيلك الذكي يشتغل عنك": "Your AI agent that works for you", "الوكيل": "Agent", "أموالي": "Money", "لياقتي": "Fitness", "بريدي": "Mail", "حجوزاتي": "Bookings", "تسوّقي": "Shopping", "تقويمي": "Calendar", "كلّم وكيلك": "Talk to your agent", "جاهز": "Ready", "نبرة الصوت": "Voice tone", "نبرة دافئة": "Warm", "نبرة خفيفة": "Light", "نبرة صافية": "Clear", "نبرة عميقة": "Deep", "سرعة الكلام": "Speaking speed", "بطيء": "Slow", "عادي": "Normal", "سريع": "Fast", "المتبقي": "Left", "مهام مفتوحة": "Open tasks", "بريد غير مفروز": "Unsorted mail", "ملخص الصباح": "Morning brief", "حدّث الملخص": "Refresh brief", "وكيلك يجهّز لك كل صباح ملخص مهامك ومواعيدك وميزانيتك وبريدك، ويظهر هنا. تقدر تحدّثه أي وقت من زر «حدّث الملخص».": "Every morning your agent writes a brief of your tasks, appointments, budget and mail here. Refresh it any time with “Refresh brief”.", "اطلب من وكيلك": "Ask your agent", "محادثة جديدة": "New chat", "مثلاً: شوف بريدي وسوّ لي مهام من الإيميلات المهمة": "e.g. Check my mail and make tasks from the important emails", "تكلّم": "Speak", "أرسل": "Send", "ذاكرة الوكيل": "Agent memory", "أشياء يتذكرها عنك بين المحادثات. احذف أي شي ما تبيه.": "Things it remembers about you between chats. Delete anything you don't want.", "مهامي": "My tasks", "مهمة جديدة": "New task", "موعد التذكير": "Reminder date", "أضف": "Add", "ميزانية الشهر": "Monthly budget", "الدخل الشهري (د.ك)": "Monthly income (KD)", "حفظ": "Save", "المصاريف": "Expenses", "البند": "Item", "المبلغ": "Amount", "أكل": "Food", "مواصلات": "Transport", "فواتير": "Bills", "تسوق": "Shopping", "ترفيه": "Entertainment", "أخرى": "Other", "خطة التوفير": "Savings plan", "حلّل مصاريفي ووفّر لي": "Analyze my spending and help me save", "خطة لياقة بدنية": "Fitness plan", "خسارة وزن": "Lose weight", "بناء عضل": "Build muscle", "لياقة عامة": "General fitness", "مرونة وصحة": "Flexibility and health", "مبتدئ": "Beginner", "متوسط": "Intermediate", "متقدم": "Advanced", "3 أيام بالأسبوع": "3 days a week", "4 أيام": "4 days", "5 أيام": "5 days", "البيت بدون أدوات": "Home, no equipment", "النادي": "Gym", "أنشئ خطتي": "Create my plan", "صندوق الوارد": "Inbox", "اربط Gmail": "Connect Gmail", "افرز بريدي": "Sort my mail", "رسائل تجريبية — اضغط «اربط Gmail» لعرض آخر رسائلك الحقيقية (قراءة فقط).": "Sample messages. Press “Connect Gmail” to show your latest real messages (read-only).", "طلب حجز": "Booking request", "مطعم": "Restaurant", "فندق": "Hotel", "طيران": "Flight", "موعد صالون": "Salon appointment", "موعد طبيب": "Doctor appointment", "المكان أو الوجهة": "Place or destination", "عدد الأشخاص": "Number of people", "اطلب الحجز": "Request booking", "الوكيل يجهّز الطلب، وأنت تؤكّد قبل أي دفع.": "The agent prepares the request; you confirm before any payment.", "مواعيدي": "My appointments", "حدّث": "Refresh", "مواعيد الأسبوع الجاي من Google Calendar.": "Next week's appointments from Google Calendar.", "موعد جديد": "New appointment", "عنوان الموعد": "Title", "البداية": "Start", "المدة": "Duration", "نص ساعة": "30 minutes", "ساعة": "1 hour", "ساعتين": "2 hours", "المكان (اختياري)": "Place (optional)", "أضف للتقويم": "Add to calendar", "يُضاف لتقويمك الأساسي بدون إرسال دعوات لأحد.": "Added to your main calendar without sending any invitations.", "تسوّق عنّي": "Shop for me", "مثلاً: أغراض عشاء لـ 6 أشخاص بميزانية 20 د.ك": "e.g. Dinner groceries for 6 people, budget 20 KD", "جهّز السلة": "Prepare the cart", "السلة": "Cart", "بياناتك وذاكرة الوكيل محفوظة في جهازك فقط. البريد يُقرأ من Gmail ولا يُحفظ.": "Your data and the agent's memory stay on your device. Mail is read from Gmail and never stored.", "مهم": "Important", "عمل": "Work", "عروض": "Offers", "مزعج": "Spam", "البنك الوطني": "National Bank", "كشف حسابك الشهري جاهز": "Your monthly statement is ready", "أحمد – المدير": "Ahmad (Manager)", "اجتماع الأحد الساعة 10 الصبح": "Meeting Sunday at 10 AM", "طلبات": "Talabat", "خصم 40% على طلبك الجاي!": "40% off your next order!", "مجهول": "Unknown", "ربحت جائزة! اضغط هنا لاستلامها": "You won a prize! Click here to claim it", "وزارة الداخلية": "Ministry of Interior", "تذكير: تجديد البطاقة المدنية": "Reminder: renew your Civil ID", "سارة – العميل": "Sara (Client)", "ملاحظات على التصميم الأخير": "Notes on the latest design", "أمازون": "Amazon", "عروض الجمعة البيضاء بدأت": "Black Friday deals have started", "المدرسة": "School", "موعد اجتماع أولياء الأمور": "Parent-teacher meeting", "دفع فاتورة الكهرباء": "Pay the electricity bill", "الاتصال بالبنك": "Call the bank", "غداء": "Lunch", "بنزين": "Petrol", "اشتراك نتفلكس": "Netflix subscription", "إنترنت": "Internet"};
+const TX={"اسم القناة بدون # (مثلاً general)": "Channel name without # (e.g. general)", "أرسل ملخص الصباح لـ Slack تلقائياً": "Send the morning brief to Slack automatically", "أرسل الملخص الحين": "Send the brief now", "الوكيل يقدر يرسل رسائل لـ Slack بعد موافقتك.": "The agent can post to Slack after you approve.", "🔈 صوت الوكيل: متوقف": "🔈 Agent voice: off", "و": "W", "وكيلي": "Wakeeli", "وكيلك الذكي يشتغل عنك": "Your AI agent that works for you", "الوكيل": "Agent", "أموالي": "Money", "لياقتي": "Fitness", "بريدي": "Mail", "حجوزاتي": "Bookings", "تسوّقي": "Shopping", "تقويمي": "Calendar", "كلّم وكيلك": "Talk to your agent", "جاهز": "Ready", "نبرة الصوت": "Voice tone", "نبرة دافئة": "Warm", "نبرة خفيفة": "Light", "نبرة صافية": "Clear", "نبرة عميقة": "Deep", "سرعة الكلام": "Speaking speed", "بطيء": "Slow", "عادي": "Normal", "سريع": "Fast", "المتبقي": "Left", "مهام مفتوحة": "Open tasks", "بريد غير مفروز": "Unsorted mail", "ملخص الصباح": "Morning brief", "حدّث الملخص": "Refresh brief", "وكيلك يجهّز لك كل صباح ملخص مهامك ومواعيدك وميزانيتك وبريدك، ويظهر هنا. تقدر تحدّثه أي وقت من زر «حدّث الملخص».": "Every morning your agent writes a brief of your tasks, appointments, budget and mail here. Refresh it any time with “Refresh brief”.", "اطلب من وكيلك": "Ask your agent", "محادثة جديدة": "New chat", "مثلاً: شوف بريدي وسوّ لي مهام من الإيميلات المهمة": "e.g. Check my mail and make tasks from the important emails", "تكلّم": "Speak", "أرسل": "Send", "ذاكرة الوكيل": "Agent memory", "أشياء يتذكرها عنك بين المحادثات. احذف أي شي ما تبيه.": "Things it remembers about you between chats. Delete anything you don't want.", "مهامي": "My tasks", "مهمة جديدة": "New task", "موعد التذكير": "Reminder date", "أضف": "Add", "ميزانية الشهر": "Monthly budget", "الدخل الشهري (د.ك)": "Monthly income (KD)", "حفظ": "Save", "المصاريف": "Expenses", "البند": "Item", "المبلغ": "Amount", "أكل": "Food", "مواصلات": "Transport", "فواتير": "Bills", "تسوق": "Shopping", "ترفيه": "Entertainment", "أخرى": "Other", "خطة التوفير": "Savings plan", "حلّل مصاريفي ووفّر لي": "Analyze my spending and help me save", "خطة لياقة بدنية": "Fitness plan", "خسارة وزن": "Lose weight", "بناء عضل": "Build muscle", "لياقة عامة": "General fitness", "مرونة وصحة": "Flexibility and health", "مبتدئ": "Beginner", "متوسط": "Intermediate", "متقدم": "Advanced", "3 أيام بالأسبوع": "3 days a week", "4 أيام": "4 days", "5 أيام": "5 days", "البيت بدون أدوات": "Home, no equipment", "النادي": "Gym", "أنشئ خطتي": "Create my plan", "صندوق الوارد": "Inbox", "اربط Gmail": "Connect Gmail", "افرز بريدي": "Sort my mail", "رسائل تجريبية — اضغط «اربط Gmail» لعرض آخر رسائلك الحقيقية (قراءة فقط).": "Sample messages. Press “Connect Gmail” to show your latest real messages (read-only).", "طلب حجز": "Booking request", "مطعم": "Restaurant", "فندق": "Hotel", "طيران": "Flight", "موعد صالون": "Salon appointment", "موعد طبيب": "Doctor appointment", "المكان أو الوجهة": "Place or destination", "عدد الأشخاص": "Number of people", "اطلب الحجز": "Request booking", "الوكيل يجهّز الطلب، وأنت تؤكّد قبل أي دفع.": "The agent prepares the request; you confirm before any payment.", "مواعيدي": "My appointments", "حدّث": "Refresh", "مواعيد الأسبوع الجاي من Google Calendar.": "Next week's appointments from Google Calendar.", "موعد جديد": "New appointment", "عنوان الموعد": "Title", "البداية": "Start", "المدة": "Duration", "نص ساعة": "30 minutes", "ساعة": "1 hour", "ساعتين": "2 hours", "المكان (اختياري)": "Place (optional)", "أضف للتقويم": "Add to calendar", "يُضاف لتقويمك الأساسي بدون إرسال دعوات لأحد.": "Added to your main calendar without sending any invitations.", "تسوّق عنّي": "Shop for me", "مثلاً: أغراض عشاء لـ 6 أشخاص بميزانية 20 د.ك": "e.g. Dinner groceries for 6 people, budget 20 KD", "جهّز السلة": "Prepare the cart", "السلة": "Cart", "بياناتك وذاكرة الوكيل محفوظة في جهازك فقط. البريد يُقرأ من Gmail ولا يُحفظ.": "Your data and the agent's memory stay on your device. Mail is read from Gmail and never stored.", "مهم": "Important", "عمل": "Work", "عروض": "Offers", "مزعج": "Spam", "البنك الوطني": "National Bank", "كشف حسابك الشهري جاهز": "Your monthly statement is ready", "أحمد – المدير": "Ahmad (Manager)", "اجتماع الأحد الساعة 10 الصبح": "Meeting Sunday at 10 AM", "طلبات": "Talabat", "خصم 40% على طلبك الجاي!": "40% off your next order!", "مجهول": "Unknown", "ربحت جائزة! اضغط هنا لاستلامها": "You won a prize! Click here to claim it", "وزارة الداخلية": "Ministry of Interior", "تذكير: تجديد البطاقة المدنية": "Reminder: renew your Civil ID", "سارة – العميل": "Sara (Client)", "ملاحظات على التصميم الأخير": "Notes on the latest design", "أمازون": "Amazon", "عروض الجمعة البيضاء بدأت": "Black Friday deals have started", "المدرسة": "School", "موعد اجتماع أولياء الأمور": "Parent-teacher meeting", "دفع فاتورة الكهرباء": "Pay the electricity bill", "الاتصال بالبنك": "Call the bank", "غداء": "Lunch", "بنزين": "Petrol", "اشتراك نتفلكس": "Netflix subscription", "إنترنت": "Internet"};
 const tr=s=>EN&&TX[s]!=null?TX[s]:s;
 /* ترجمة النصوص الثابتة: النص الظاهر فقط؛ قيم الخيارات تبقى عربية لأنها بيانات */
 if(EN){const w=document.createTreeWalker(document.querySelector('.app'),NodeFilter.SHOW_TEXT);for(let n;(n=w.nextNode());){const k=n.nodeValue.trim();if(TX[k]!=null){if(n.parentElement.tagName==='OPTION'&&!n.parentElement.hasAttribute('value'))n.parentElement.value=k;n.nodeValue=n.nodeValue.replace(k,TX[k])}}
@@ -304,14 +309,14 @@ async function gmailSearch(query,n){const r=await MCP.callTool('Gmail','search_t
 async function loadGmail(btn){
   if(!MCP){$('gmailN').textContent=L('ربط Gmail يعمل عند فتح التطبيق داخل Claude.','Gmail works when the app is opened inside Claude.');return}
   btn&&(btn.disabled=true);$('gmailN').textContent=L('أجيب رسائلك من Gmail…','Getting your Gmail messages…');
-  try{G=await gmailSearch('in:inbox',15);$('gmailN').textContent=L(`آخر ${G.length} رسالة من Gmail — قراءة فقط، ما تنحفظ في جهازك. اضغط العنوان لفتحه.`,`Latest ${G.length} Gmail messages, read-only and not saved on your device. Tap a subject to open it.`);$('gmailB').textContent=L('حدّث','Refresh');render()}
+  try{G=await gmailSearch('in:inbox',15);if(!GMAIL_OK){GMAIL_OK=true;setTimeout(()=>autoBrief(),0)}$('gmailN').textContent=L(`آخر ${G.length} رسالة من Gmail — قراءة فقط، ما تنحفظ في جهازك. اضغط العنوان لفتحه.`,`Latest ${G.length} Gmail messages, read-only and not saved on your device. Tap a subject to open it.`);$('gmailB').textContent=L('حدّث','Refresh');render()}
   catch(err){$('gmailN').textContent=gmailMsg(err);if(/^https:\/\//.test(err?.connectUrl||'')){const a=document.createElement('a');a.href=err.connectUrl;a.target='_blank';a.rel='noopener';a.textContent=L(' اربط Gmail من هنا، وبعدها اضغط «حدّث».',' Connect Gmail here, then press “Refresh”.');$('gmailN').append(a)}}
   btn&&(btn.disabled=false);
 }
 $('gmailB').onclick=e=>loadGmail(e.currentTarget);
 if(window.claude?.use)claude.use('mcp').then(async m=>{MCP=m;if(!m){$('gmailB').hidden=true;return}
   if(window.WAKEELI_STANDALONE){loadGmail();return}
-  try{const p=await claude.use('permissions');const st=p?await p.state('mcp:Gmail').catch(()=>'unavailable'):'unavailable';if(st==='granted')loadGmail()}catch(e){}});
+  try{const p=await claude.use('permissions');const st=p?await p.state('mcp:Gmail').catch(()=>'unavailable'):'unavailable';if(st==='granted'){GMAIL_OK=true;loadGmail();autoBrief()}}catch(e){}});
 else $('gmailB').hidden=true;
 
 /* ---------- Google Calendar (النسخة المستقلة فقط، عبر Composio في الخادم) ---------- */
@@ -332,13 +337,28 @@ $('calF').onsubmit=async e=>{e.preventDefault();const b=e.submitter;const t=$('c
   try{await calCreate({title:t,start:s+':00',minutes:+$('calD').value,location:$('calW').value.trim()||undefined});$('calT').value=$('calS').value=$('calW').value='';await loadCal()}
   catch(err){calErr(err)}b.disabled=false};
 if(window.WAKEELI_STANDALONE&&window.claude?.use)claude.use('mcp').then(m=>{if(!m)return;CAL=true;$('calTab').hidden=false;loadCal();
+  $('slackC').hidden=false;$('slackCh').value=S.slackCh||'';$('slackAuto').checked=!!S.slackAuto;
   tools.push(
+   {name:'send_slack',description:'أرسل رسالة لـ Slack بعد موافقة المستخدم. channel اختياري (اسم القناة بدون #)، والافتراضي قناة المستخدم المحفوظة.',inputSchema:obj({text:{type:'string'},channel:{type:'string'}},['text']),execute:async i=>{
+     const ch=String(i.channel||S.slackCh||'').replace(/^#/,'');if(!ch)throw new Error(L('ما في قناة محفوظة؛ اطلب من المستخدم اسم القناة.','No saved channel; ask the user for the channel name.'));
+     const ok=await approve(L('أرسل هذي الرسالة لـ Slack؟','Post this message to Slack?'),`#${ch}\n\n${i.text}`);if(!ok)return L('المستخدم رفض. لا تعيد المحاولة.','The user declined. Do not retry.');
+     try{await slackSend(ch,String(i.text));act(L('أرسلت لـ Slack: #','Posted to Slack: #')+ch);return 'تم'}catch(err){throw new Error(err?.message||'failed')}}},
    {name:'list_calendar',description:'اقرأ مواعيد Google Calendar للمستخدم من الحين لعدد أيام (افتراضي 7). الأوقات بتوقيت الكويت.',inputSchema:obj({days:{type:'number'}}),execute:async({days})=>{try{const ev=await calList(Math.min(31,Math.max(1,+days||7)));act(L('قرأت تقويمك','Read your calendar'));return JSON.stringify(ev.map(({title,start,end,allDay})=>({title,start,end,allDay})))}catch(err){throw new Error(err?.message||'تعذّر')}}},
    {name:'add_calendar_event',description:'أضف موعداً لتقويم Google بعد موافقة المستخدم. start بصيغة YYYY-MM-DDTHH:MM:SS بتوقيت الكويت. لا يرسل دعوات.',inputSchema:obj({title:{type:'string'},start:{type:'string'},minutes:{type:'number'},location:{type:'string'}},['title','start']),execute:async i=>{
      if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(i.start||''))throw new Error('صيغة الوقت غير صحيحة');const st=i.start.slice(0,16)+':00';
      const ok=await approve(L('أضيف هذا الموعد لتقويمك؟','Add this appointment to your calendar?'),`${i.title}\n${KW(st+'+03:00')}${i.location?'\n'+i.location:''}`);if(!ok)return 'المستخدم رفض. لا تعيد المحاولة.';
      try{await calCreate({title:String(i.title),start:st,minutes:+i.minutes||60,location:i.location});act(L('أضفت الموعد لتقويمك','Added the appointment to your calendar'));loadCal();return 'تم'}catch(err){throw new Error(err?.message||'تعذّر')}}});
 });
+
+/* ---------- Slack (الموقع المستقل، عبر Composio) ---------- */
+async function slackSend(channel,text){return (await MCP.callTool('Slack','send_message',{channel,text})).payload}
+function slackErr(err){$('slackN').textContent=err?.code==='server_not_connected'?L('Slack غير مربوط بعد.','Slack is not connected yet.'):L('تعذّر الإرسال: ','Could not post: ')+String(err?.message||'').slice(0,160);
+  if(/^https:\/\//.test(err?.connectUrl||'')){const a=document.createElement('a');a.href=err.connectUrl;a.target='_blank';a.rel='noopener';a.textContent=L(' اربطه من هنا، وبعدها جرّب مرة ثانية.',' Connect it here, then try again.');$('slackN').append(a)}}
+$('slackF').onsubmit=e=>{e.preventDefault();S.slackCh=$('slackCh').value.trim().replace(/^#/,'');save();$('slackN').textContent=S.slackCh?L('انحفظت القناة: #','Channel saved: #')+S.slackCh:L('ما في قناة محفوظة.','No channel saved.')};
+$('slackAuto').onchange=e=>{S.slackAuto=e.target.checked;save()};
+$('slackSend').onclick=async e=>{const b=e.currentTarget;if(!S.slackCh){$('slackN').textContent=L('اكتب اسم القناة واحفظها أول.','Type the channel name and save it first.');return}
+  if(!BRIEF){$('slackN').textContent=L('ما في ملخص لليوم بعد. اضغط «حدّث الملخص» أول.','No brief yet today. Press “Refresh brief” first.');return}
+  b.disabled=true;try{await slackSend(S.slackCh,BRIEF);$('slackN').textContent=L('✓ انرسل الملخص لـ #','✓ Brief posted to #')+S.slackCh}catch(err){slackErr(err)}b.disabled=false};
 
 /* ---------- الوكيل: ذاكرة، تخطيط متعدد الخطوات، أدوات، وموافقة قبل أي فعل حساس ---------- */
 const chat=$('chat');
@@ -385,7 +405,7 @@ const sysPrompt=()=>`${BASE}
 - لا تدفع ولا تؤكد حجوزات ولا تشتري. أنت تجهّز والمستخدم يقرر.
 - اختم بسطر أو سطرين: شنو سويت، وشنو الخطوة الجاية المقترحة.
 اليوم ${new Date().toLocaleDateString(EN?'en-GB':'ar-KW',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} والساعة ${new Date().toLocaleTimeString(EN?'en-GB':'ar-KW',{hour:'2-digit',minute:'2-digit'})}.
-Gmail ${MCP?'متاح':'غير متاح في هذا العرض'}. Google Calendar ${CAL?'متاح (list_calendar و add_calendar_event)':'غير متاح هنا'}.
+Gmail ${MCP?'متاح':'غير متاح في هذا العرض'}. Google Calendar ${CAL?'متاح (list_calendar و add_calendar_event)':'غير متاح هنا'}. Slack ${CAL?'متاح (send_slack بعد الموافقة)':'غير متاح هنا'}.
 عندك ملخص صباحي تلقائي يومي يقرأ المهام اللي لها due. إذا المستخدم يبي تذكير بشي، سوّ مهمة بموعد.
 ذاكرتك عن المستخدم: ${S.mem.length?S.mem.map(m=>'- '+m).join('\n'):'(فاضية)'}`;
 let busy=false;
@@ -482,7 +502,7 @@ if(window.claude?.use)claude.use('db').then(db=>{DB=db;if(!db){$('briefN').textC
   queueSync();
   const tm=setTimeout(()=>{$('briefN').textContent=L('ما قدرت أوصل للملخص الآن — بيظهر لما يتصل.','Could not reach the brief yet. It will show once connected.')},10000);
   db.collection('briefs').orderBy('date','desc').limit(1).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);$('briefN').textContent=''}
-    const d=s.docs[0]?.data();if(d){BRIEF=String(d.text||'');BRIEF_DATE=String(d.date||'');$('briefT').textContent=BRIEF;$('briefN').textContent=L('ملخص ','Brief for ')+BRIEF_DATE+(BRIEF_DATE===kwDay()?L(' (اليوم)',' (today)'):'')}
+    const d=s.docs[0]?.data();if(d){BRIEF=String(d.text||'');BRIEF_DATE=String(d.date||'');BRIEF_BY=String(d.by||'');$('briefT').textContent=BRIEF;$('briefN').textContent=L('ملخص ','Brief for ')+BRIEF_DATE+(BRIEF_DATE===kwDay()?L(' (اليوم)',' (today)'):'')}
     if(!s.metadata.fromCache){briefSeen=true;autoBrief()}},
     ()=>{clearTimeout(tm);$('briefN').textContent=L('تعذّر جلب الملخص.','Could not load the brief.')});
 });
@@ -511,9 +531,9 @@ if(window.claude?.use)claude.use('tts').then(async t=>{TTS=t;if(!t)return;const 
 });
 
 /* ---------- توليد الملخص من الصفحة نفسها (الموقع المستقل يولّده أول ما تفتحه الصبح؛ داخل Claude بالزر) ---------- */
-let BRIEF_DATE='',briefSeen=false,briefBusy=false;
+let BRIEF_DATE='',BRIEF_BY='',GMAIL_OK=false,briefSeen=false,briefBusy=false;
 const kwDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kuwait'});
-async function makeBrief(){
+async function makeBrief(auto){auto=auto===true;
   if(briefBusy||!AI||!DB)return;briefBusy=true;const bb=$('briefB');bb.disabled=true;$('briefN').textContent=L('أجهّز ملخصك…','Preparing your brief…');
   try{
     let mail='غير متاح',cal='غير متاح';
@@ -530,20 +550,23 @@ ${snapshot()}
 المواعيد: ${cal}
 البريد غير المقروء آخر يوم: ${mail}`,{modelTier:'quick'});
     await DB.doc('briefs/'+day).set({date:day,text:String(text).slice(0,4000),createdAt:new Date().toISOString(),by:'page'});
-    BRIEF=String(text);BRIEF_DATE=day;$('briefT').textContent=BRIEF;$('briefN').textContent=L('ملخص ','Brief for ')+day+L(' (اليوم)',' (today)');
+    BRIEF=String(text);BRIEF_DATE=day;BRIEF_BY='page';if(auto&&window.WAKEELI_STANDALONE&&S.slackAuto&&S.slackCh&&MCP)slackSend(S.slackCh,BRIEF).then(()=>{$('slackN').textContent=L('✓ انرسل ملخص الصباح لـ #','✓ Morning brief posted to #')+S.slackCh}).catch(slackErr);$('briefT').textContent=BRIEF;$('briefN').textContent=L('ملخص ','Brief for ')+day+L(' (اليوم)',' (today)');
     try{localStorage.setItem('wakeeli.briefTry',day)}catch(e){}
   }catch(err){$('briefN').textContent=err?.code==='rate_limited'?L('ضغط كبير، جرّب بعد شوي.','Too busy right now. Try again shortly.'):L('تعذّر تجهيز الملخص الآن.','Could not prepare the brief right now.')}
   briefBusy=false;bb.disabled=false;
 }
 /* تلقائي في الموقع المستقل فقط (داخل Claude المهمة المجدولة تكتبه الساعة 7): مرة باليوم بعد الساعة 5 الصبح */
+/* داخل Claude: المهمة المجدولة تكتب الملخص الساعة 7 بدون بريد؛ أول فتح بعدها يعيد كتابته مع Gmail (إذا Gmail مسموح مسبقاً) */
 function autoBrief(){
-  if(!window.WAKEELI_STANDALONE||!AI||!DB||!briefSeen||BRIEF_DATE===kwDay())return;
+  if(!AI||!DB||!briefSeen)return;
+  if(window.WAKEELI_STANDALONE){if(BRIEF_DATE===kwDay())return}
+  else if(!GMAIL_OK||(BRIEF_DATE===kwDay()&&BRIEF_BY==='page'))return;
   const h=+new Date().toLocaleString('en-US',{timeZone:'Asia/Kuwait',hour:'numeric',hour12:false});if(h<5)return;
   let tried='';try{tried=localStorage.getItem('wakeeli.briefTry')||''}catch(e){}if(tried===kwDay())return;
   try{localStorage.setItem('wakeeli.briefTry',kwDay())}catch(e){}
-  setTimeout(makeBrief,1500);
+  setTimeout(()=>makeBrief(true),1500);
 }
-$('briefB').onclick=makeBrief;
+$('briefB').onclick=()=>makeBrief(false);
 
 /* إدخال صوتي */
 if(window.claude?.use)claude.use('dictation').then(d=>{if(!d)return;const mb=$('micB');mb.hidden=false;let on=false,base='';
