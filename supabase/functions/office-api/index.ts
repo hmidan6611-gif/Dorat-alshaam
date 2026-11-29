@@ -5,6 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
 import { Composio } from "npm:@composio/core@0.32.0";
+import webpush from "npm:web-push@3.6.7";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -32,6 +33,7 @@ Deno.serve(async (req) => {
   let body: Record<string, any>;
   try { body = await req.json(); } catch { return json({ code: "bad_request" }, 400); }
 
+  if (body.route === "push_key") return json({ key: (await vapid()).pub });
   if (body.route === "status") return json({ ai: !!env("ANTHROPIC_API_KEY") && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!env("ELEVENLABS_API_KEY") && permitted, permitted });
   if (!permitted) return json({ code: "not_granted", message: "حسابك غير مسموح له باستخدام الذكاء والخدمات في هذا المكتب." }, 403);
   const cap = Number(env("DAILY_REQUEST_LIMIT")) || 300;
@@ -127,4 +129,18 @@ async function tts(body: Record<string, any>) {
     return json({ code: r.status === 429 ? "rate_limited" : r.status === 401 ? "capability_disabled" : "upstream_error", message: msg }, r.status === 429 ? 429 : 502);
   }
   return new Response(r.body, { headers: { ...CORS, "content-type": "audio/mpeg", "cache-control": "no-store" } });
+}
+
+/** Web push keys for «وكيلي» reminders: public.app_keys (service role only), made once on first use.
+ *  The wakeeli-reminders function has the same helper and uses the private key to send. */
+async function vapid() {
+  const { data } = await admin.from("app_keys").select("k,v").in("k", ["vapid_public", "vapid_private"]);
+  let pub = data?.find((r) => r.k === "vapid_public")?.v;
+  if (!pub || !data?.find((r) => r.k === "vapid_private")) {
+    const k = webpush.generateVAPIDKeys();
+    await admin.from("app_keys").upsert([{ k: "vapid_public", v: k.publicKey }, { k: "vapid_private", v: k.privateKey }], { onConflict: "k", ignoreDuplicates: true });
+    const again = await admin.from("app_keys").select("v").eq("k", "vapid_public").maybeSingle();
+    pub = again.data?.v;
+  }
+  return { pub: pub as string };
 }

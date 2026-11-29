@@ -32,6 +32,7 @@
     var status = {};
     try { var r = await fn('status'); status = r.ok ? await r.json() : {}; } catch (e) { status = {}; }
     if (status.permitted === false) notice(L('حسابك غير مسموح له باستخدام الذكاء والخدمات. اطلب إضافة بريدك إلى ALLOWED_EMAILS.', 'Your account is not allowed to use AI and services. Ask for your email to be added to ALLOWED_EMAILS.'));
+    window.WAKEELI_REMIND = makeReminders(sb, fn, user.id);
     window.WAKEELI_CONNECT = async function (toolkit) {
       var r = await fn('composio', { action: 'connect', toolkit: toolkit });
       if (!r.ok) throw await errOf(r);
@@ -295,6 +296,30 @@
       standalone: true,
     };
     return api;
+  }
+
+  /* ---------------- Reminders at a set time: rows in public.reminders, pushed by the wakeeli-reminders function */
+  function makeReminders(sb, fn, uid) {
+    var b64 = function (s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
+    var ok = function (q) { if (q.error) throw { code: 'unavailable', message: q.error.message }; return q.data; };
+    return {
+      supported: 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+      permission: function () { return 'Notification' in window ? Notification.permission : 'denied'; },
+      /** call from a click: asks for notifications and saves this device */
+      enable: async function () {
+        if (!('Notification' in window)) throw { code: 'unsupported' };
+        var p = await Notification.requestPermission(); if (p !== 'granted') throw { code: 'not_granted' };
+        var reg = await navigator.serviceWorker.ready;
+        var r = await fn('push_key'); if (!r.ok) throw await errOf(r); var key = (await r.json()).key;
+        var sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+        var j = sub.toJSON();
+        ok(await sb.from('push_subs').upsert({ endpoint: j.endpoint, owner: uid, p256dh: j.keys.p256dh, auth: j.keys.auth }));
+        return true;
+      },
+      add: async function (title, dueISO) { return ok(await sb.from('reminders').insert({ owner: uid, title: String(title).slice(0, 200), due_at: dueISO }).select('id,title,due_at').single()); },
+      list: async function () { return ok(await sb.from('reminders').select('id,title,due_at').is('sent_at', null).order('due_at').limit(50)); },
+      del: async function (id) { ok(await sb.from('reminders').delete().eq('id', id)); },
+    };
   }
 
   /* ---------------- Dictation: the browser's speech recognition in Kuwaiti Arabic */

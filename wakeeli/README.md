@@ -15,6 +15,9 @@ One file, `index.html`, runs in two places:
 | Gmail | the viewer's Gmail connector | Composio, connected per signed-in user |
 | Google Calendar | not available | Composio: «تقويمي» tab, agent reads and adds events after approval, confirmed bookings go to the calendar |
 | Slack | not available | Composio: saved channel, agent posts after approval, optional morning brief to Slack |
+| Receipts | photo → amount, store, category (confirm before logging) | same, image sent through `office-api` |
+| Timed reminders | due date in the morning brief | phone notification at the set time: `reminders` table, pg_cron every minute → Edge Function `wakeeli-reminders` → web push |
+| Install | – | installable app (manifest + `sw.js`), works offline for the shell |
 | Voice out | Claude's voice (standard Arabic) | ElevenLabs, voice set on the server |
 | Voice in | Claude dictation | browser speech recognition (`ar-KW`) |
 | Orb and voice | simulated rhythm | real loudness of the agent's voice and the microphone |
