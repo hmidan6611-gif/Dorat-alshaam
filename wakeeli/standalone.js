@@ -182,7 +182,7 @@
         input = input || {};
         if (server !== 'Gmail') throw { code: 'server_not_connected', message: server + ' غير متاح في النسخة المستقلة.' };
         if (tool === 'search_threads') {
-          var d = await exec('GMAIL_FETCH_EMAILS', { query: input.query || 'in:inbox', max_results: input.pageSize || 15 });
+          var d = await exec('GMAIL_FETCH_EMAILS', { query: input.query || 'in:inbox', max_results: input.pageSize || 15, verbose: false, include_payload: false });
           return { payload: { threads: list(d).map(function (m) {
             var tid = pick(m, ['threadId', 'thread_id']), mid = pick(m, ['messageId', 'id']);
             if (mid && tid) threadOf[mid] = tid;
@@ -199,7 +199,8 @@
         if (tool === 'create_draft') {
           var to = input.to || [];
           var args = { recipient_email: to[0] || '', extra_recipients: to.slice(1), subject: input.subject || '', body: input.body || '' };
-          if (input.replyToMessageId && threadOf[input.replyToMessageId]) args.thread_id = threadOf[input.replyToMessageId];
+          // a reply stays in its thread only when no subject is set
+          if (input.replyToMessageId && threadOf[input.replyToMessageId]) { args.thread_id = threadOf[input.replyToMessageId]; delete args.subject; }
           var dr = await exec('GMAIL_CREATE_EMAIL_DRAFT', args);
           return { payload: { id: pick(dr, ['id', 'response_data.id']) } };
         }
