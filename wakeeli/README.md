@@ -4,6 +4,9 @@ A personal AI agent app in Arabic (Kuwaiti dialect): an agent chat that plans an
 tasks with due dates, budget, Gmail (read and drafts after approval), bookings, shopping cart, a daily morning brief,
 voice input and output, and a glowing orb that moves with the voice.
 
+Arabic (default, right-to-left) or English (left-to-right): the switch in the header remembers the choice per device;
+the agent, the brief and the voice follow the chosen language.
+
 One file, `index.html`, runs in two places:
 
 | | Inside claude.ai (artifact) | Standalone site (GitHub Pages) |
