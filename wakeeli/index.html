@@ -304,14 +304,14 @@ async function gmailSearch(query,n){const r=await MCP.callTool('Gmail','search_t
 async function loadGmail(btn){
   if(!MCP){$('gmailN').textContent=L('ربط Gmail يعمل عند فتح التطبيق داخل Claude.','Gmail works when the app is opened inside Claude.');return}
   btn&&(btn.disabled=true);$('gmailN').textContent=L('أجيب رسائلك من Gmail…','Getting your Gmail messages…');
-  try{G=await gmailSearch('in:inbox',15);$('gmailN').textContent=L(`آخر ${G.length} رسالة من Gmail — قراءة فقط، ما تنحفظ في جهازك. اضغط العنوان لفتحه.`,`Latest ${G.length} Gmail messages, read-only and not saved on your device. Tap a subject to open it.`);$('gmailB').textContent=L('حدّث','Refresh');render()}
+  try{G=await gmailSearch('in:inbox',15);if(!GMAIL_OK){GMAIL_OK=true;setTimeout(()=>autoBrief(),0)}$('gmailN').textContent=L(`آخر ${G.length} رسالة من Gmail — قراءة فقط، ما تنحفظ في جهازك. اضغط العنوان لفتحه.`,`Latest ${G.length} Gmail messages, read-only and not saved on your device. Tap a subject to open it.`);$('gmailB').textContent=L('حدّث','Refresh');render()}
   catch(err){$('gmailN').textContent=gmailMsg(err);if(/^https:\/\//.test(err?.connectUrl||'')){const a=document.createElement('a');a.href=err.connectUrl;a.target='_blank';a.rel='noopener';a.textContent=L(' اربط Gmail من هنا، وبعدها اضغط «حدّث».',' Connect Gmail here, then press “Refresh”.');$('gmailN').append(a)}}
   btn&&(btn.disabled=false);
 }
 $('gmailB').onclick=e=>loadGmail(e.currentTarget);
 if(window.claude?.use)claude.use('mcp').then(async m=>{MCP=m;if(!m){$('gmailB').hidden=true;return}
   if(window.WAKEELI_STANDALONE){loadGmail();return}
-  try{const p=await claude.use('permissions');const st=p?await p.state('mcp:Gmail').catch(()=>'unavailable'):'unavailable';if(st==='granted')loadGmail()}catch(e){}});
+  try{const p=await claude.use('permissions');const st=p?await p.state('mcp:Gmail').catch(()=>'unavailable'):'unavailable';if(st==='granted'){GMAIL_OK=true;loadGmail();autoBrief()}}catch(e){}});
 else $('gmailB').hidden=true;
 
 /* ---------- Google Calendar (النسخة المستقلة فقط، عبر Composio في الخادم) ---------- */
@@ -482,7 +482,7 @@ if(window.claude?.use)claude.use('db').then(db=>{DB=db;if(!db){$('briefN').textC
   queueSync();
   const tm=setTimeout(()=>{$('briefN').textContent=L('ما قدرت أوصل للملخص الآن — بيظهر لما يتصل.','Could not reach the brief yet. It will show once connected.')},10000);
   db.collection('briefs').orderBy('date','desc').limit(1).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);$('briefN').textContent=''}
-    const d=s.docs[0]?.data();if(d){BRIEF=String(d.text||'');BRIEF_DATE=String(d.date||'');$('briefT').textContent=BRIEF;$('briefN').textContent=L('ملخص ','Brief for ')+BRIEF_DATE+(BRIEF_DATE===kwDay()?L(' (اليوم)',' (today)'):'')}
+    const d=s.docs[0]?.data();if(d){BRIEF=String(d.text||'');BRIEF_DATE=String(d.date||'');BRIEF_BY=String(d.by||'');$('briefT').textContent=BRIEF;$('briefN').textContent=L('ملخص ','Brief for ')+BRIEF_DATE+(BRIEF_DATE===kwDay()?L(' (اليوم)',' (today)'):'')}
     if(!s.metadata.fromCache){briefSeen=true;autoBrief()}},
     ()=>{clearTimeout(tm);$('briefN').textContent=L('تعذّر جلب الملخص.','Could not load the brief.')});
 });
@@ -511,7 +511,7 @@ if(window.claude?.use)claude.use('tts').then(async t=>{TTS=t;if(!t)return;const 
 });
 
 /* ---------- توليد الملخص من الصفحة نفسها (الموقع المستقل يولّده أول ما تفتحه الصبح؛ داخل Claude بالزر) ---------- */
-let BRIEF_DATE='',briefSeen=false,briefBusy=false;
+let BRIEF_DATE='',BRIEF_BY='',GMAIL_OK=false,briefSeen=false,briefBusy=false;
 const kwDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kuwait'});
 async function makeBrief(){
   if(briefBusy||!AI||!DB)return;briefBusy=true;const bb=$('briefB');bb.disabled=true;$('briefN').textContent=L('أجهّز ملخصك…','Preparing your brief…');
@@ -530,14 +530,17 @@ ${snapshot()}
 المواعيد: ${cal}
 البريد غير المقروء آخر يوم: ${mail}`,{modelTier:'quick'});
     await DB.doc('briefs/'+day).set({date:day,text:String(text).slice(0,4000),createdAt:new Date().toISOString(),by:'page'});
-    BRIEF=String(text);BRIEF_DATE=day;$('briefT').textContent=BRIEF;$('briefN').textContent=L('ملخص ','Brief for ')+day+L(' (اليوم)',' (today)');
+    BRIEF=String(text);BRIEF_DATE=day;BRIEF_BY='page';$('briefT').textContent=BRIEF;$('briefN').textContent=L('ملخص ','Brief for ')+day+L(' (اليوم)',' (today)');
     try{localStorage.setItem('wakeeli.briefTry',day)}catch(e){}
   }catch(err){$('briefN').textContent=err?.code==='rate_limited'?L('ضغط كبير، جرّب بعد شوي.','Too busy right now. Try again shortly.'):L('تعذّر تجهيز الملخص الآن.','Could not prepare the brief right now.')}
   briefBusy=false;bb.disabled=false;
 }
 /* تلقائي في الموقع المستقل فقط (داخل Claude المهمة المجدولة تكتبه الساعة 7): مرة باليوم بعد الساعة 5 الصبح */
+/* داخل Claude: المهمة المجدولة تكتب الملخص الساعة 7 بدون بريد؛ أول فتح بعدها يعيد كتابته مع Gmail (إذا Gmail مسموح مسبقاً) */
 function autoBrief(){
-  if(!window.WAKEELI_STANDALONE||!AI||!DB||!briefSeen||BRIEF_DATE===kwDay())return;
+  if(!AI||!DB||!briefSeen)return;
+  if(window.WAKEELI_STANDALONE){if(BRIEF_DATE===kwDay())return}
+  else if(!GMAIL_OK||(BRIEF_DATE===kwDay()&&BRIEF_BY==='page'))return;
   const h=+new Date().toLocaleString('en-US',{timeZone:'Asia/Kuwait',hour:'numeric',hour12:false});if(h<5)return;
   let tried='';try{tried=localStorage.getItem('wakeeli.briefTry')||''}catch(e){}if(tried===kwDay())return;
   try{localStorage.setItem('wakeeli.briefTry',kwDay())}catch(e){}
