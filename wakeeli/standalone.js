@@ -33,6 +33,13 @@
     try { var r = await fn('status'); status = r.ok ? await r.json() : {}; } catch (e) { status = {}; }
     if (status.permitted === false) notice(L('حسابك غير مسموح له باستخدام الذكاء والخدمات. اطلب إضافة بريدك إلى ALLOWED_EMAILS.', 'Your account is not allowed to use AI and services. Ask for your email to be added to ALLOWED_EMAILS.'));
     window.WAKEELI_REMIND = makeReminders(sb, fn, user.id);
+    if (status.wa) window.WAKEELI_WA = {
+      call: async function (route, body) { var r = await fn(route, body || {}); if (!r.ok) throw await errOf(r); return r.json(); },
+      status: function () { return this.call('wa_status'); },
+      link: function (phone) { return this.call('wa_link', { phone: phone }); },
+      unlink: function () { return this.call('wa_unlink'); },
+      remind: function (on) { return this.call('wa_remind', { on: !!on }); },
+    };
     window.WAKEELI_CONNECT = async function (toolkit) {
       var r = await fn('composio', { action: 'connect', toolkit: toolkit });
       if (!r.ok) throw await errOf(r);
