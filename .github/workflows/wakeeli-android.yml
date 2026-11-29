@@ -1,11 +1,13 @@
 # Builds the «وكيلي» Android app (debug APK) from wakeeli/ + mobile/ and keeps it as a download on the run.
+# On the default branch it also replaces wakeeli.apk on the release «wakeeli-latest», a fixed download link:
+# https://github.com/<owner>/<repo>/releases/download/wakeeli-latest/wakeeli.apk
 name: Wakeeli Android app
 on:
   workflow_dispatch:
   push:
     paths: ['wakeeli/**', 'mobile/**', '.github/workflows/wakeeli-android.yml']
 permissions:
-  contents: read
+  contents: write # the release with the download link
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -30,3 +32,15 @@ jobs:
           name: wakeeli-android
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+      - name: Publish the download link (default branch only)
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk wakeeli.apk
+          if ! gh release view wakeeli-latest >/dev/null 2>&1; then
+            gh release create wakeeli-latest --target "$GITHUB_SHA" --prerelease --title "وكيلي — أحدث نسخة أندرويد" \
+              --notes "نسخة تجريبية (debug) تتحدث تلقائياً مع كل تحديث. نزّل wakeeli.apk وثبّته على جوالك (اسمح بالتثبيت من مصادر غير معروفة)."
+          fi
+          gh release upload wakeeli-latest wakeeli.apk --clobber
+          gh release edit wakeeli-latest --notes "نسخة تجريبية (debug) تتحدث تلقائياً مع كل تحديث. آخر بناء: ${GITHUB_SHA::7}. نزّل wakeeli.apk وثبّته على جوالك (اسمح بالتثبيت من مصادر غير معروفة)."
