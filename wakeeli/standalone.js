@@ -8,10 +8,16 @@
     publishableKey: 'sb_publishable_AAVetEqcMYc70mYZATnyzQ_HT5c_eXM',
     fn: 'https://kurlpqljtslbuqlqymoi.supabase.co/functions/v1/office-api',
   };
-  var onOwnSite = /\.github\.io$/i.test(location.hostname) || new URLSearchParams(location.search).has('standalone');
+  // the phone apps (Capacitor, Android and iPhone) run this same page from inside the app
+  var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  var PLUG = function (n) { return NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[n] : null; };
+  // email links (sign-up, password reset) must open the website, not the app's internal address
+  var SITE = 'https://hmidan6611-gif.github.io/Dorat-alshaam/wakeeli/';
+  var onOwnSite = NATIVE || /\.github\.io$/i.test(location.hostname) || new URLSearchParams(location.search).has('standalone');
   if (!onOwnSite || window.claude) return;
 
   window.WAKEELI_STANDALONE = true;
+  window.WAKEELI_NATIVE = NATIVE;
   var EN = function () { return document.documentElement.lang === 'en'; };
   var L = function (a, e) { return EN() ? e : a; };
   var resolveReady, caps = {};
@@ -310,11 +316,22 @@
   function makeReminders(sb, fn, uid) {
     var b64 = function (s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
     var ok = function (q) { if (q.error) throw { code: 'unavailable', message: q.error.message }; return q.data; };
-    return {
-      supported: 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
-      permission: function () { return 'Notification' in window ? Notification.permission : 'denied'; },
+    var LN = PLUG('LocalNotifications');
+    var nid = function (id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return Math.abs(h) % 2000000000 + 1; };
+    var schedule = async function (rows) {
+      if (!LN) return;
+      var now = Date.now(), list = rows.filter(function (r) { return new Date(r.due_at).getTime() > now; })
+        .map(function (r) { return { id: nid(r.id), title: 'وكيلي', body: r.title, schedule: { at: new Date(r.due_at), allowWhileIdle: true }, smallIcon: 'ic_stat_wakeeli' }; });
+      try { var pend = (await LN.getPending()).notifications || []; if (pend.length) await LN.cancel({ notifications: pend.map(function (p) { return { id: p.id }; }) }); } catch (e) { /* none */ }
+      if (list.length) await LN.schedule({ notifications: list });
+    };
+    var api = {
+      native: !!LN,
+      supported: LN ? true : ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window),
+      permission: function () { return LN ? (api._perm || 'prompt') : ('Notification' in window ? Notification.permission : 'denied'); },
       /** call from a click: asks for notifications and saves this device */
       enable: async function () {
+        if (LN) { var p0 = await LN.requestPermissions(); api._perm = p0.display; if (p0.display !== 'granted') throw { code: 'not_granted' }; await schedule(await api.list()); return true; }
         if (!('Notification' in window)) throw { code: 'unsupported' };
         var p = await Notification.requestPermission(); if (p !== 'granted') throw { code: 'not_granted' };
         var reg = await navigator.serviceWorker.ready;
@@ -324,10 +341,13 @@
         ok(await sb.from('push_subs').upsert({ endpoint: j.endpoint, owner: uid, p256dh: j.keys.p256dh, auth: j.keys.auth }));
         return true;
       },
-      add: async function (title, dueISO) { return ok(await sb.from('reminders').insert({ owner: uid, title: String(title).slice(0, 200), due_at: dueISO }).select('id,title,due_at').single()); },
+      add: async function (title, dueISO) { var r = ok(await sb.from('reminders').insert({ owner: uid, title: String(title).slice(0, 200), due_at: dueISO }).select('id,title,due_at').single()); if (LN) await schedule(await api.list()); return r; },
       list: async function () { return ok(await sb.from('reminders').select('id,title,due_at').is('sent_at', null).order('due_at').limit(50)); },
-      del: async function (id) { ok(await sb.from('reminders').delete().eq('id', id)); },
+      del: async function (id) { ok(await sb.from('reminders').delete().eq('id', id)); if (LN) await schedule(await api.list()); },
     };
+    // in the app: read the permission once, and put every upcoming reminder (also ones made on WhatsApp) on the phone
+    if (LN) LN.checkPermissions().then(function (p) { api._perm = p.display; if (p.display === 'granted') api.list().then(schedule).catch(function () {}); }).catch(function () {});
+    return api;
   }
 
   /* ---------------- Family sharing: families / family_members / family_items with row-level security */
@@ -354,6 +374,27 @@
 
   /* ---------------- Dictation: the browser's speech recognition in Kuwaiti Arabic */
   function makeDictation() {
+    var NSR = PLUG('SpeechRecognition');
+    if (NSR) {
+      var on = false, h = { p: new Set(), f: new Set(), s: new Set() }, last = '', subs = [];
+      var fire = function (set, v) { set.forEach(function (x) { x(v); }); };
+      return {
+        start: async function () {
+          if (on) return;
+          var av = await NSR.available(); if (!av.available) throw { code: 'unsupported' };
+          var perm = await NSR.requestPermissions(); if (perm.speechRecognition !== 'granted') { fire(h.s, { state: 'idle', reason: 'not_granted' }); throw { code: 'not_granted' }; }
+          last = ''; on = true; fire(h.s, { state: 'listening' });
+          subs.push(await NSR.addListener('partialResults', function (d) { var t = (d.matches && d.matches[0]) || ''; if (t) { last = t; fire(h.p, { text: t }); } }));
+          subs.push(await NSR.addListener('listeningState', function (d) { if (d.status === 'stopped' && on) finish(); }));
+          NSR.start({ language: EN() ? 'en-US' : 'ar-KW', maxResults: 1, partialResults: true, popup: false }).catch(function () { finish(); });
+        },
+        stop: async function () { try { await NSR.stop(); } catch (e) { /* already stopped */ } finish(); },
+        onPartial: function (x) { h.p.add(x); return function () { h.p.delete(x); }; },
+        onFinal: function (x) { h.f.add(x); return function () { h.f.delete(x); }; },
+        onState: function (x) { h.s.add(x); return function () { h.s.delete(x); }; },
+      };
+      function finish() { if (!on) return; on = false; if (last) fire(h.f, { text: last }); last = ''; subs.forEach(function (s) { s.remove(); }); subs = []; fire(h.s, { state: 'idle', reason: 'stopped' }); }
+    }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return null;
     var rec = null, pH = new Set(), fH = new Set(), sH = new Set(), stopRes = null;
@@ -405,7 +446,7 @@
         if (password.length < 8) return msg(L('كلمة المرور 8 أحرف على الأقل.', 'Password must be at least 8 characters.'));
         q('lgB').disabled = q('lgU').disabled = true; msg(L('لحظة…', 'One moment…'));
         try {
-          var res = signup ? await sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: location.origin + location.pathname } }) : await sb.auth.signInWithPassword({ email: email, password: password });
+          var res = signup ? await sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: NATIVE ? SITE : location.origin + location.pathname } }) : await sb.auth.signInWithPassword({ email: email, password: password });
           if (res.error) throw res.error;
           if (!res.data.session) { msg(L('أرسلنا رابط تفعيل إلى بريدك. افتحه ثم ارجع وسجّل الدخول.', 'We sent an activation link to your email. Open it, then come back and sign in.')); return; }
           w.remove(); resolve(res.data.session);

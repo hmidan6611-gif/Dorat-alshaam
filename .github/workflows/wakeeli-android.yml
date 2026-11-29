@@ -1,0 +1,32 @@
+# Builds the «وكيلي» Android app (debug APK) from wakeeli/ + mobile/ and keeps it as a download on the run.
+name: Wakeeli Android app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['wakeeli/**', 'mobile/**', '.github/workflows/wakeeli-android.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Install and copy the web app
+        working-directory: mobile
+        run: |
+          npm ci
+          node copy-web.mjs
+          npx cap sync android
+      - name: Build the APK
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wakeeli-android
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
