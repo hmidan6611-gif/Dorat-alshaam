@@ -335,6 +335,16 @@ Gmail ${MCP?'متاح':'غير متاح في هذا العرض'}.
 let busy=false;
 /* ---------- الكرة المتوهجة: نبض الوكيل (هادئ / يفكّر / يسمع) ---------- */
 const ORB={state:'idle',set(s,label){this.state=s;$('orbS').textContent=label||{idle:'جاهز',think:'يفكّر ويشتغل…',listen:'أسمعك…',speak:'يتكلّم…'}[s];$('orbW').dataset.s=s}};
+/* صوتك أنت: مستوى حقيقي من المايك إذا سمح المتصفح، وإلا نبض من الكلمات اللي يلتقطها الإملاء */
+const ME={lvl:0,kick:0,an:null,buf:null,stream:null,ctx:null,
+  async start(){if(this.an||!navigator.mediaDevices?.getUserMedia)return;try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    if(ORB.state!=='listen'){s.getTracks().forEach(t=>t.stop());return}
+    const c=new (window.AudioContext||window.webkitAudioContext)();const a=c.createAnalyser();a.fftSize=512;c.createMediaStreamSource(s).connect(a);
+    this.stream=s;this.ctx=c;this.an=a;this.buf=new Float32Array(a.fftSize)}catch(e){/* ممنوع هنا: نكتفي بنبض الكلمات */}},
+  stop(){this.stream?.getTracks().forEach(t=>t.stop());this.ctx?.close().catch(()=>{});this.an=this.stream=this.ctx=null},
+  bump(n){this.kick=Math.min(1,this.kick+.35+Math.min(.4,n*.05))},
+  tick(){let target=0;if(ORB.state==='listen'){if(this.an){this.an.getFloatTimeDomainData(this.buf);let s=0;for(const v of this.buf)s+=v*v;target=Math.min(1,Math.sqrt(s/this.buf.length)*7)}else{target=this.kick;this.kick*=.88}}
+    this.lvl+=(target-this.lvl)*(target>this.lvl?.5:.15);return this.lvl}};
 /* غلاف صوتي: المنصّة ما تعطي مستوى الصوت، فنولّد نبض مقاطع كلام يمشي فقط والصوت شغّال فعلاً (onPosition) */
 const VOICE={ms:0,at:0,lvl:0,
   tick(now){const live=ORB.state==='speak'&&now-this.at<350;const ms=this.ms+(live?now-this.at:0);
@@ -353,7 +363,7 @@ const VOICE={ms:0,at:0,lvl:0,
   function proj(x,y,z,R,ox,oy){const f=3.2/(3.2+z);return[ox+x*R*f,oy+y*R*f,f]}
   function frame(now){
     const dt=Math.min(.05,(now-last)/1000);last=now;
-    const vl=VOICE.tick(now);const target=ORB.state==='think'?1:ORB.state==='listen'?.75:ORB.state==='speak'?.6+vl*.6:.35;energy+=(target-energy)*Math.min(1,dt*(ORB.state==='speak'?10:3));
+    const vl=Math.max(VOICE.tick(now),ME.tick());const target=ORB.state==='think'?1:ORB.state==='listen'?.5+vl*.7:ORB.state==='speak'?.6+vl*.6:.35;energy+=(target-energy)*Math.min(1,dt*(ORB.state==='speak'||ORB.state==='listen'?10:3));
     t+=dt*(RM.matches?.15:(.5+energy*1.6));
     cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
     const ox=W/2,oy=H/2,R=Math.min(W,H)*.40*(1+Math.sin(t*1.3)*.015*(1+energy*2)+vl*.09);
@@ -429,8 +439,8 @@ if(window.claude?.use)claude.use('tts').then(t=>{TTS=t;if(!t)return;const vb=$('
 
 /* إدخال صوتي */
 if(window.claude?.use)claude.use('dictation').then(d=>{if(!d)return;const mb=$('micB');mb.hidden=false;let on=false,base='';
-  d.onPartial(({text})=>{$('chatI').value=(base+' '+text).trim()});d.onFinal(({text})=>{base=(base+' '+text).trim();$('chatI').value=base});
-  d.onState(({state})=>{on=state==='listening';if(!busy)ORB.set(on?'listen':'idle');mb.classList.toggle('on',on);mb.setAttribute('aria-label',on?'أوقف':'تكلّم')});
+  let plen=0;d.onPartial(({text})=>{ME.bump(Math.abs(text.length-plen));plen=text.length;$('chatI').value=(base+' '+text).trim()});d.onFinal(({text})=>{base=(base+' '+text).trim();$('chatI').value=base});
+  d.onState(({state})=>{on=state==='listening';if(!busy)ORB.set(on?'listen':'idle');if(on){plen=0;ME.start()}else ME.stop();mb.classList.toggle('on',on);mb.setAttribute('aria-label',on?'أوقف':'تكلّم')});
   mb.onclick=()=>{if(on){d.stop().then(()=>{if($('chatI').value.trim())$('chatF').requestSubmit()}).catch(()=>{});return}base=$('chatI').value.trim();d.start().catch(err=>{if(err?.code==='not_granted')mb.hidden=true})};
 });
 
