@@ -6,6 +6,7 @@
 <title>وكيلي – مساعدك الذكي</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e0522">
+<script>try{const u=JSON.parse(localStorage.getItem('wakeeli.ui')||'{}'),r=document.documentElement,m=u.mode||'dark';r.dataset.ui=m==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;if(u.acc)r.dataset.acc=u.acc;if(u.fs)r.dataset.fs=u.fs}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -79,13 +80,13 @@ ul.list{list-style:none;margin:0;padding:0}
 .mic{width:48px;flex:none;padding:0;font-size:20px}
 .mic.on{background:var(--lime);color:var(--navy)}
 [dir=ltr] .msg.me{align-self:flex-end}[dir=ltr] .msg.ai{align-self:flex-start}
-.langB{border:1.5px solid var(--line);background:transparent;color:#e4d4ff;border-radius:999px;padding:6px 14px;min-height:38px;font:600 14px "Noto Kufi Arabic","Cairo",sans-serif;cursor:pointer}
+.langB{border:1.5px solid var(--line);background:transparent;color:var(--a3);border-radius:999px;padding:6px 14px;min-height:38px;font:600 14px "Noto Kufi Arabic","Cairo",sans-serif;cursor:pointer}
 .cat{display:grid;grid-template-columns:minmax(0,7.5em) 1fr 5.5em;gap:10px;align-items:center;padding:6px 0}
 .cat .lbl{color:var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cat .trk{height:14px;border-radius:4px;background:rgba(255,255,255,.04)}
-.cat .trk i{display:block;height:100%;min-width:3px;border-radius:4px;background:#a86cf8}
+.cat .trk i{display:block;height:100%;min-width:3px;border-radius:4px;background:var(--a1)}
 .cat .val{text-align:end;font:600 14px "Cairo",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
-.cat:hover .trk i{background:#c4a0ff}
+.cat:hover .trk i{background:var(--a6)}
 .filebtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .filebtn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .rcpt{border:2px solid var(--coral);border-radius:14px;padding:12px;margin-top:12px}
@@ -97,39 +98,39 @@ table.rep th,table.rep td{padding:7px 4px;border-bottom:1px solid var(--line);te
 table.rep th{color:var(--mute);font-weight:500}table.rep .n{text-align:end;white-space:nowrap}
 .up{color:var(--lime)}.down{color:#7ee08a}
 html.locked .app{visibility:hidden}
-.lock{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:radial-gradient(120% 70% at 50% 30%,#3a1675,#0e0522 75%);text-align:center}
-.lock canvas{display:none}.lock b{font-size:44px;filter:drop-shadow(0 0 18px rgba(157,92,245,.8))}.lock h2{color:#d9c4ff}
+.lock{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:radial-gradient(120% 70% at 50% 30%,var(--b1),var(--bg) 75%);text-align:center}
+.lock canvas{display:none}.lock b{font-size:44px;filter:drop-shadow(0 0 18px hsl(var(--ac) / .8))}.lock h2{color:var(--hd)}
 .wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:96px}
 .wb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
-.wb i{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:#a86cf8}
+.wb i{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:var(--a1)}
 .wb span{font-size:11px;color:var(--mute)}
-#callB.on{background:linear-gradient(135deg,#f2a65a,#d9772f);color:#1b0b3c}
+#callB.on{background:linear-gradient(135deg,#f2a65a,#d9772f);color:var(--navy)}
 .prs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .pr{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;border:1px solid var(--line);font-size:12px;color:var(--mute)}
-.pr b{font:600 15px "Cairo",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.pr.on{border-color:#a77bf0;background:rgba(157,92,245,.18);box-shadow:var(--glow)}
+.pr b{font:600 15px "Cairo",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.pr.on{border-color:var(--a5);background:hsl(var(--ac) / .18);box-shadow:var(--glow)}
 @media(max-width:420px){.prs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hbtn{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:transparent;font-size:20px;cursor:pointer;opacity:.55}
-.hbtn.done{opacity:1;border-color:#a77bf0;background:rgba(157,92,245,.25);box-shadow:var(--glow)}
+.hbtn.done{opacity:1;border-color:var(--a5);background:hsl(var(--ac) / .25);box-shadow:var(--glow)}
 .hdots{display:flex;gap:3px}.hdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.hdots i.on{background:var(--lime)}
 .bud{padding:8px 0;border-bottom:1px solid var(--line)}.bud:last-child{border:0}
 .bud .bh{display:flex;justify-content:space-between;gap:8px}.bud form{margin-top:6px}.bud form input{flex:1 1 90px}
 .bud.near .bar i{background:var(--lime)}.bud.over .bar i{background:#ff6b6b}.bud.over .bh .num{color:#ff9b9b}
 .tabs{display:none}
 main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-.bnav{position:fixed;inset:auto 0 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));background:rgba(14,5,34,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.bnav{position:fixed;inset:auto 0 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));background:hsl(var(--bgc) / .92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 @media(min-width:780px){.bnav{left:50%;right:auto;width:760px;transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}}
 .bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:var(--mute);font:600 12px "Noto Kufi Arabic","Cairo",sans-serif;padding:6px 2px;border-radius:14px;cursor:pointer;min-height:52px}
-.bnav button b{font-size:20px;line-height:1;filter:grayscale(.6);opacity:.8}.bnav button.on{color:#e4d4ff;background:rgba(157,92,245,.18)}.bnav button.on b{filter:none;opacity:1}
+.bnav button b{font-size:20px;line-height:1;filter:grayscale(.6);opacity:.8}.bnav button.on{color:var(--a3);background:hsl(var(--ac) / .18)}.bnav button.on b{filter:none;opacity:1}
 .sheet{position:fixed;inset:0;z-index:30;background:rgba(5,2,14,.6);display:flex;align-items:flex-end}
-.sheetb{width:100%;max-width:760px;margin:0 auto;background:#1b0b3c;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheetb{width:100%;max-width:760px;margin:0 auto;background:var(--sheet);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 .mlist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mitem{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:14px 10px;font:600 15px "Noto Kufi Arabic","Cairo",sans-serif;cursor:pointer;min-height:52px}
 h2.foldh{cursor:pointer;display:flex;align-items:center;gap:8px}h2.foldh::after{content:"▾";font-size:14px;color:var(--mute);transition:transform .2s}
 .card.folded h2.foldh::after{transform:rotate(90deg)}[dir=rtl] .card.folded h2.foldh::after{transform:rotate(-90deg)}
 .card.folded>:not(h2):not(.head2),.card.folded>.head2>:not(h2){display:none!important}.card.folded{padding-block:12px}.card.folded h2{margin:0}
 .onbx{width:min(100%,420px);display:flex;flex-direction:column;gap:14px;text-align:center}.onbx [data-step]{display:flex;flex-direction:column;gap:10px;align-items:center}.onbx form{display:flex;gap:8px;width:100%}
 .onbo{display:flex;gap:10px;align-items:center;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--line);border-radius:14px}.onbo input{flex:none;width:22px;min-height:22px}
-.onbn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:#a86cf8}
-#onb .btn.alt.on{background:rgba(157,92,245,.25);border-color:#a77bf0}
+.onbn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--a1)}
+#onb .btn.alt.on{background:hsl(var(--ac) / .25);border-color:var(--a5)}
 @media(prefers-reduced-motion:reduce){h2.foldh::after{transition:none}}
 .due{font-size:12px;color:var(--mute);white-space:nowrap}.due.late{color:var(--coral);font-weight:600}
 .brief{background:var(--navy);color:#eef1f8;border:0}.brief h2{color:var(--lime)}.brief .note{color:#b9c3dc}
@@ -138,46 +139,66 @@ h2.foldh{cursor:pointer;display:flex;align-items:center;gap:8px}h2.foldh::after{
 @media(max-width:420px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stat{padding:10px}}
 
 /* ---- ثيم بنفسجي ليلي متوهّج ---- */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0e0522;--card:rgba(32,14,66,.72);--ink:#f1eaff;--mute:#b6a3d9;--line:#43277a;--navy:#1b0b3c;--coral:#9d5cf5;--lime:#f2a65a;--glow:0 0 22px rgba(157,92,245,.45)}
-body{background:radial-gradient(120% 70% at 50% 18%,#3a1675 0%,#1f0b45 38%,#0e0522 75%) fixed,#0e0522;color:var(--ink)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--h:266;--bgc:var(--h) 75% 8%;--bg:hsl(var(--bgc));--b1:hsl(var(--h) 67% 27%);--b2:hsl(var(--h) 72% 16%);--card:hsl(var(--h) 65% 16% / .72);--ink:hsl(var(--h) 100% 96%);--mute:hsl(var(--h) 40% 75%);--line:hsl(var(--h) 52% 32%);--navy:hsl(var(--h) 69% 14%);--coral:hsl(var(--h) 88% 66%);--ac:var(--h) 88% 66%;--lime:#f2a65a;--glow:0 0 22px hsl(var(--ac) / .45);--a1:hsl(var(--h) 91% 70%);--a2:hsl(var(--h) 76% 57%);--a3:hsl(var(--h) 100% 92%);--hd:hsl(var(--h) 100% 88%);--a4:hsl(var(--h) 50% 56%);--a5:hsl(var(--h) 79% 71%);--a6:hsl(var(--h) 100% 82%);--a7:hsl(var(--h) 100% 93%);--a8:hsl(var(--h) 46% 42%);--a9:hsl(var(--h) 57% 24%);--trk:hsl(var(--h) 59% 20%);--msg:hsl(var(--h) 57% 27% / .7);--br1:hsl(var(--h) 61% 36% / .75);--br2:hsl(var(--h) 69% 14% / .85);--sheet:hsl(var(--h) 69% 14%)}
+body{background:radial-gradient(120% 70% at 50% 18%,var(--b1) 0%,var(--b2) 38%,var(--bg) 75%) fixed,var(--bg);color:var(--ink)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23a77bf0' stroke-width='1'%3E%3Cpath d='M0 260 C80 200 140 330 220 270 S340 190 400 250'/%3E%3Cpath d='M0 400 C90 450 150 330 240 400 S350 470 400 410'/%3E%3Cpath d='M0 560 C70 510 160 610 250 550 S350 500 400 560'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
 .app{position:relative;z-index:1}
-header{background:rgba(14,5,34,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo b{background:radial-gradient(circle at 40% 35%,#e9dcff,#9d5cf5 55%,#3a1675);color:#fff;box-shadow:var(--glow)}
-.logo h1{font:700 26px/1.2 "Noto Kufi Arabic","Cairo",sans-serif;color:#d9c0ff;letter-spacing:0;text-shadow:0 0 16px rgba(157,92,245,.75)}
+header{background:hsl(var(--bgc) / .82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo b{background:radial-gradient(circle at 40% 35%,var(--a7),var(--coral) 55%,var(--b1));color:#fff;box-shadow:var(--glow)}
+.logo h1{font:700 26px/1.2 "Noto Kufi Arabic","Cairo",sans-serif;color:var(--hd);letter-spacing:0;text-shadow:0 0 16px hsl(var(--ac) / .75)}
 .top small{color:var(--mute)}
 .tabs button{background:transparent;border:1.5px solid var(--line);color:var(--mute)}
 .tabs button{font-family:"Noto Kufi Arabic","Cairo",sans-serif;font-weight:600;font-size:16px}
-.tabs button.on{background:rgba(157,92,245,.18);border-color:#a77bf0;color:#e4d4ff;box-shadow:var(--glow)}
+.tabs button.on{background:hsl(var(--ac) / .18);border-color:var(--a5);color:var(--a3);box-shadow:var(--glow)}
 .card,.stat{background:var(--card);border-color:var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.card h2{color:#d9c4ff;font-size:21px;letter-spacing:.2px}
-.btn{background:linear-gradient(135deg,#a86cf8,#7b3fe4);color:#fff;border-radius:999px;box-shadow:var(--glow)}
-.btn.alt,:root[data-theme=dark] .btn.alt{background:transparent;color:#e4d4ff;border:1.5px solid #7d55c7;box-shadow:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.alt{background:transparent;color:#e4d4ff}}
-.chips button{border-color:var(--line);color:#e4d4ff;border-radius:999px}
-input,select,textarea{background:rgba(14,5,34,.6);border:1.5px solid var(--line);border-radius:999px;color:var(--ink)}
+.card h2{color:var(--hd);font-size:21px;letter-spacing:.2px}
+.btn{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-radius:999px;box-shadow:var(--glow)}
+.btn.alt,:root[data-theme=dark] .btn.alt{background:transparent;color:var(--a3);border:1.5px solid var(--a4);box-shadow:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.alt{background:transparent;color:var(--a3)}}
+.chips button{border-color:var(--line);color:var(--a3);border-radius:999px}
+input,select,textarea{background:hsl(var(--bgc) / .6);border:1.5px solid var(--line);border-radius:999px;color:var(--ink)}
 textarea{border-radius:16px}
-input::placeholder{color:#8f7bb8}
+input::placeholder{color:var(--mute)}
 input[type=date]{color-scheme:dark}
-.msg.me{background:linear-gradient(135deg,#a86cf8,#7b3fe4);color:#fff}
-.msg.ai{background:rgba(60,30,110,.7);border:1px solid var(--line)}
-.msg.act{border-color:#5d3a9c;color:var(--mute)}
-.msg.ask{border-color:#a77bf0;box-shadow:var(--glow)}
-.brief{background:linear-gradient(160deg,rgba(80,36,150,.75),rgba(27,11,60,.85));border:1px solid #5d3a9c}
+.msg.me{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+.msg.ai{background:var(--msg);border:1px solid var(--line)}
+.msg.act{border-color:var(--a8);color:var(--mute)}
+.msg.ask{border-color:var(--a5);box-shadow:var(--glow)}
+.brief{background:linear-gradient(160deg,var(--br1),var(--br2));border:1px solid var(--a8)}
 .brief h2{color:var(--lime)}
-.bar{background:#2a1552}.bar i{background:linear-gradient(90deg,#f2a65a,#a86cf8)}
-.tag{background:rgba(157,92,245,.18);color:#e4d4ff}
-.tag.مهم{background:#9d5cf5;color:#fff}.tag.عمل{background:#2f1a5e;color:#e4d4ff;border:1px solid #7d55c7}.tag.عروض{background:var(--lime);color:#1b0b3c}
+.bar{background:var(--trk)}.bar i{background:linear-gradient(90deg,#f2a65a,var(--a1))}
+.tag{background:hsl(var(--ac) / .18);color:var(--a3)}
+.tag.مهم{background:var(--coral);color:#fff}.tag.عمل{background:var(--a9);color:var(--a3);border:1px solid var(--a4)}.tag.عروض{background:var(--lime);color:var(--navy)}
 .due.late{color:var(--lime)}
-.mic.on{background:var(--lime);color:#1b0b3c;border-color:var(--lime)}
-a{color:#d9c4ff}
+.mic.on{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+a{color:var(--hd)}
 .orbw{display:block;width:100%;border:0;background:transparent;padding:0;margin:-4px 0 6px;cursor:pointer;text-align:center;color:inherit;font:inherit}
 .orbw canvas{display:block;width:min(100%,340px);height:min(78vw,300px);margin:0 auto}
 .orbw span{font-family:"Noto Kufi Arabic","Cairo",sans-serif;font-weight:500;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;margin-top:2px}
 .orbw span::before{content:"";width:8px;height:8px;border-radius:50%;background:#7ee08a;box-shadow:0 0 8px #7ee08a}
 .orbw[data-s=think] span::before{background:var(--lime);box-shadow:0 0 8px var(--lime)}
 .orbw[data-s=speak] span::before{background:#ff9de2;box-shadow:0 0 8px #ff9de2}
-.orbw[data-s=listen] span::before{background:#c9a8ff;box-shadow:0 0 8px #c9a8ff}
+.orbw[data-s=listen] span::before{background:var(--a6);box-shadow:0 0 8px var(--a6)}
+/* themes: light mode, accent hue (--h), text size — per device, set on <html> before paint */
+:root[data-ui=light]{color-scheme:light;--bgc:var(--h) 55% 97%;--b1:hsl(var(--h) 85% 90%);--b2:hsl(var(--h) 70% 95%);--card:hsl(0 0% 100% / .88);--ink:hsl(var(--h) 45% 14%);--mute:hsl(var(--h) 14% 38%);
+ --line:hsl(var(--h) 40% 84%);--a3:hsl(var(--h) 55% 36%);--hd:hsl(var(--h) 60% 32%);--a6:hsl(var(--h) 70% 55%);--a7:hsl(var(--h) 100% 96%);--a8:hsl(var(--h) 40% 75%);--a9:hsl(var(--h) 70% 92%);
+ --trk:hsl(var(--h) 45% 88%);--msg:hsl(var(--h) 60% 95%);--br1:hsl(var(--h) 80% 92%);--br2:hsl(0 0% 100% / .92);--sheet:hsl(var(--h) 60% 98%);--lime:hsl(28 85% 38%);--glow:0 4px 16px hsl(var(--ac) / .22)}
+:root[data-ui=light] input[type=date]{color-scheme:light}
+:root[data-ui=light] .logo h1{text-shadow:none}
+:root[data-ui=light] body::before{opacity:.18}
+:root[data-ui=light] .brief{color:var(--ink)}:root[data-ui=light] .brief .note{color:var(--mute)}
+:root[data-acc=blue]{--h:222}:root[data-acc=teal]{--h:178}:root[data-acc=green]{--h:148}:root[data-acc=rose]{--h:334}:root[data-acc=gold]{--h:38}
+#orb,.lock canvas{filter:hue-rotate(calc((var(--h) - 266) * 1deg))}
+:root[data-fs=l] body{zoom:1.1}:root[data-fs=xl] body{zoom:1.22}
+.swz{display:flex;gap:10px;flex-wrap:wrap}.swz button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.swz button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 0;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px "Cairo",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:hsl(var(--ac) / .22);border-color:var(--a5)}
+.fcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.fcg .stat{min-width:0;padding:10px}.fcg .stat strong{font-size:clamp(15px,4.6vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.fcg .stat span{font-size:12px}
+.fcbar{position:relative;height:12px;border-radius:999px;background:var(--trk);overflow:hidden;margin:6px 0 4px}.fcbar i,.fcbar u{position:absolute;inset-block:0;inset-inline-start:0;border-radius:999px}
+.fcbar u{background:hsl(var(--ac) / .35)}.fcbar i{background:linear-gradient(90deg,#f2a65a,var(--a1))}.fcbar.over u{background:rgba(255,107,107,.45)}
+.apk{font-size:22px;flex:none}
+
 </style>
 </head>
 <body>
@@ -187,7 +208,7 @@ a{color:#d9c4ff}
 <header>
   <div class="top">
     <div class="logo"><b>و</b><div><h1>وكيلي</h1><small>وكيلك الذكي يشتغل عنك</small></div></div>
-    <div style="display:flex;gap:6px"><button class="langB" id="srchB" type="button" aria-label="ابحث">🔍</button><button class="langB" id="langB" type="button" lang="en">English</button></div>
+    <div style="display:flex;gap:6px"><button class="langB" id="srchB" type="button" aria-label="ابحث">🔍</button><button class="langB" id="uiB" type="button" aria-label="الوضع الليلي أو النهاري">🌙</button><button class="langB" id="langB" type="button" lang="en">English</button></div>
   </div>
   <div id="srchP" hidden style="padding:4px 0 10px"><input id="srchI" type="search" placeholder="ابحث في كل شي: مهام، مصاريف، ملاحظات، مستندات…" autocomplete="off" style="width:100%"><ul class="list" id="srchL" style="max-height:50vh;overflow:auto"></ul></div>
   <nav class="tabs" id="tabs">
@@ -218,7 +239,7 @@ a{color:#d9c4ff}
   </div>
   <div class="card" id="prC"><div class="head2"><h2>🕌 مواقيت الصلاة</h2></div><p id="prNext" style="margin:0 0 10px;font-weight:600;color:var(--lime)"></p><div class="prs" id="prL"></div>
     <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="prAl" style="flex:none;width:22px;min-height:22px">نبّهني وقت كل صلاة</label><p class="note">مدينة الكويت، حساب فلكي (الفجر 18°، العشاء 17.5°).</p></div>
-  <div class="card" id="wkC"><h2>أسبوعك</h2><div class="stats" id="wkStats" style="margin-bottom:10px"></div><div class="wbars" id="wkBars" aria-label="المهام المنجزة لكل يوم"></div><p class="note" id="wkN"></p></div>
+  <div class="card" id="wkC"><h2>أسبوعك</h2><div class="stats" id="wkStats" style="margin-bottom:10px"></div><div class="wbars" id="wkBars" aria-label="المهام المنجزة لكل يوم"></div><p class="note" id="wkN"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="wrB" type="button">▶ اسمع تقرير أسبوعك</button><button class="btn alt" id="wrAI" type="button">حلّله لي</button></div><div class="out" id="wrOut"></div></div>
   <div class="card brief" id="briefC"><div class="head2"><h2>ملخص الصباح</h2><button class="btn alt" id="briefB" type="button" hidden style="min-height:36px;padding:4px 14px;font-size:14px">حدّث الملخص</button></div><div class="out" id="briefT">وكيلك يجهّز لك كل صباح ملخص مهامك ومواعيدك وميزانيتك وبريدك، ويظهر هنا. تقدر تحدّثه أي وقت من زر «حدّث الملخص».</div><p class="note" id="briefN"></p></div>
   <div class="card">
     <div class="head2"><h2>اطلب من وكيلك</h2><button class="lnk" id="newChat" type="button">محادثة جديدة</button></div>
@@ -228,11 +249,19 @@ a{color:#d9c4ff}
     <p class="note" id="aiNote"></p>
   </div>
   <div class="card" id="secC" hidden><h2>الأمان</h2><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="lockCk" style="flex:none;width:22px;min-height:22px">اقفل وكيلي بالبصمة أو الوجه</label><p class="note">ينقفل إذا طلعت من التطبيق أكثر من دقيقة.</p></div>
+  <div class="card" id="uiC"><h2>المظهر</h2>
+    <p class="note" style="margin:0 0 6px">الوضع</p><div class="seg" id="uiMode"><button type="button" data-v="dark">🌙 ليلي</button><button type="button" data-v="light">☀️ نهاري</button><button type="button" data-v="auto">🌓 تلقائي</button></div>
+    <p class="note" style="margin:12px 0 6px">اللون</p><div class="swz" id="uiAcc"></div>
+    <p class="note" style="margin:12px 0 6px">حجم الخط</p><div class="seg" id="uiFs"><button type="button" data-v="">عادي</button><button type="button" data-v="l">كبير</button><button type="button" data-v="xl">أكبر</button></div>
+    <p class="note">يتحفظ على هذا الجهاز.</p></div>
   <div class="card"><h2>بياناتي</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="bkOut" type="button">💾 نسخة احتياطية</button><button class="btn alt" id="bkCsv" type="button">📊 المصاريف (Excel)</button><label class="btn alt filebtn"><input type="file" id="bkIn" accept="application/json,.json">📥 استورد نسخة</label></div><p class="note" id="bkN"></p></div>
   <div class="card"><h2>ذاكرة الوكيل</h2><p class="note" style="margin:0 0 6px">أشياء يتذكرها عنك بين المحادثات. احذف أي شي ما تبيه.</p><ul class="list" id="mem"></ul></div>
   <div class="card"><div class="head2"><h2>مهامي</h2><button class="btn alt" id="pushB" type="button" hidden style="min-height:36px;padding:4px 14px;font-size:14px">🔔 فعّل التنبيهات</button></div><ul class="list" id="tasks"></ul>
     <form id="taskF" style="margin-top:8px"><input id="taskI" placeholder="مهمة جديدة"><input id="taskD" type="date" aria-label="موعد التذكير" style="flex:0 1 150px"><input id="taskT" type="time" aria-label="وقت التنبيه" style="flex:0 1 110px" hidden><button class="btn alt">أضف</button></form>
     <p class="note" id="pushN"></p><ul class="list" id="remL"></ul></div>
+  <div class="card" id="apC"><h2>مواعيدي ومراجعاتي</h2><ul class="list" id="apL"></ul>
+    <form id="apF" style="margin-top:8px"><select id="apK" aria-label="النوع" style="flex:0 1 80px"><option value="doc">🩺</option><option value="car">🚗</option><option value="gov">🏛️</option><option value="work">💼</option><option value="other">📌</option></select><input id="apT" placeholder="الموعد (مثلاً: دكتور الأسنان)"><input id="apD" type="date" aria-label="اليوم" style="flex:0 1 150px"><input id="apH" type="time" aria-label="الساعة" style="flex:0 1 110px"><input id="apW" placeholder="المكان (اختياري)" style="flex:1 1 100%"><button class="btn alt">أضف</button></form>
+    <p class="note" id="apN">يذكّرك قبلها بيوم وقبلها بساعة.</p></div>
   <div class="card" id="habC"><h2>عاداتي</h2><ul class="list" id="habL"></ul>
     <form id="habF" style="margin-top:8px"><select id="habI" aria-label="الأيقونة" style="flex:0 1 80px"><option>💧</option><option>🚶</option><option>📖</option><option>🏃</option><option>🧘</option><option>🙏</option><option>🥗</option><option>💤</option><option>💊</option><option>✍️</option></select><input id="habN" placeholder="عادة جديدة (مثلاً: 8 أكواب ماي)"><button class="btn alt">أضف</button></form></div>
   <div class="card"><h2>مهام متكررة</h2><ul class="list" id="recL"></ul>
@@ -244,6 +273,8 @@ a{color:#d9c4ff}
   <div class="card"><h2>ميزانية الشهر</h2>
     <form id="incF"><input id="incI" type="number" min="0" inputmode="decimal" placeholder="الدخل الشهري (د.ك)"><button class="btn alt">حفظ</button></form>
     <div class="bar"><i id="mBar"></i></div><p class="note" id="mTxt"></p></div>
+  <div class="card" id="fcC"><h2>توقعات الشهر</h2><div class="fcg" id="fcS"></div><div class="fcbar" id="fcBar"><u></u><i></i></div><p class="note" id="fcN"></p><ul class="list" id="fcL"></ul>
+    <button class="btn alt" id="fcAI" type="button" style="margin-top:8px">خل الوكيل يسوي لي خطة</button></div>
   <div class="card"><h2>وضع السفر</h2>
     <form id="tripNone" onsubmit="return false"><input id="tripN" placeholder="الرحلة (مثلاً: لندن)"><select id="tripC" aria-label="عملة البلد" style="flex:0 1 100px"></select><input id="tripB" type="number" min="0" step="0.001" inputmode="decimal" placeholder="الميزانية (د.ك)" style="flex:0 1 140px"><button class="btn" type="submit" form="tripF">ابدأ الرحلة</button></form>
     <form id="tripF" hidden></form>
@@ -374,7 +405,7 @@ const $=id=>document.getElementById(id);
 const LANG=(()=>{try{return localStorage.getItem('wakeeli.lang')==='en'?'en':'ar'}catch(e){return 'ar'}})(),EN=LANG==='en';
 document.documentElement.lang=LANG;document.documentElement.dir=EN?'ltr':'rtl';
 const L=(a,e)=>EN?e:a;
-const TX={"التنقل": "Navigation", "المزيد": "More", "أهلاً بك في وكيلي": "Welcome to Wakeeli", "وكيلك الذكي: يرتّب مهامك وفلوسك وبريدك ومواعيدك، وينفّذ عنك بموافقتك.": "Your AI agent: it organizes your tasks, money, mail and appointments, and acts for you with your approval.", "عرّفني عليك": "Tell me about you", "اسمك": "Your name", "دخلك الشهري (د.ك)": "Your monthly income (KD)", "تقدر تغيّرها بعدين.": "You can change these later.", "جاهز تقريباً": "Almost ready", "امسح بيانات الأمثلة": "Remove the example data", "نبّهني بمواقيت الصلاة": "Alert me at prayer times", "خلّ الوكيل يرد بصوته": "Let the agent answer out loud", "🔔 فعّل تنبيهات المهام": "🔔 Turn on task alerts", "رجوع": "Back", "التالي": "Next", "ابحث": "Search", "ابحث في كل شي: مهام، مصاريف، ملاحظات، مستندات…": "Search everything: tasks, expenses, notes, documents…", "حدود البنود": "Category limits", "حط حد شهري لكل بند، ووكيلي ينبّهك لما توصل 80% وإذا تعدّيته.": "Set a monthly limit per category; Wakeeli warns you at 80% and when you go over.", "ديون وسلف": "Debts and loans", "الاتجاه": "Direction", "لي عند": "Owed to me by", "علي لـ": "I owe", "الشخص": "Person", "موعد السداد": "Due date", "ملاحظة (اختياري)": "Note (optional)", "يذكّرك يوم موعد السداد الساعة 9 الصبح.": "Reminds you on the due date at 9 AM.", "بياناتي": "My data", "💾 نسخة احتياطية": "💾 Backup", "📊 المصاريف (Excel)": "📊 Expenses (Excel)", "📥 استورد نسخة": "📥 Import backup", "💡 وكيلك يقترح": "💡 Your agent suggests", "🕌 مواقيت الصلاة": "🕌 Prayer times", "نبّهني وقت كل صلاة": "Alert me at each prayer", "مدينة الكويت، حساب فلكي (الفجر 18°، العشاء 17.5°).": "Kuwait City, astronomical calculation (Fajr 18°, Isha 17.5°).", "عاداتي": "Habits", "الأيقونة": "Icon", "عادة جديدة (مثلاً: 8 أكواب ماي)": "New habit (e.g. 8 glasses of water)", "وضع السفر": "Travel mode", "الرحلة (مثلاً: لندن)": "Trip (e.g. London)", "عملة البلد": "Local currency", "الميزانية (د.ك)": "Budget (KD)", "ابدأ الرحلة": "Start trip", "أنهِ الرحلة": "End trip", "وقت السفر، المصاريف تنسجّل بعملة البلد وتتحوّل للدينار، وتنحسب على ميزانية الرحلة.": "While travelling, expenses are entered in the local currency, converted to KD and counted against the trip budget.", "العملة": "Currency", "أسبوعك": "Your week", "المهام المنجزة لكل يوم": "Tasks done per day", "📞 مكالمة": "📞 Call", "اشتراكاتي": "Subscriptions", "الاشتراك (مثلاً: نتفلكس)": "Subscription (e.g. Netflix)", "شهري": "Monthly", "سنوي": "Yearly", "موعد التجديد الجاي": "Next renewal", "اكتشف اشتراكاتي": "Find my subscriptions", "يذكّرك قبل التجديد بـ 3 أيام، وينسجّل المبلغ كمصروف يوم التجديد.": "Reminds you 3 days before renewal and logs the amount as an expense on the day.", "ملاحظاتي": "Notes", "ملاحظة جديدة": "New note", "اكتب أو اضغط 🎤 وتكلّم…": "Type, or tap 🎤 and speak…", "سجّل بصوتك": "Record by voice", "احفظ": "Save", "ابحث في ملاحظاتك": "Search your notes", "مستنداتي": "Documents", "أضف مستند": "Add a document", "الاسم (مثلاً: جواز سفري)": "Name (e.g. My passport)", "النوع": "Type", "جواز سفر": "Passport", "بطاقة مدنية / إقامة": "Civil ID / residency", "رخصة": "License", "عقد": "Contract", "فاتورة": "Receipt", "تأمين": "Insurance", "تاريخ الانتهاء (اختياري)": "Expiry date (optional)", "تاريخ الانتهاء": "Expiry date", "الملف": "File", "ارفع واحفظ": "Upload and save", "الملفات خاصة بحسابك ولا يشوفها غيرك. إذا حطيت تاريخ انتهاء، يذكّرك وكيلي قبله بشهر وبأسبوع.": "Files are private to your account. With an expiry date, Wakeeli reminds you a month and a week before.", "الأمان": "Security", "اقفل وكيلي بالبصمة أو الوجه": "Lock Wakeeli with fingerprint or face", "ينقفل إذا طلعت من التطبيق أكثر من دقيقة.": "It locks when you leave the app for more than a minute.", "وكيلي مقفل": "Wakeeli is locked", "افتح بالبصمة": "Unlock", "العائلة": "Family", "شارك قائمة المشتريات والمصاريف مع أهلك: كل واحد يشوفها ويعدّل عليها من جواله.": "Share a shopping list and expenses with your family: everyone sees and edits them from their own phone.", "اسمك (يظهر للعائلة)": "Your name (shown to the family)", "اسم العائلة (مثلاً: بيت أبوي)": "Family name (e.g. The Ahmads)", "أنشئ عائلة": "Create a family", "رمز الدعوة": "Invite code", "انضم": "Join", "رمز الدعوة:": "Invite code:", "انسخ": "Copy", "رمز جديد": "New code", "قائمة المشتريات": "Shopping list", "أضف غرض": "Add an item", "مصاريف مشتركة": "Shared expenses", "اطلع من العائلة": "Leave the family", "مهام متكررة": "Recurring tasks", "مثلاً: دفع فاتورة الإنترنت": "e.g. Pay the internet bill", "التكرار": "Repeat", "كل يوم": "Every day", "كل أسبوع": "Every week", "كل شهر": "Every month", "المبلغ (اختياري)": "Amount (optional)", "تنضاف لمهامك لحالها بموعدها. إذا لها مبلغ، أول ما تخلّصها ينسجّل كمصروف فواتير.": "They are added to your tasks on time. If one has an amount, it is logged as a bill when you tick it off.", "أهداف الادخار": "Savings goals", "الهدف (مثلاً: سفرة الصيف)": "Goal (e.g. Summer trip)", "المبلغ المطلوب": "Target amount", "الموعد": "By date", "تقرير الشهر": "Monthly report", "الشهر": "Month", "اكتب تحليل الشهر": "Write the month review", "حمّل التقرير": "Download report", "واتساب": "WhatsApp", "كلّم وكيلك من واتساب: مهام وتذكيرات ومصاريف وملخص اليوم.": "Talk to your agent on WhatsApp: tasks, reminders, expenses and today's brief.", "اطلب رمز الربط": "Get a link code", "أرسل التذكيرات على واتساب بعد": "Also send reminders on WhatsApp", "افصل واتساب": "Unlink WhatsApp", "🔔 فعّل التنبيهات": "🔔 Turn on alerts", "وقت التنبيه": "Alert time", "صوّر فاتورة": "Scan a receipt", "صوّر الفاتورة أو الإيصال والوكيل يقرأ المبلغ والمكان والتصنيف، وأنت تأكّد قبل التسجيل.": "Take a photo of a receipt; the agent reads the amount, store and category, and you confirm before it is logged.", "صوّر أو اختر صورة": "Take or choose a photo", "مصاريف الشهر حسب البند": "This month by category", "📲 ثبّت وكيلي على جوالك": "📲 Install Wakeeli on your phone", "على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».": "On iPhone: tap Share, then “Add to Home Screen”.", "اسم القناة بدون # (مثلاً general)": "Channel name without # (e.g. general)", "أرسل ملخص الصباح لـ Slack تلقائياً": "Send the morning brief to Slack automatically", "أرسل الملخص الحين": "Send the brief now", "الوكيل يقدر يرسل رسائل لـ Slack بعد موافقتك.": "The agent can post to Slack after you approve.", "🔈 صوت الوكيل: متوقف": "🔈 Agent voice: off", "و": "W", "وكيلي": "Wakeeli", "وكيلك الذكي يشتغل عنك": "Your AI agent that works for you", "الوكيل": "Agent", "أموالي": "Money", "لياقتي": "Fitness", "بريدي": "Mail", "حجوزاتي": "Bookings", "تسوّقي": "Shopping", "تقويمي": "Calendar", "كلّم وكيلك": "Talk to your agent", "جاهز": "Ready", "نبرة الصوت": "Voice tone", "نبرة دافئة": "Warm", "نبرة خفيفة": "Light", "نبرة صافية": "Clear", "نبرة عميقة": "Deep", "سرعة الكلام": "Speaking speed", "بطيء": "Slow", "عادي": "Normal", "سريع": "Fast", "المتبقي": "Left", "مهام مفتوحة": "Open tasks", "بريد غير مفروز": "Unsorted mail", "ملخص الصباح": "Morning brief", "حدّث الملخص": "Refresh brief", "وكيلك يجهّز لك كل صباح ملخص مهامك ومواعيدك وميزانيتك وبريدك، ويظهر هنا. تقدر تحدّثه أي وقت من زر «حدّث الملخص».": "Every morning your agent writes a brief of your tasks, appointments, budget and mail here. Refresh it any time with “Refresh brief”.", "اطلب من وكيلك": "Ask your agent", "محادثة جديدة": "New chat", "مثلاً: شوف بريدي وسوّ لي مهام من الإيميلات المهمة": "e.g. Check my mail and make tasks from the important emails", "تكلّم": "Speak", "أرسل": "Send", "ذاكرة الوكيل": "Agent memory", "أشياء يتذكرها عنك بين المحادثات. احذف أي شي ما تبيه.": "Things it remembers about you between chats. Delete anything you don't want.", "مهامي": "My tasks", "مهمة جديدة": "New task", "موعد التذكير": "Reminder date", "أضف": "Add", "ميزانية الشهر": "Monthly budget", "الدخل الشهري (د.ك)": "Monthly income (KD)", "حفظ": "Save", "المصاريف": "Expenses", "البند": "Item", "المبلغ": "Amount", "أكل": "Food", "مواصلات": "Transport", "فواتير": "Bills", "تسوق": "Shopping", "ترفيه": "Entertainment", "أخرى": "Other", "خطة التوفير": "Savings plan", "حلّل مصاريفي ووفّر لي": "Analyze my spending and help me save", "خطة لياقة بدنية": "Fitness plan", "خسارة وزن": "Lose weight", "بناء عضل": "Build muscle", "لياقة عامة": "General fitness", "مرونة وصحة": "Flexibility and health", "مبتدئ": "Beginner", "متوسط": "Intermediate", "متقدم": "Advanced", "3 أيام بالأسبوع": "3 days a week", "4 أيام": "4 days", "5 أيام": "5 days", "البيت بدون أدوات": "Home, no equipment", "النادي": "Gym", "أنشئ خطتي": "Create my plan", "صندوق الوارد": "Inbox", "اربط Gmail": "Connect Gmail", "افرز بريدي": "Sort my mail", "رسائل تجريبية — اضغط «اربط Gmail» لعرض آخر رسائلك الحقيقية (قراءة فقط).": "Sample messages. Press “Connect Gmail” to show your latest real messages (read-only).", "طلب حجز": "Booking request", "مطعم": "Restaurant", "فندق": "Hotel", "طيران": "Flight", "موعد صالون": "Salon appointment", "موعد طبيب": "Doctor appointment", "المكان أو الوجهة": "Place or destination", "عدد الأشخاص": "Number of people", "اطلب الحجز": "Request booking", "الوكيل يجهّز الطلب، وأنت تؤكّد قبل أي دفع.": "The agent prepares the request; you confirm before any payment.", "مواعيدي": "My appointments", "حدّث": "Refresh", "مواعيد الأسبوع الجاي من Google Calendar.": "Next week's appointments from Google Calendar.", "موعد جديد": "New appointment", "عنوان الموعد": "Title", "البداية": "Start", "المدة": "Duration", "نص ساعة": "30 minutes", "ساعة": "1 hour", "ساعتين": "2 hours", "المكان (اختياري)": "Place (optional)", "أضف للتقويم": "Add to calendar", "يُضاف لتقويمك الأساسي بدون إرسال دعوات لأحد.": "Added to your main calendar without sending any invitations.", "تسوّق عنّي": "Shop for me", "مثلاً: أغراض عشاء لـ 6 أشخاص بميزانية 20 د.ك": "e.g. Dinner groceries for 6 people, budget 20 KD", "جهّز السلة": "Prepare the cart", "السلة": "Cart", "بياناتك وذاكرة الوكيل محفوظة في حسابك وتتزامن بين أجهزتك. البريد يُقرأ من Gmail ولا يُحفظ.": "Your data and the agent's memory are saved in your account and sync across your devices. Mail is read from Gmail and never stored.", "مهم": "Important", "عمل": "Work", "عروض": "Offers", "مزعج": "Spam", "البنك الوطني": "National Bank", "كشف حسابك الشهري جاهز": "Your monthly statement is ready", "أحمد – المدير": "Ahmad (Manager)", "اجتماع الأحد الساعة 10 الصبح": "Meeting Sunday at 10 AM", "طلبات": "Talabat", "خصم 40% على طلبك الجاي!": "40% off your next order!", "مجهول": "Unknown", "ربحت جائزة! اضغط هنا لاستلامها": "You won a prize! Click here to claim it", "وزارة الداخلية": "Ministry of Interior", "تذكير: تجديد البطاقة المدنية": "Reminder: renew your Civil ID", "سارة – العميل": "Sara (Client)", "ملاحظات على التصميم الأخير": "Notes on the latest design", "أمازون": "Amazon", "عروض الجمعة البيضاء بدأت": "Black Friday deals have started", "المدرسة": "School", "موعد اجتماع أولياء الأمور": "Parent-teacher meeting", "دفع فاتورة الكهرباء": "Pay the electricity bill", "الاتصال بالبنك": "Call the bank", "غداء": "Lunch", "بنزين": "Petrol", "اشتراك نتفلكس": "Netflix subscription", "إنترنت": "Internet"};
+const TX={"مواعيدي ومراجعاتي": "Appointments", "الموعد (مثلاً: دكتور الأسنان)": "Appointment (e.g. dentist)", "المكان (اختياري)": "Place (optional)", "النوع": "Type", "اليوم": "Day", "الساعة": "Time", "يذكّرك قبلها بيوم وقبلها بساعة.": "You get a reminder a day and an hour before.", "المظهر": "Appearance", "الوضع": "Mode", "🌙 ليلي": "🌙 Dark", "☀️ نهاري": "☀️ Light", "🌓 تلقائي": "🌓 Auto", "اللون": "Colour", "حجم الخط": "Text size", "عادي": "Normal", "كبير": "Large", "أكبر": "Larger", "يتحفظ على هذا الجهاز.": "Saved on this device.", "الوضع الليلي أو النهاري": "Dark or light mode", "توقعات الشهر": "Month forecast", "خل الوكيل يسوي لي خطة": "Ask the agent for a plan", "▶ اسمع تقرير أسبوعك": "▶ Hear your weekly report", "حلّله لي": "Analyze it","التنقل": "Navigation", "المزيد": "More", "أهلاً بك في وكيلي": "Welcome to Wakeeli", "وكيلك الذكي: يرتّب مهامك وفلوسك وبريدك ومواعيدك، وينفّذ عنك بموافقتك.": "Your AI agent: it organizes your tasks, money, mail and appointments, and acts for you with your approval.", "عرّفني عليك": "Tell me about you", "اسمك": "Your name", "دخلك الشهري (د.ك)": "Your monthly income (KD)", "تقدر تغيّرها بعدين.": "You can change these later.", "جاهز تقريباً": "Almost ready", "امسح بيانات الأمثلة": "Remove the example data", "نبّهني بمواقيت الصلاة": "Alert me at prayer times", "خلّ الوكيل يرد بصوته": "Let the agent answer out loud", "🔔 فعّل تنبيهات المهام": "🔔 Turn on task alerts", "رجوع": "Back", "التالي": "Next", "ابحث": "Search", "ابحث في كل شي: مهام، مصاريف، ملاحظات، مستندات…": "Search everything: tasks, expenses, notes, documents…", "حدود البنود": "Category limits", "حط حد شهري لكل بند، ووكيلي ينبّهك لما توصل 80% وإذا تعدّيته.": "Set a monthly limit per category; Wakeeli warns you at 80% and when you go over.", "ديون وسلف": "Debts and loans", "الاتجاه": "Direction", "لي عند": "Owed to me by", "علي لـ": "I owe", "الشخص": "Person", "موعد السداد": "Due date", "ملاحظة (اختياري)": "Note (optional)", "يذكّرك يوم موعد السداد الساعة 9 الصبح.": "Reminds you on the due date at 9 AM.", "بياناتي": "My data", "💾 نسخة احتياطية": "💾 Backup", "📊 المصاريف (Excel)": "📊 Expenses (Excel)", "📥 استورد نسخة": "📥 Import backup", "💡 وكيلك يقترح": "💡 Your agent suggests", "🕌 مواقيت الصلاة": "🕌 Prayer times", "نبّهني وقت كل صلاة": "Alert me at each prayer", "مدينة الكويت، حساب فلكي (الفجر 18°، العشاء 17.5°).": "Kuwait City, astronomical calculation (Fajr 18°, Isha 17.5°).", "عاداتي": "Habits", "الأيقونة": "Icon", "عادة جديدة (مثلاً: 8 أكواب ماي)": "New habit (e.g. 8 glasses of water)", "وضع السفر": "Travel mode", "الرحلة (مثلاً: لندن)": "Trip (e.g. London)", "عملة البلد": "Local currency", "الميزانية (د.ك)": "Budget (KD)", "ابدأ الرحلة": "Start trip", "أنهِ الرحلة": "End trip", "وقت السفر، المصاريف تنسجّل بعملة البلد وتتحوّل للدينار، وتنحسب على ميزانية الرحلة.": "While travelling, expenses are entered in the local currency, converted to KD and counted against the trip budget.", "العملة": "Currency", "أسبوعك": "Your week", "المهام المنجزة لكل يوم": "Tasks done per day", "📞 مكالمة": "📞 Call", "اشتراكاتي": "Subscriptions", "الاشتراك (مثلاً: نتفلكس)": "Subscription (e.g. Netflix)", "شهري": "Monthly", "سنوي": "Yearly", "موعد التجديد الجاي": "Next renewal", "اكتشف اشتراكاتي": "Find my subscriptions", "يذكّرك قبل التجديد بـ 3 أيام، وينسجّل المبلغ كمصروف يوم التجديد.": "Reminds you 3 days before renewal and logs the amount as an expense on the day.", "ملاحظاتي": "Notes", "ملاحظة جديدة": "New note", "اكتب أو اضغط 🎤 وتكلّم…": "Type, or tap 🎤 and speak…", "سجّل بصوتك": "Record by voice", "احفظ": "Save", "ابحث في ملاحظاتك": "Search your notes", "مستنداتي": "Documents", "أضف مستند": "Add a document", "الاسم (مثلاً: جواز سفري)": "Name (e.g. My passport)", "النوع": "Type", "جواز سفر": "Passport", "بطاقة مدنية / إقامة": "Civil ID / residency", "رخصة": "License", "عقد": "Contract", "فاتورة": "Receipt", "تأمين": "Insurance", "تاريخ الانتهاء (اختياري)": "Expiry date (optional)", "تاريخ الانتهاء": "Expiry date", "الملف": "File", "ارفع واحفظ": "Upload and save", "الملفات خاصة بحسابك ولا يشوفها غيرك. إذا حطيت تاريخ انتهاء، يذكّرك وكيلي قبله بشهر وبأسبوع.": "Files are private to your account. With an expiry date, Wakeeli reminds you a month and a week before.", "الأمان": "Security", "اقفل وكيلي بالبصمة أو الوجه": "Lock Wakeeli with fingerprint or face", "ينقفل إذا طلعت من التطبيق أكثر من دقيقة.": "It locks when you leave the app for more than a minute.", "وكيلي مقفل": "Wakeeli is locked", "افتح بالبصمة": "Unlock", "العائلة": "Family", "شارك قائمة المشتريات والمصاريف مع أهلك: كل واحد يشوفها ويعدّل عليها من جواله.": "Share a shopping list and expenses with your family: everyone sees and edits them from their own phone.", "اسمك (يظهر للعائلة)": "Your name (shown to the family)", "اسم العائلة (مثلاً: بيت أبوي)": "Family name (e.g. The Ahmads)", "أنشئ عائلة": "Create a family", "رمز الدعوة": "Invite code", "انضم": "Join", "رمز الدعوة:": "Invite code:", "انسخ": "Copy", "رمز جديد": "New code", "قائمة المشتريات": "Shopping list", "أضف غرض": "Add an item", "مصاريف مشتركة": "Shared expenses", "اطلع من العائلة": "Leave the family", "مهام متكررة": "Recurring tasks", "مثلاً: دفع فاتورة الإنترنت": "e.g. Pay the internet bill", "التكرار": "Repeat", "كل يوم": "Every day", "كل أسبوع": "Every week", "كل شهر": "Every month", "المبلغ (اختياري)": "Amount (optional)", "تنضاف لمهامك لحالها بموعدها. إذا لها مبلغ، أول ما تخلّصها ينسجّل كمصروف فواتير.": "They are added to your tasks on time. If one has an amount, it is logged as a bill when you tick it off.", "أهداف الادخار": "Savings goals", "الهدف (مثلاً: سفرة الصيف)": "Goal (e.g. Summer trip)", "المبلغ المطلوب": "Target amount", "الموعد": "By date", "تقرير الشهر": "Monthly report", "الشهر": "Month", "اكتب تحليل الشهر": "Write the month review", "حمّل التقرير": "Download report", "واتساب": "WhatsApp", "كلّم وكيلك من واتساب: مهام وتذكيرات ومصاريف وملخص اليوم.": "Talk to your agent on WhatsApp: tasks, reminders, expenses and today's brief.", "اطلب رمز الربط": "Get a link code", "أرسل التذكيرات على واتساب بعد": "Also send reminders on WhatsApp", "افصل واتساب": "Unlink WhatsApp", "🔔 فعّل التنبيهات": "🔔 Turn on alerts", "وقت التنبيه": "Alert time", "صوّر فاتورة": "Scan a receipt", "صوّر الفاتورة أو الإيصال والوكيل يقرأ المبلغ والمكان والتصنيف، وأنت تأكّد قبل التسجيل.": "Take a photo of a receipt; the agent reads the amount, store and category, and you confirm before it is logged.", "صوّر أو اختر صورة": "Take or choose a photo", "مصاريف الشهر حسب البند": "This month by category", "📲 ثبّت وكيلي على جوالك": "📲 Install Wakeeli on your phone", "على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».": "On iPhone: tap Share, then “Add to Home Screen”.", "اسم القناة بدون # (مثلاً general)": "Channel name without # (e.g. general)", "أرسل ملخص الصباح لـ Slack تلقائياً": "Send the morning brief to Slack automatically", "أرسل الملخص الحين": "Send the brief now", "الوكيل يقدر يرسل رسائل لـ Slack بعد موافقتك.": "The agent can post to Slack after you approve.", "🔈 صوت الوكيل: متوقف": "🔈 Agent voice: off", "و": "W", "وكيلي": "Wakeeli", "وكيلك الذكي يشتغل عنك": "Your AI agent that works for you", "الوكيل": "Agent", "أموالي": "Money", "لياقتي": "Fitness", "بريدي": "Mail", "حجوزاتي": "Bookings", "تسوّقي": "Shopping", "تقويمي": "Calendar", "كلّم وكيلك": "Talk to your agent", "جاهز": "Ready", "نبرة الصوت": "Voice tone", "نبرة دافئة": "Warm", "نبرة خفيفة": "Light", "نبرة صافية": "Clear", "نبرة عميقة": "Deep", "سرعة الكلام": "Speaking speed", "بطيء": "Slow", "عادي": "Normal", "سريع": "Fast", "المتبقي": "Left", "مهام مفتوحة": "Open tasks", "بريد غير مفروز": "Unsorted mail", "ملخص الصباح": "Morning brief", "حدّث الملخص": "Refresh brief", "وكيلك يجهّز لك كل صباح ملخص مهامك ومواعيدك وميزانيتك وبريدك، ويظهر هنا. تقدر تحدّثه أي وقت من زر «حدّث الملخص».": "Every morning your agent writes a brief of your tasks, appointments, budget and mail here. Refresh it any time with “Refresh brief”.", "اطلب من وكيلك": "Ask your agent", "محادثة جديدة": "New chat", "مثلاً: شوف بريدي وسوّ لي مهام من الإيميلات المهمة": "e.g. Check my mail and make tasks from the important emails", "تكلّم": "Speak", "أرسل": "Send", "ذاكرة الوكيل": "Agent memory", "أشياء يتذكرها عنك بين المحادثات. احذف أي شي ما تبيه.": "Things it remembers about you between chats. Delete anything you don't want.", "مهامي": "My tasks", "مهمة جديدة": "New task", "موعد التذكير": "Reminder date", "أضف": "Add", "ميزانية الشهر": "Monthly budget", "الدخل الشهري (د.ك)": "Monthly income (KD)", "حفظ": "Save", "المصاريف": "Expenses", "البند": "Item", "المبلغ": "Amount", "أكل": "Food", "مواصلات": "Transport", "فواتير": "Bills", "تسوق": "Shopping", "ترفيه": "Entertainment", "أخرى": "Other", "خطة التوفير": "Savings plan", "حلّل مصاريفي ووفّر لي": "Analyze my spending and help me save", "خطة لياقة بدنية": "Fitness plan", "خسارة وزن": "Lose weight", "بناء عضل": "Build muscle", "لياقة عامة": "General fitness", "مرونة وصحة": "Flexibility and health", "مبتدئ": "Beginner", "متوسط": "Intermediate", "متقدم": "Advanced", "3 أيام بالأسبوع": "3 days a week", "4 أيام": "4 days", "5 أيام": "5 days", "البيت بدون أدوات": "Home, no equipment", "النادي": "Gym", "أنشئ خطتي": "Create my plan", "صندوق الوارد": "Inbox", "اربط Gmail": "Connect Gmail", "افرز بريدي": "Sort my mail", "رسائل تجريبية — اضغط «اربط Gmail» لعرض آخر رسائلك الحقيقية (قراءة فقط).": "Sample messages. Press “Connect Gmail” to show your latest real messages (read-only).", "طلب حجز": "Booking request", "مطعم": "Restaurant", "فندق": "Hotel", "طيران": "Flight", "موعد صالون": "Salon appointment", "موعد طبيب": "Doctor appointment", "المكان أو الوجهة": "Place or destination", "عدد الأشخاص": "Number of people", "اطلب الحجز": "Request booking", "الوكيل يجهّز الطلب، وأنت تؤكّد قبل أي دفع.": "The agent prepares the request; you confirm before any payment.", "مواعيدي": "My appointments", "حدّث": "Refresh", "مواعيد الأسبوع الجاي من Google Calendar.": "Next week's appointments from Google Calendar.", "موعد جديد": "New appointment", "عنوان الموعد": "Title", "البداية": "Start", "المدة": "Duration", "نص ساعة": "30 minutes", "ساعة": "1 hour", "ساعتين": "2 hours", "المكان (اختياري)": "Place (optional)", "أضف للتقويم": "Add to calendar", "يُضاف لتقويمك الأساسي بدون إرسال دعوات لأحد.": "Added to your main calendar without sending any invitations.", "تسوّق عنّي": "Shop for me", "مثلاً: أغراض عشاء لـ 6 أشخاص بميزانية 20 د.ك": "e.g. Dinner groceries for 6 people, budget 20 KD", "جهّز السلة": "Prepare the cart", "السلة": "Cart", "بياناتك وذاكرة الوكيل محفوظة في حسابك وتتزامن بين أجهزتك. البريد يُقرأ من Gmail ولا يُحفظ.": "Your data and the agent's memory are saved in your account and sync across your devices. Mail is read from Gmail and never stored.", "مهم": "Important", "عمل": "Work", "عروض": "Offers", "مزعج": "Spam", "البنك الوطني": "National Bank", "كشف حسابك الشهري جاهز": "Your monthly statement is ready", "أحمد – المدير": "Ahmad (Manager)", "اجتماع الأحد الساعة 10 الصبح": "Meeting Sunday at 10 AM", "طلبات": "Talabat", "خصم 40% على طلبك الجاي!": "40% off your next order!", "مجهول": "Unknown", "ربحت جائزة! اضغط هنا لاستلامها": "You won a prize! Click here to claim it", "وزارة الداخلية": "Ministry of Interior", "تذكير: تجديد البطاقة المدنية": "Reminder: renew your Civil ID", "سارة – العميل": "Sara (Client)", "ملاحظات على التصميم الأخير": "Notes on the latest design", "أمازون": "Amazon", "عروض الجمعة البيضاء بدأت": "Black Friday deals have started", "المدرسة": "School", "موعد اجتماع أولياء الأمور": "Parent-teacher meeting", "دفع فاتورة الكهرباء": "Pay the electricity bill", "الاتصال بالبنك": "Call the bank", "غداء": "Lunch", "بنزين": "Petrol", "اشتراك نتفلكس": "Netflix subscription", "إنترنت": "Internet"};
 const tr=s=>EN&&TX[s]!=null?TX[s]:s;
 /* ترجمة النصوص الثابتة: النص الظاهر فقط؛ قيم الخيارات تبقى عربية لأنها بيانات */
 if(EN){const w=document.createTreeWalker(document.querySelector('.app'),NodeFilter.SHOW_TEXT);for(let n;(n=w.nextNode());){const k=n.nodeValue.trim();if(TX[k]!=null){if(n.parentElement.tagName==='OPTION'&&!n.parentElement.hasAttribute('value'))n.parentElement.value=k;n.nodeValue=n.nodeValue.replace(k,TX[k])}}
@@ -388,7 +419,7 @@ const DEF={income:600,tasks:[{t:'دفع فاتورة الكهرباء',d:false},
 {f:'البنك الوطني',s:'كشف حسابك الشهري جاهز',c:''},{f:'أحمد – المدير',s:'اجتماع الأحد الساعة 10 الصبح',c:''},{f:'طلبات',s:'خصم 40% على طلبك الجاي!',c:''},{f:'مجهول',s:'ربحت جائزة! اضغط هنا لاستلامها',c:''},{f:'وزارة الداخلية',s:'تذكير: تجديد البطاقة المدنية',c:''},{f:'سارة – العميل',s:'ملاحظات على التصميم الأخير',c:''},{f:'أمازون',s:'عروض الجمعة البيضاء بدأت',c:''},{f:'المدرسة',s:'موعد اجتماع أولياء الأمور',c:''}]};
 let G=null;const mailList=()=>G||S.mail;
 const FRESH=(()=>{try{return !localStorage.getItem('wakeeli')}catch(e){return false}})();
-DEF.mem=[];DEF.chat=[];DEF.rec=[];DEF.goals=[];DEF.subs=[];DEF.notes=[];DEF.habits=[];DEF.trip=null;DEF.prayAlert=false;DEF.catBud={};DEF.debts=[];
+DEF.mem=[];DEF.chat=[];DEF.rec=[];DEF.goals=[];DEF.subs=[];DEF.notes=[];DEF.habits=[];DEF.trip=null;DEF.prayAlert=false;DEF.catBud={};DEF.debts=[];DEF.appts=[];
 let S;try{S=JSON.parse(localStorage.getItem('wakeeli'))||{}}catch(e){S={}}
 S={...structuredClone(DEF),...S};if(!FRESH&&S.onboarded===undefined)S.onboarded=true;
 const save=()=>{try{localStorage.setItem('wakeeli',JSON.stringify(S))}catch(e){}};
@@ -407,7 +438,7 @@ function render(){
   $('cart').innerHTML=S.cart.length?S.cart.map((c,i)=>`<li><div class="t">${esc(c.n)}<small>${L('الكمية','Qty')} ${esc(c.q||1)}</small></div><span class="num">${esc(kd(c.p*(c.q||1)))}</span><button class="x" data-del="cart" data-i="${i}" aria-label="${L('حذف','Delete')}">×</button></li>`).join(''):`<li class="empty">${L('السلة فاضية','Your cart is empty')}</li>`;
   $('mem').innerHTML=S.mem.length?S.mem.map((m,i)=>`<li><div class="t">${esc(m)}</div><button class="x" data-del="mem" data-i="${i}" aria-label="${L('احذف','Delete')}">×</button></li>`).join(''):`<li class="empty">${L('ما يتذكر شي بعد — قول له مثلاً «تذكّر إن راتبي ينزل يوم 25»','Nothing yet. Tell it something like “Remember my salary comes on the 25th”.')}</li>`;
   $('cartT').textContent=S.cart.length?L('الإجمالي التقريبي: ','Estimated total: ')+kd(S.cart.reduce((a,c)=>a+c.p*(c.q||1),0))+L(' — لا يتم الشراء قبل موافقتك.',' Nothing is bought without your approval.'):'';
-  renderCats();renderRec();renderGoals();renderReport();renderSubs();renderNotes();renderWeek();renderPray();renderHabits();renderTrip();renderBud();renderDebts();renderInsights();save();queueSync();updateWidget();
+  renderCats();renderRec();renderGoals();renderReport();renderSubs();renderNotes();renderWeek();renderPray();renderHabits();renderTrip();renderBud();renderDebts();renderForecast();renderAppts();renderInsights();save();queueSync();updateWidget();
 }
 
 /* ---------- مهام متكررة ---------- */
@@ -807,7 +838,7 @@ function logExpense(n,a,c,cur){cur=CURS.includes(cur)?cur:'KWD';const x={n:Strin
 function insights(){const out=[],T=today(),dis=(()=>{try{return JSON.parse(localStorage.getItem('wakeeli.dis')||'{}')}catch(e){return{}}})(),ok=k=>dis[k]!==T;
   const late=S.tasks.filter(t=>!t.d&&t.due&&t.due<T);if(late.length&&ok('late'))out.push({k:'late',ic:'⏰',t:L(`عندك ${late.length} مهام متأخرة: ${late.slice(0,2).map(x=>tr(x.t)).join('، ')}`,`${late.length} overdue task(s): ${late.slice(0,2).map(x=>tr(x.t)).join(', ')}`),b:L('خلّها لبكرة','Move to tomorrow'),go:()=>{late.forEach(t=>t.due=addDays(T,1));render()}});
   const now=new Date(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),m=T.slice(0,7),ms=S.exp.filter(e=>!e.d||e.d.slice(0,7)===m).reduce((a,e)=>a+(+e.a||0),0);
-  if(S.income>0&&ms/S.income>now.getDate()/dim+.15&&ok('pace'))out.push({k:'pace',ic:'💸',t:L(`صرفت ${Math.round(ms/S.income*100)}% من دخلك وإحنا بيوم ${now.getDate()} من ${dim}.`,`You've spent ${Math.round(ms/S.income*100)}% of your income on day ${now.getDate()} of ${dim}.`),b:L('حلّل صرفي','Analyze'),go:()=>send(L('صرفي أسرع من وتيرة الشهر. حلّل مصاريفي وقول لي وين أخفف بالأرقام.','My spending is ahead of the month. Analyze my expenses and tell me where to cut, with numbers.'))});
+  if(S.income>0&&ms/S.income>now.getDate()/dim+.15&&ok('pace')&&ok('fc')&&!(forecast().projected>S.income&&now.getDate()>=4))out.push({k:'pace',ic:'💸',t:L(`صرفت ${Math.round(ms/S.income*100)}% من دخلك وإحنا بيوم ${now.getDate()} من ${dim}.`,`You've spent ${Math.round(ms/S.income*100)}% of your income on day ${now.getDate()} of ${dim}.`),b:L('حلّل صرفي','Analyze'),go:()=>send(L('صرفي أسرع من وتيرة الشهر. حلّل مصاريفي وقول لي وين أخفف بالأرقام.','My spending is ahead of the month. Analyze my expenses and tell me where to cut, with numbers.'))});
   const sd=S.subs.filter(s=>daysTo(s.next)>=0&&daysTo(s.next)<=3);if(sd.length&&ok('subs'))out.push({k:'subs',ic:'🔄',t:L(`يتجدد قريب: ${sd.map(s=>s.n+' '+kd(s.a)).join('، ')}`,`Renewing soon: ${sd.map(s=>s.n+' '+kd(s.a)).join(', ')}`),b:L('اشتراكاتي','Subscriptions'),go:()=>document.querySelector('#tabs [data-s=money]').click()});
   const dx=(typeof DOCS!=='undefined'?DOCS:[]).filter(d=>d.expires_on&&daysTo(d.expires_on)<=14);if(dx.length&&ok('docs'))out.push({k:'docs',ic:'📄',t:L(`${dx[0].title} ينتهي ${daysTo(dx[0].expires_on)<0?'— منتهي':'بعد '+daysTo(dx[0].expires_on)+' يوم'}`,`${dx[0].title} ${daysTo(dx[0].expires_on)<0?'has expired':'expires in '+daysTo(dx[0].expires_on)+' days'}`),b:L('مستنداتي','Documents'),go:()=>document.querySelector('#tabs [data-s=docs]').click()});
   const hp=S.habits.filter(h=>!h.log[T]);if(hp.length&&now.getHours()>=18&&ok('hab'))out.push({k:'hab',ic:'✅',t:L(`باقي عادات اليوم: ${hp.map(h=>h.ic+' '+h.n).join('، ')}`,`Habits left today: ${hp.map(h=>h.ic+' '+h.n).join(', ')}`),b:L('عاداتي','Habits'),go:()=>$('habC').scrollIntoView({behavior:'smooth'})});
@@ -815,6 +846,11 @@ function insights(){const out=[],T=today(),dis=(()=>{try{return JSON.parse(local
   const od=S.debts.filter(d=>debtLeft(d)>0&&d.due&&d.due<=T);if(od.length&&ok('debt'))out.push({k:'debt',ic:'🤝',t:L(`${od.length} دين موعده اليوم أو فات: ${od.slice(0,2).map(d=>d.who+' '+kd(debtLeft(d))).join('، ')}`,`${od.length} debt(s) due: ${od.slice(0,2).map(d=>d.who+' '+kd(debtLeft(d))).join(', ')}`),b:L('ديوني','Debts'),go:()=>document.querySelector('#tabs [data-s=money]').click()});
   const ov=BCATS.filter(c=>+S.catBud[c]&&catSpent(c)>=S.catBud[c]);if(ov.length&&ok('bud'))out.push({k:'bud',ic:'🚦',t:L(`تعدّيت حد: ${ov.map(tr).join('، ')}`,`Over the limit: ${ov.map(tr).join(', ')}`),b:L('حدود البنود','Limits'),go:()=>document.querySelector('#tabs [data-s=money]').click()});
   const np=nextPrayer(),pm=Math.round((np.at-now)/60000);if(pm<=20&&ok('pray'+np.k))out.push({k:'pray'+np.k,ic:'🕌',t:L(`${PRAYN[np.k][0]} بعد ${pm} دقيقة (${np.time})`,`${PRAYN[np.k][1]} in ${pm} min (${np.time})`),b:L('تمام','OK'),go:()=>{}});
+  const ap=S.appts.filter(a=>{const d=daysTo(a.at.slice(0,10));return (d===0&&new Date(a.at)>now)||d===1}).sort((a,b)=>a.at<b.at?-1:1)[0];if(ap&&ok('ap'+ap.id))out.unshift({k:'ap'+ap.id,ic:APK[ap.k][0],t:L(`${daysTo(ap.at.slice(0,10))?'بكرة':'اليوم'}: ${ap.t} الساعة ${ap.at.slice(11,16)}${ap.where?' — '+ap.where:''}`,`${daysTo(ap.at.slice(0,10))?'Tomorrow':'Today'}: ${ap.t} at ${ap.at.slice(11,16)}${ap.where?' — '+ap.where:''}`),b:L('تمام','OK'),go:()=>{}});
+  const fc=forecast();if(!fc.early&&fc.income>0&&fc.projected>fc.income&&ok('fc'))out.push({k:'fc',ic:'📉',t:L(`على هالوتيرة بتتعدى دخلك بـ ${kd(fc.over_by)}. المسموح باليوم ${kd(fc.safe_per_day)}.`,`At this pace you'll go over by ${kd(fc.over_by)}. Safe to spend: ${kd(fc.safe_per_day)} a day.`),b:L('التوقعات','Forecast'),go:()=>{document.querySelector('#tabs [data-s=money]').click();$('fcC').scrollIntoView({behavior:'smooth'})}});
+  else if(!fc.early&&fc.categories_heading_over.length&&ok('fcat'))out.push({k:'fcat',ic:'🚦',t:L(`${tr(fc.categories_heading_over[0].c)} بيتعدى حده آخر الشهر (${kd(fc.categories_heading_over[0].projected)}).`,`${tr(fc.categories_heading_over[0].c)} is heading over its limit (${kd(fc.categories_heading_over[0].projected)}).`),b:L('التوقعات','Forecast'),go:()=>document.querySelector('#tabs [data-s=money]').click()});
+  let wrDone='';try{wrDone=localStorage.getItem('wakeeli.wr')||''}catch(e){}
+  if(now.getDay()===5&&now.getHours()>=10&&wrDone!==T&&ok('wr'))out.push({k:'wr',ic:'🎧',t:L('تقرير أسبوعك جاهز.','Your weekly report is ready.'),b:L('اسمعه','Play'),go:()=>{$('wkC').classList.remove('folded');$('wkC').scrollIntoView({behavior:'smooth'});$('wrB').click()}});
   return out.slice(0,4)}
 function renderInsights(){const list=insights();$('proC').hidden=!list.length;$('proL').innerHTML='';list.forEach(x=>{const li=document.createElement('li');const t=document.createElement('div');t.className='t';t.textContent=x.ic+' '+x.t;
   const b=document.createElement('button');b.className='btn alt';b.type='button';b.style.cssText='min-height:34px;padding:4px 12px;font-size:13px;flex:none';b.textContent=x.b;
@@ -852,7 +888,7 @@ document.body.addEventListener('submit',e=>{const f=e.target.closest('[data-pay]
 document.body.addEventListener('click',e=>{const b=e.target.closest('[data-payall]');if(!b)return;const d=S.debts[+b.dataset.payall];if(d){d.pays.push({a:debtLeft(d),d:today()});render()}});
 
 /* ---------- نسخة احتياطية وتصدير ---------- */
-const BKEYS=['income','tasks','exp','books','cart','mem','rec','goals','subs','notes','habits','trip','catBud','debts','slackCh','slackAuto','prayAlert'];
+const BKEYS=['appts','income','tasks','exp','books','cart','mem','rec','goals','subs','notes','habits','trip','catBud','debts','slackCh','slackAuto','prayAlert'];
 $('bkOut').onclick=async()=>{const data={app:'wakeeli',version:1,saved:new Date().toISOString()};BKEYS.forEach(k=>data[k]=S[k]);
   const ok=await saveFile(`wakeeli-backup-${today()}.json`,JSON.stringify(data,null,1),'application/json');$('bkN').textContent=ok?L('✓ انحفظت النسخة. خلّها بمكان آمن.','✓ Backup saved. Keep it somewhere safe.'):L('تعذّر الحفظ.','Could not save.')};
 $('bkCsv').onclick=async()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',rows=[[L('التاريخ','Date'),L('البند','Item'),L('التصنيف','Category'),L('المبلغ (د.ك)','Amount (KD)'),L('المبلغ الأصلي','Original amount'),L('العملة','Currency')]].concat(S.exp.map(e=>[e.d||'',e.n,tr(e.c||''),(+e.a).toFixed(3),e.oa??'',e.oc||'KWD']));
@@ -873,6 +909,7 @@ function searchAll(q){q=q.trim().toLowerCase();if(q.length<2)return[];const hit=
   S.habits.forEach(h=>hit(h.n)&&out.push({ic:h.ic,t:h.n,s:'',tab:'home'}));
   S.goals.forEach(g=>hit(g.n)&&out.push({ic:'🎯',t:g.n,s:kd(g.saved)+' / '+kd(g.target),tab:'money'}));
   S.mem.forEach(m=>hit(m)&&out.push({ic:'🧠',t:m,s:'',tab:'home'}));
+  S.appts.forEach(a=>(hit(a.t)||hit(a.where))&&out.push({ic:APK[a.k][0],t:a.t,s:apWhen(a),tab:'home'}));
   S.books.forEach(b=>(hit(b.where)||hit(tr(b.type)))&&out.push({ic:'📅',t:tr(b.type)+' — '+b.where,s:b.when||'',tab:'book'}));
   (typeof DOCS!=='undefined'?DOCS:[]).forEach(d=>hit(d.title)&&out.push({ic:'📄',t:d.title,s:d.expires_on||'',tab:'docs'}));
   mailList().forEach(m=>(hit(m.s)||hit(m.f))&&out.push({ic:'✉️',t:tr(m.s),s:tr(m.f),tab:'mail'}));
@@ -890,10 +927,10 @@ function openMore(){const list=[...document.querySelectorAll('#tabs button')].fi
   $('moreL').innerHTML=list.map(b=>`<button type="button" class="mitem" data-more="${b.dataset.s}">${esc(b.textContent)}</button>`).join('');$('moreS').hidden=false;$('moreL').querySelector('button')?.focus()}
 $('moreS').onclick=e=>{const b=e.target.closest('[data-more]');if(b)document.querySelector(`#tabs [data-s="${b.dataset.more}"]`).click();if(b||e.target===$('moreS'))$('moreS').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('moreS').hidden)$('moreS').hidden=true});
-(()=>{const home=$('home'),anchor=$('prC');[$('chat').closest('.card'),$('tasks').closest('.card'),$('habC')].forEach(c=>home.insertBefore(c,anchor))})();
+(()=>{const home=$('home'),anchor=$('prC');[$('chat').closest('.card'),$('tasks').closest('.card'),$('apC'),$('habC')].forEach(c=>home.insertBefore(c,anchor))})();
 function setupFold(){let st={};try{st=JSON.parse(localStorage.getItem('wakeeli.fold')||'{}')||{}}catch(e){}
   document.querySelectorAll('section').forEach(sec=>[...sec.querySelectorAll(':scope > .card')].forEach((c,i)=>{if(c.querySelector('#chat')||c.id==='proC')return;
-    const h=c.querySelector(':scope > h2, :scope > .head2 > h2');if(!h)return;const key=sec.id+':'+(c.id||i),def=!!c.querySelector('#mem,#bkOut,#lockCk,#recL,#wkBars,#budL,#debtL,#subL');
+    const h=c.querySelector(':scope > h2, :scope > .head2 > h2');if(!h)return;const key=sec.id+':'+(c.id||i),def=!!c.querySelector('#mem,#bkOut,#lockCk,#recL,#uiMode,#budL,#debtL,#subL');
     const set=f=>{c.classList.toggle('folded',f);h.setAttribute('aria-expanded',String(!f))};set(key in st?st[key]:def);h.setAttribute('role','button');h.tabIndex=0;h.classList.add('foldh');
     const t=()=>{const f=!c.classList.contains('folded');set(f);st[key]=f;try{localStorage.setItem('wakeeli.fold',JSON.stringify(st))}catch(e){}};
     h.onclick=t;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}}))}
@@ -994,7 +1031,9 @@ let busy=false;
 /* الأدوات كثيرة؛ Claude يقبل عدد محدود بكل طلب، فنختار الأساسية + اللي تناسب كلام المستخدم */
 const TOOL_GROUPS=[
   [/إيميل|ايميل|بريد|رسال|رد |mail|email|inbox|reply/i,['search_gmail','read_email','draft_email']],
-  [/موعد|مواعيد|تقويم|اجتماع|calendar|meeting|appointment/i,['list_calendar','add_calendar_event','add_task']],
+  [/موعد|مواعيد|مراجع|دكتور|طبيب|مستشفى|عيادة|صيانة|تجديد|تقويم|اجتماع|calendar|meeting|appointment|doctor|dentist|clinic|hospital|service|renewal/i,['add_appointment','list_appointments','cancel_appointment','list_calendar','add_calendar_event']],
+  [/توقع|آخر الشهر|باليوم|أصرف|أوفر|وفر|خطة|forecast|month end|per day|afford|plan/i,['get_forecast']],
+  [/أسبوع|اسبوع|week/i,['weekly_report']],
   [/دين|سلف|يرجع|عليه|عليّ|debt|owe|loan/i,['add_debt','pay_debt']],
   [/حد |حدود|ميزانية|budget|limit/i,['set_category_limit','set_income']],
   [/اشتراك|تجديد|subscription|renew/i,['add_subscription']],
@@ -1010,6 +1049,96 @@ const TOOL_GROUPS=[
   [/متكرر|كل أسبوع|كل شهر|كل يوم|recurring|every/i,['add_recurring']],
 ];
 const CORE_TOOLS=['get_overview','add_task','complete_task','add_expense','remember','remove_item'];
+
+/* ---------- المظهر: ليلي/نهاري، اللون، حجم الخط (لكل جهاز) ---------- */
+const UI=(()=>{try{return JSON.parse(localStorage.getItem('wakeeli.ui'))||{}}catch(e){return{}}})();
+const ACCS=[['violet',266,'بنفسجي','Violet'],['blue',222,'أزرق','Blue'],['teal',178,'فيروزي','Teal'],['green',148,'أخضر','Green'],['rose',334,'وردي','Rose'],['gold',38,'ذهبي','Gold']];
+const lightMQ=matchMedia('(prefers-color-scheme: light)');
+function applyUI(){const r=document.documentElement,m=UI.mode||'dark',ui=m==='auto'?(lightMQ.matches?'light':'dark'):m;r.dataset.ui=ui;
+  if(UI.acc&&UI.acc!=='violet')r.dataset.acc=UI.acc;else delete r.dataset.acc;if(UI.fs)r.dataset.fs=UI.fs;else delete r.dataset.fs;
+  try{localStorage.setItem('wakeeli.ui',JSON.stringify(UI))}catch(e){}
+  $('uiB').textContent=ui==='light'?'☀️':'🌙';$('uiB').setAttribute('aria-label',ui==='light'?L('حوّل للوضع الليلي','Switch to dark mode'):L('حوّل للوضع النهاري','Switch to light mode'));
+  const h=(ACCS.find(a=>a[0]===(UI.acc||'violet'))||ACCS[0])[1];document.querySelector('meta[name=theme-color]')?.setAttribute('content',ui==='light'?`hsl(${h} 55% 97%)`:`hsl(${h} 75% 8%)`);
+  document.querySelectorAll('#uiMode [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===m)));
+  document.querySelectorAll('#uiFs [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(UI.fs||''))));
+  document.querySelectorAll('#uiAcc [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(UI.acc||'violet'))))}
+$('uiAcc').innerHTML=ACCS.map(([k,h,ar,en])=>`<button type="button" data-v="${k}" aria-label="${L(ar,en)}" title="${L(ar,en)}" style="background:linear-gradient(135deg,hsl(${h} 91% 70%),hsl(${h} 76% 50%))"></button>`).join('');
+$('uiMode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){UI.mode=b.dataset.v;applyUI()}};
+$('uiAcc').onclick=e=>{const b=e.target.closest('[data-v]');if(b){UI.acc=b.dataset.v;applyUI()}};
+$('uiFs').onclick=e=>{const b=e.target.closest('[data-v]');if(b){UI.fs=b.dataset.v;applyUI()}};
+$('uiB').onclick=()=>{UI.mode=document.documentElement.dataset.ui==='light'?'dark':'light';applyUI()};
+lightMQ.addEventListener?.('change',()=>{if(UI.mode==='auto')applyUI()});
+applyUI();
+
+/* ---------- ميزانية ذكية: توقع آخر الشهر، المسموح باليوم، والتوفير الأسبوعي للأهداف ---------- */
+function forecast(){const now=new Date(),T=today(),m=T.slice(0,7),d=now.getDate(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),left=dim-d;
+  const mine=S.exp.filter(e=>!e.d||e.d.slice(0,7)===m),spentM=mine.reduce((a,e)=>a+(+e.a||0),0);
+  const fixedM=mine.filter(e=>e.sub||e.c==='فواتير').reduce((a,e)=>a+(+e.a||0),0),varM=spentM-fixedM;
+  const monthEnd=m+'-'+String(dim).padStart(2,'0'),upcoming=S.subs.filter(s=>s.next>T&&s.next<=monthEnd).reduce((a,s)=>a+(+s.a||0),0);
+  const daily=varM/Math.max(1,d),projected=spentM+upcoming+daily*left;
+  const goalsMonthly=S.goals.filter(g=>g.saved<g.target).reduce((a,g)=>a+(g.target-g.saved)/(g.by?monthsLeft(g.by):6),0);
+  const perDay=Math.max(0,(S.income-spentM-upcoming-goalsMonthly)/Math.max(1,left+1));
+  const lm=new Date(now.getFullYear(),now.getMonth()-1,15).toLocaleDateString('en-CA').slice(0,7),lastMonth=S.exp.filter(e=>e.d&&e.d.slice(0,7)===lm).reduce((a,e)=>a+(+e.a||0),0);
+  const cats=BCATS.filter(c=>+S.catBud[c]).map(c=>{const sp=catSpent(c),pr=c==='فواتير'?sp:sp/Math.max(1,d)*dim;return{c,limit:+S.catBud[c],spent:+sp.toFixed(3),projected:+pr.toFixed(3)}}).filter(x=>x.projected>x.limit&&x.spent<x.limit);
+  return{day:d,days:dim,income:S.income,spent:+spentM.toFixed(3),upcoming_subscriptions:+upcoming.toFixed(3),daily_average:+daily.toFixed(3),projected:+projected.toFixed(3),
+    over_by:+Math.max(0,projected-S.income).toFixed(3),safe_per_day:+perDay.toFixed(3),goals_monthly:+goalsMonthly.toFixed(3),goals_weekly:+(goalsMonthly/4.33).toFixed(3),last_month:+lastMonth.toFixed(3),early:d<4,categories_heading_over:cats}}
+function renderForecast(){const f=forecast(),over=f.income>0&&f.projected>f.income;const kr=n=>kd(n>=100?Math.round(n):Math.round(n*10)/10);
+  $('fcS').innerHTML=`<div class="stat"><span>${L('متوقع آخر الشهر','Month-end estimate')}</span><strong>${kr(f.projected)}</strong></div><div class="stat"><span>${L('تقدر تصرف باليوم','Safe to spend a day')}</span><strong>${kr(f.safe_per_day)}</strong></div><div class="stat"><span>${L('وفّر بالأسبوع','Save a week')}</span><strong>${kr(f.goals_weekly)}</strong></div>`;
+  const max=Math.max(f.income,f.projected,1);$('fcBar').classList.toggle('over',over);$('fcBar').querySelector('i').style.width=Math.min(100,f.spent/max*100)+'%';$('fcBar').querySelector('u').style.width=Math.min(100,f.projected/max*100)+'%';
+  $('fcN').textContent=(f.early?L('التوقع يصير أدق بعد كم يوم من بداية الشهر. ','The estimate gets sharper after the first few days. '):'')+
+    (f.income<=0?L('حط دخلك الشهري حتى أحسب لك.','Set your monthly income so I can work this out.'):over?L(`على هالوتيرة بتتعدى دخلك بـ ${kd(f.over_by)}.`,`At this pace you will go over your income by ${kd(f.over_by)}.`):L(`على هالوتيرة يتبقى لك ${kd(f.income-f.projected)} آخر الشهر.`,`At this pace you will have ${kd(f.income-f.projected)} left at month end.`))+
+    (f.upcoming_subscriptions?L(` محسوب فيه اشتراكات جاية ${kd(f.upcoming_subscriptions)}.`,` Includes ${kd(f.upcoming_subscriptions)} of upcoming subscriptions.`):'')+(f.last_month?L(` الشهر اللي فات: ${kd(f.last_month)}.`,` Last month: ${kd(f.last_month)}.`):'');
+  $('fcL').innerHTML=f.categories_heading_over.map(x=>`<li><div class="t">🚦 ${esc(L(`${tr(x.c)}: بتوصل ${kd(x.projected)} والحد ${kd(x.limit)}`,`${tr(x.c)}: heading for ${kd(x.projected)}, limit ${kd(x.limit)}`))}</div></li>`).join('')}
+$('fcAI').onclick=()=>{document.querySelector('#tabs [data-s=home]').click();send(L('شوف توقعات ميزانيتي (get_forecast) وسوّ لي خطة واضحة بالأرقام: كم أصرف باليوم، وين أخفف، وكم أحط للأهداف كل أسبوع.','Look at my budget forecast (get_forecast) and make me a clear plan with numbers: how much to spend a day, where to cut, and how much to put toward goals each week.'))};
+
+/* ---------- مواعيد ومراجعات: تذكير قبل بيوم وقبل بساعة ---------- */
+S.appts??=[];
+var APK={doc:['🩺','طبيب','Doctor'],car:['🚗','سيارة','Car'],gov:['🏛️','معاملة','Errand'],work:['💼','عمل','Work'],other:['📌','موعد','Other']};
+var apWhen=a=>new Date(a.at).toLocaleString(EN?'en-GB':'ar-KW',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+var apUpcoming=()=>S.appts.filter(a=>new Date(a.at)>Date.now()-3600e3).sort((a,b)=>a.at<b.at?-1:1);
+async function addAppt(title,at,kind,where,note){title=String(title||'').trim().slice(0,100);if(!title||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(at||'')))return null;
+  const a={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:title,at:String(at).slice(0,16),k:APK[kind]?kind:'other',where:String(where||'').slice(0,100),note:String(note||'').slice(0,200),rids:[]};
+  S.appts.push(a);S.appts=S.appts.filter(x=>x.at.slice(0,10)>=addDays(today(),-60));render();
+  if(RMf()){for(const [ms,ar,en] of [[864e5,'بكرة','tomorrow'],[36e5,'بعد ساعة','in 1 hour']]){const due=new Date(new Date(a.at).getTime()-ms);if(due>new Date()){try{const r=await RMf().add(`${APK[a.k][0]} ${L(ar,en)}: ${a.t}${a.where?' — '+a.where:''}`,due.toISOString());if(r?.id)a.rids.push(r.id)}catch(e){}}}save();loadRems()}
+  return a}
+async function delAppt(id){const a=S.appts.find(x=>x.id===id);if(!a)return;S.appts=S.appts.filter(x=>x.id!==id);render();for(const r of a.rids||[])try{await RMf()?.del(r)}catch(e){}loadRems()}
+function renderAppts(){const up=apUpcoming();$('apL').innerHTML=up.length?up.map(a=>{const dd=daysTo(a.at.slice(0,10));
+  return `<li><span class="apk" aria-hidden="true">${APK[a.k][0]}</span><div class="t">${esc(a.t)}<small>${esc(apWhen(a))}${a.where?' · '+esc(a.where):''}${dd===0?' · '+L('اليوم','today'):dd===1?' · '+L('بكرة','tomorrow'):''}</small></div><button class="x" type="button" data-apx="${esc(a.id)}" aria-label="${L('احذف الموعد','Delete appointment')}">×</button></li>`}).join(''):`<li class="empty">${L('ما عندك مواعيد جاية.','No upcoming appointments.')}</li>`;
+  $('apN').textContent=RMf()?L('يذكّرك قبلها بيوم وقبلها بساعة.','You get a reminder a day and an hour before.'):L('تظهر في اقتراحات الوكيل يوم الموعد وقبله بيوم. التنبيه على الجوال في التطبيق والموقع.','They show in the agent’s suggestions the day before and on the day. Phone alerts work in the app and on the site.')}
+$('apF').onsubmit=async e=>{e.preventDefault();const t=$('apT').value.trim(),d=$('apD').value,h=$('apH').value||'09:00';if(!t||!d)return;
+  if(!await addAppt(t,d+'T'+h,$('apK').value,$('apW').value))return;$('apT').value=$('apW').value=$('apD').value=$('apH').value=''};
+$('apL').onclick=e=>{const b=e.target.closest('[data-apx]');if(b)delAppt(b.dataset.apx)};
+
+/* ---------- تقرير الأسبوع بالصوت ---------- */
+function weekReport(){const T=today(),ws=weekStart(T),pws=addDays(ws,-7),we=addDays(ws,7);
+  const sIn=(a,b)=>S.exp.filter(e=>e.d&&e.d>=a&&e.d<b),cur=sIn(ws,we),prev=sIn(pws,ws),sp=cur.reduce((a,e)=>a+(+e.a||0),0),psp=prev.reduce((a,e)=>a+(+e.a||0),0);
+  const byC={};cur.forEach(e=>byC[e.c||'أخرى']=(byC[e.c||'أخرى']||0)+(+e.a||0));const top=Object.entries(byC).sort((a,b)=>b[1]-a[1])[0];
+  const done=S.tasks.filter(t=>t.d&&t.doneAt&&t.doneAt>=ws&&t.doneAt<we).length,open=S.tasks.filter(t=>!t.d).length;
+  const days=[...Array(7)].map((_,i)=>addDays(ws,i)).filter(d=>d<=T),hab=S.habits.length&&days.length?Math.round(S.habits.reduce((a,h)=>a+days.filter(d=>h.log?.[d]).length,0)/(S.habits.length*days.length)*100):null;
+  const next=S.appts.filter(a=>a.at.slice(0,10)>T&&a.at.slice(0,10)<=addDays(T,7)).sort((a,b)=>a.at<b.at?-1:1),f=forecast();
+  const pct=psp?Math.round((sp-psp)/psp*100):null,out=[];
+  out.push(L(`هلا${S.name?' '+S.name:''}! هذا ملخص أسبوعك.`,`Hi${S.name?' '+S.name:''}! Here is your week.`));
+  out.push(L(`صرفت ${kd(sp)} هالأسبوع`,`You spent ${kd(sp)} this week`)+(pct==null?'.':pct<0?L(`، أقل من الأسبوع اللي فات بـ ${-pct}%. عفيه عليك!`,`, ${-pct}% less than last week. Nice work!`):pct>0?L(`، أكثر من الأسبوع اللي فات بـ ${pct}%.`,`, ${pct}% more than last week.`):L('، نفس الأسبوع اللي فات.',', the same as last week.')));
+  if(top)out.push(L(`أكثر بند صرفت عليه: ${tr(top[0])} بـ ${kd(top[1])}.`,`Your biggest category: ${tr(top[0])} at ${kd(top[1])}.`));
+  out.push(L(`خلّصت ${done} مهام، وباقي ${open} مفتوحة.`,`You finished ${done} task(s); ${open} still open.`));
+  if(hab!=null)out.push(L(`التزمت بعاداتك ${hab}% من الأيام.`,`You kept your habits ${hab}% of the time.`));
+  if(f.income>0)out.push(f.projected>f.income?L(`انتبه: على هالوتيرة بتتعدى دخلك بـ ${kd(f.over_by)} آخر الشهر. تقدر تصرف ${kd(f.safe_per_day)} باليوم.`,`Heads up: at this pace you will go over your income by ${kd(f.over_by)}. You can spend ${kd(f.safe_per_day)} a day.`):L(`ميزانيتك تمام، تقدر تصرف ${kd(f.safe_per_day)} باليوم.`,`Your budget is on track; you can spend ${kd(f.safe_per_day)} a day.`));
+  if(next.length)out.push(L(`مواعيدك الأسبوع الجاي: `,`Coming up next week: `)+next.slice(0,3).map(a=>a.t+' ('+apWhen(a)+')').join(EN?', ':'، ')+'.');
+  out.push(L('أسبوع موفق!','Have a great week!'));
+  return out.join('\n')}
+$('wrB').onclick=async()=>{const t=weekReport();$('wrOut').textContent=t;try{localStorage.setItem('wakeeli.wr',today())}catch(e){}
+  if(TTS){ORB.set('speak');await sayReply(t,true);ORB.set('idle')}else $('wrOut').textContent=t+'\n\n'+L('(الصوت يشتغل داخل Claude وفي التطبيق.)','(Voice works inside Claude and in the app.)')};
+$('wrAI').onclick=()=>{document.querySelector('#tabs [data-s=home]').click();send(L('هذا ملخص أسبوعي، حلّله وقول لي 3 أشياء أحسّنها الأسبوع الجاي:\n','Here is my week. Analyze it and give me 3 things to improve next week:\n')+weekReport())};
+
+/* أدوات الوكيل الجديدة */
+tools.push(
+ {name:'get_forecast',description:'توقع ميزانية الشهر: المصروف للحين، المتوقع آخر الشهر، المسموح باليوم، التوفير الأسبوعي للأهداف، والبنود اللي بتتعدى حدها.',inputSchema:obj({}),execute:()=>JSON.stringify(forecast())},
+ {name:'add_appointment',description:'أضف موعد أو مراجعة (طبيب، صيانة سيارة، تجديد/معاملة، عمل) بوقت محلي YYYY-MM-DDTHH:MM. يتذكّر المستخدم قبلها بيوم وبساعة.',inputSchema:obj({title:{type:'string'},at:{type:'string'},kind:{type:'string',enum:Object.keys(APK)},place:{type:'string'},note:{type:'string'}},['title','at']),
+  execute:async({title,at,kind,place,note})=>{const a=await addAppt(title,at,kind,place,note);if(!a)throw new Error('bad title or time (YYYY-MM-DDTHH:MM)');act(L('موعد: ','Appointment: ')+a.t+' — '+apWhen(a));return 'تم'}},
+ {name:'list_appointments',description:'اعرض المواعيد الجاية بأرقامها.',inputSchema:obj({}),execute:()=>JSON.stringify(apUpcoming().map(a=>({id:a.id,title:a.t,at:a.at,kind:a.k,place:a.where})))},
+ {name:'cancel_appointment',description:'احذف موعد بالـ id من list_appointments.',inputSchema:obj({id:{type:'string'}},['id']),execute:async({id})=>{const a=S.appts.find(x=>x.id===id);if(!a)throw new Error('not found');await delAppt(id);act(L('حذفت الموعد: ','Removed: ')+a.t);return 'تم'}},
+ {name:'weekly_report',description:'ملخص الأسبوع الحالي (المصروف مقارنة بالأسبوع اللي فات، المهام، العادات، المواعيد الجاية).',inputSchema:obj({}),execute:()=>weekReport()});
+
 async function pickTools(text){let max=20;try{const l=await AI.limits?.();if(l?.tools?.maxCount)max=l.tools.maxCount}catch(e){}
   if(tools.length<=max)return tools;
   const want=new Set(CORE_TOOLS);TOOL_GROUPS.forEach(([re,names])=>{if(re.test(text))names.forEach(n=>want.add(n))});
@@ -1102,9 +1231,9 @@ if(S.chat.length)S.chat.slice(-12).forEach(m=>bubble(m.content,m.role==='user'?'
 
 /* ---------- مزامنة مع الوكيل الخلفي (ملخص الصباح اليومي) ---------- */
 let DB=null,BRIEF='',lastSync='',syncT=0,syncReady=false;
-const snapshot=()=>JSON.stringify({tasks:S.tasks,income:S.income,spent:spent(),expenses:S.exp.slice(-60),bookings:S.books,cart:S.cart,memory:S.mem});
+const snapshot=()=>JSON.stringify({appointments:S.appts.filter(a=>a.at>=today()).slice(0,10),tasks:S.tasks,income:S.income,spent:spent(),expenses:S.exp.slice(-60),bookings:S.books,cart:S.cart,memory:S.mem});
 /* مزامنة بين الأجهزة: نسخة كاملة في حسابك؛ الأحدث يفوز. نسحب أول شي قبل أي كتابة حتى ما يمسح جهاز قديم بيانات أحدث */
-const fullSnap=()=>JSON.stringify({tasks:S.tasks,income:S.income,exp:S.exp,books:S.books,cart:S.cart,mem:S.mem,rec:S.rec,goals:S.goals,subs:S.subs,notes:S.notes,habits:S.habits,trip:S.trip,catBud:S.catBud,debts:S.debts,fx:S.fx||null,prayAlert:!!S.prayAlert,prayUntil:S.prayUntil||'',slackCh:S.slackCh||'',name:S.name||'',onboarded:!!S.onboarded,slackAuto:!!S.slackAuto});
+const fullSnap=()=>JSON.stringify({tasks:S.tasks,income:S.income,exp:S.exp,books:S.books,cart:S.cart,mem:S.mem,rec:S.rec,goals:S.goals,subs:S.subs,notes:S.notes,habits:S.habits,trip:S.trip,catBud:S.catBud,debts:S.debts,appts:S.appts,fx:S.fx||null,prayAlert:!!S.prayAlert,prayUntil:S.prayUntil||'',slackCh:S.slackCh||'',name:S.name||'',onboarded:!!S.onboarded,slackAuto:!!S.slackAuto});
 function queueSync(){if(!DB||!syncReady)return;clearTimeout(syncT);syncT=setTimeout(async()=>{const f=fullSnap();if(f===lastSync)return;S._ts=Date.now();save();
   try{await DB.doc('sync/state').set({json:snapshot(),full:f,ts:S._ts,updatedAt:new Date().toISOString()});lastSync=f}catch(e){}},2500)}
 async function pullSync(){if(!DB)return;try{const d=(await DB.doc('sync/state').get()).data();
