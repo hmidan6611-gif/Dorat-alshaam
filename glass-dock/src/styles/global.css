@@ -1,0 +1,32 @@
+/* Geist (OFL), latin, self-hosted: 500 for the labels, 600 for the badge and the date */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 500;
+  src: url("/fonts/geist-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 600;
+  src: url("/fonts/geist-latin-600-normal.woff2") format("woff2");
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--page);
+}
+/* the window clips the 1080 × 1350 stage, so a phone never widens its layout to fit it */
+body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--page);
+}

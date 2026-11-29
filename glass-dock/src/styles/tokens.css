@@ -1,0 +1,80 @@
+/* Every colour, face and size the piece uses. Sizes are stage px (the 1080 × 1350 stage is scaled as a whole). */
+:root {
+  --page: #eceff4;
+  --sans: "Geist", system-ui, sans-serif;
+
+  /* stage */
+  --stage-w: 1080px;
+  --stage-h: 1350px;
+  --stage-ground: radial-gradient(70% 50% at 50% 46%, #f7f8fb 0%, #edf0f5 60%, #e6e9ef 100%);
+  --scene-zoom: 1.32; /* the whole scene is drawn 1.32× about (540, 770) */
+  --scene-origin: 540px 770px;
+
+  /* dock */
+  --dock-h: 152px;
+  --dock-r: 52px;
+  --dock-fill: rgba(255, 255, 255, 0.52);
+  --dock-line: rgba(255, 255, 255, 0.95);
+  --dock-blur: blur(24px) saturate(1.4);
+  --dock-shadow: 0 30px 60px -30px rgba(40, 60, 100, 0.18), inset 0 1px 0 #fff;
+  --refl-h: 60px;
+  --refl-r: 40px;
+  --refl: radial-gradient(50% 50% at 50% 50%, rgba(120, 140, 190, 0.14), rgba(120, 140, 190, 0));
+  --refl-blur: blur(10px);
+
+  /* icons */
+  --icon: 104px;
+  --slot-depth: 500px;
+  --icon-depth: 400px;
+  --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.22) 60%, rgba(255, 255, 255, 0.55));
+  --glass-blur: blur(9px) saturate(1.5);
+  --glass-line: rgba(255, 255, 255, 0.75);
+  --glass-shine: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  --sheet: #fff;
+  --sheet-warm: #fff8ef;
+  --sheet-shadow: 0 2px 6px rgba(30, 60, 140, 0.2);
+  --white-90: rgba(255, 255, 255, 0.9);
+  --white-95: rgba(255, 255, 255, 0.95);
+
+  /* Files (blue) */
+  --files-back: linear-gradient(180deg, #5aa2ff, #2f7bff);
+  --files-tab: #4a95ff;
+  --files-line: #cdd8ee;
+  --files-line-warm: #f1d7bf;
+  --files-front: linear-gradient(180deg, rgba(150, 180, 255, 0.55), rgba(120, 150, 255, 0.38) 55%, rgba(255, 255, 255, 0.7));
+  /* Messages (coral) */
+  --msg-back: linear-gradient(160deg, #ff9a7c, #ff5236);
+  --msg-front: linear-gradient(180deg, rgba(255, 206, 192, 0.5), rgba(255, 176, 156, 0.3) 55%, rgba(255, 255, 255, 0.72));
+  /* Music (violet) */
+  --music-disc: repeating-radial-gradient(circle, #7b4dff 0 3px, #6a3cf0 3px 5px);
+  --music-disc-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  --music-label: #c9b6ff;
+  --music-hole: #f7f8fb;
+  --music-sleeve: linear-gradient(160deg, rgba(200, 185, 255, 0.55), rgba(170, 150, 255, 0.35) 55%, rgba(255, 255, 255, 0.7));
+  /* Photos (sun and pink) */
+  --photo-sun: radial-gradient(circle at 40% 35%, #ffd36b, #ffab1f);
+  --photo-pink: radial-gradient(circle at 40% 35%, #ff9ec2, #ff5c93);
+  --photo-front: linear-gradient(180deg, rgba(255, 236, 200, 0.45), rgba(255, 220, 190, 0.3) 55%, rgba(255, 255, 255, 0.72));
+  /* Calendar (green) */
+  --cal-top: linear-gradient(180deg, #43d38f, #1fb26e);
+  --cal-ring: #1a9a5e;
+  --cal-front: linear-gradient(180deg, rgba(190, 245, 215, 0.5), rgba(160, 235, 195, 0.3) 55%, rgba(255, 255, 255, 0.75));
+  --cal-date: #fff;
+
+  /* badge, labels, dots, cursor */
+  --badge: #ff4b3a;
+  --badge-ink: #fff;
+  --badge-ring: #f7f8fb;
+  --fs-badge: 18px;
+  --tip-h: 40px;
+  --tip-fill: rgba(255, 255, 255, 0.75);
+  --tip-line: #fff;
+  --tip-ink: #22262e;
+  --tip-blur: blur(12px);
+  --tip-shadow: 0 8px 24px -10px rgba(40, 60, 100, 0.25);
+  --fs-tip: 16px;
+  --fs-date: 34px;
+  --run-dot: #3a4150;
+  --cursor: #14161a;
+  --cursor-line: #fff;
+}
