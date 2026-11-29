@@ -1,11 +1,11 @@
 {
-  "appId": "com.wakeeli.app",
+  "appId": "com.leo.app",
   "appName": "ليو",
   "webDir": "www",
   "backgroundColor": "#0e0522",
   "android": { "allowMixedContent": false },
   "ios": { "contentInset": "never", "backgroundColor": "#0e0522" },
   "plugins": {
-    "LocalNotifications": { "smallIcon": "ic_stat_wakeeli", "iconColor": "#a86cf8" }
+    "LocalNotifications": { "smallIcon": "ic_stat_leo", "iconColor": "#a86cf8" }
   }
 }

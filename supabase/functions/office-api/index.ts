@@ -133,7 +133,7 @@ async function tts(body: Record<string, any>) {
 }
 
 /** Web push keys for «ليو» reminders: public.app_keys (service role only), made once on first use.
- *  The wakeeli-reminders function has the same helper and uses the private key to send. */
+ *  The leo-reminders function has the same helper and uses the private key to send. */
 async function vapid() {
   const { data } = await admin.from("app_keys").select("k,v").in("k", ["vapid_public", "vapid_private"]);
   let pub = data?.find((r) => r.k === "vapid_public")?.v;

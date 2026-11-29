@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">ليو</string>
     <string name="title_activity_main">ليو</string>
-    <string name="package_name">com.wakeeli.app</string>
-    <string name="custom_url_scheme">com.wakeeli.app</string>
+    <string name="package_name">com.leo.app</string>
+    <string name="custom_url_scheme">com.leo.app</string>
     <string name="widget_description">مهام اليوم والباقي من الميزانية، وزر يفتح الوكيل بالصوت</string>
     <string name="shortcut_voice">كلّم ليو</string>
     <string name="shortcut_voice_long">هلا ليو: كلّمه بالصوت</string>

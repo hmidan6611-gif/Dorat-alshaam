@@ -1,6 +1,6 @@
 // «ليو» offline shell for the installed app. Only this folder's own files are cached; API calls
 // (Supabase, office-api) and everything from other hosts always go to the network.
-const CACHE = 'wakeeli-v2';
+const CACHE = 'leo-v2';
 const SHELL = ['./', './index.html', './standalone.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
     .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
 });
 
-// reminders pushed by the wakeeli-reminders function
+// reminders pushed by the leo-reminders function
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'ليو', { body: d.body || '', tag: d.tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './index.html' }, vibrate: [120, 60, 120] }));

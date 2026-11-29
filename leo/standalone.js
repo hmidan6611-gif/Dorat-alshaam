@@ -12,12 +12,12 @@
   var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   var PLUG = function (n) { return NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[n] : null; };
   // email links (sign-up, password reset) must open the website, not the app's internal address
-  var SITE = 'https://hmidan6611-gif.github.io/Dorat-alshaam/wakeeli/';
+  var SITE = 'https://hmidan6611-gif.github.io/Dorat-alshaam/leo/';
   var onOwnSite = NATIVE || /\.github\.io$/i.test(location.hostname) || new URLSearchParams(location.search).has('standalone');
   if (!onOwnSite || window.claude) return;
 
-  window.WAKEELI_STANDALONE = true;
-  window.WAKEELI_NATIVE = NATIVE;
+  window.LEO_STANDALONE = true;
+  window.LEO_NATIVE = NATIVE;
   var EN = function () { return document.documentElement.lang === 'en'; };
   var L = function (a, e) { return EN() ? e : a; };
   var resolveReady, caps = {};
@@ -33,22 +33,22 @@
     if (!session) session = await loginScreen(sb);
     sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') location.reload(); });
     var user = session.user;
-    window.WAKEELI_ACCOUNT = { email: user.email || '', signOut: function () { return sb.auth.signOut(); } };
+    window.LEO_ACCOUNT = { email: user.email || '', signOut: function () { return sb.auth.signOut(); } };
     var fn = makeFn(sb);
     var status = {};
     try { var r = await fn('status'); status = r.ok ? await r.json() : {}; } catch (e) { status = {}; }
     if (status.permitted === false) notice(L('حسابك غير مسموح له باستخدام الذكاء والخدمات. اطلب إضافة بريدك إلى ALLOWED_EMAILS.', 'Your account is not allowed to use AI and services. Ask for your email to be added to ALLOWED_EMAILS.'));
-    window.WAKEELI_REMIND = makeReminders(sb, fn, user.id);
-    window.WAKEELI_FAMILY = makeFamily(sb, user.id);
-    window.WAKEELI_DOCS = makeDocs(sb, user.id);
-    if (status.wa) window.WAKEELI_WA = {
+    window.LEO_REMIND = makeReminders(sb, fn, user.id);
+    window.LEO_FAMILY = makeFamily(sb, user.id);
+    window.LEO_DOCS = makeDocs(sb, user.id);
+    if (status.wa) window.LEO_WA = {
       call: async function (route, body) { var r = await fn(route, body || {}); if (!r.ok) throw await errOf(r); return r.json(); },
       status: function () { return this.call('wa_status'); },
       link: function (phone) { return this.call('wa_link', { phone: phone }); },
       unlink: function () { return this.call('wa_unlink'); },
       remind: function (on) { return this.call('wa_remind', { on: !!on }); },
     };
-    window.WAKEELI_CONNECT = async function (toolkit) {
+    window.LEO_CONNECT = async function (toolkit) {
       var r = await fn('composio', { action: 'connect', toolkit: toolkit });
       if (!r.ok) throw await errOf(r);
       var j = await r.json(); return j.redirect_url;
@@ -197,7 +197,7 @@
       try { r = await call({ action: 'execute', slug: slug, arguments: args }); if (r.successful) return r.data || {}; msg = String(r.error || 'failed'); }
       catch (e) { if (e && e.code !== 'tool_error') throw e; msg = String((e && e.message) || 'failed'); }
       if (/connect|auth|account|not found for user|no .*connection/i.test(msg)) {
-        var url = ''; try { url = await window.WAKEELI_CONNECT(toolkit); } catch (x) { /* no link */ }
+        var url = ''; try { url = await window.LEO_CONNECT(toolkit); } catch (x) { /* no link */ }
         throw { code: 'server_not_connected', message: NAMES[toolkit] + L(' غير مربوط بعد.', ' is not connected yet.'), connectUrl: url };
       }
       throw { code: 'tool_error', message: msg };
@@ -389,7 +389,7 @@
     return api;
   }
 
-  /* ---------------- Reminders at a set time: rows in public.reminders, pushed by the wakeeli-reminders function */
+  /* ---------------- Reminders at a set time: rows in public.reminders, pushed by the leo-reminders function */
   function makeReminders(sb, fn, uid) {
     var b64 = function (s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
     var ok = function (q) { if (q.error) throw { code: 'unavailable', message: q.error.message }; return q.data; };
@@ -398,7 +398,7 @@
     var schedule = async function (rows) {
       if (!LN) return;
       var now = Date.now(), list = rows.filter(function (r) { return new Date(r.due_at).getTime() > now; })
-        .map(function (r) { return { id: nid(r.id), title: 'ليو', body: r.title, schedule: { at: new Date(r.due_at), allowWhileIdle: true }, smallIcon: 'ic_stat_wakeeli' }; });
+        .map(function (r) { return { id: nid(r.id), title: 'ليو', body: r.title, schedule: { at: new Date(r.due_at), allowWhileIdle: true }, smallIcon: 'ic_stat_leo' }; });
       try { var pend = (await LN.getPending()).notifications || []; pend = pend.filter(function (p) { return p.id <= 2000000000; }); /* prayer alerts use higher ids */ if (pend.length) await LN.cancel({ notifications: pend.map(function (p) { return { id: p.id }; }) }); } catch (e) { /* none */ }
       if (list.length) await LN.schedule({ notifications: list });
     };
@@ -449,10 +449,10 @@
     };
   }
 
-  /* ---------------- Documents vault: private bucket wakeeli-docs/<uid>/..., rows in public.documents */
+  /* ---------------- Documents vault: private bucket leo-docs/<uid>/..., rows in public.documents */
   function makeDocs(sb, uid) {
     var ok = function (q) { if (q.error) throw { code: 'unavailable', message: q.error.message }; return q.data; };
-    var B = sb.storage.from('wakeeli-docs');
+    var B = sb.storage.from('leo-docs');
     return {
       list: async function () { return ok(await sb.from('documents').select('id,title,kind,expires_on,path,mime,size_bytes,created_at').order('expires_on', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false })); },
       upload: async function (file, meta) {

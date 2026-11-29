@@ -1,8 +1,8 @@
 {
-  "name": "wakeeli-mobile",
+  "name": "leo-mobile",
   "private": true,
   "version": "1.0.0",
-  "description": "وكيلي as Android and iPhone apps (Capacitor). The app itself lives in ../wakeeli and is copied into www/.",
+  "description": "ليو as Android and iPhone apps (Capacitor). The app itself lives in ../leo and is copied into www/.",
   "scripts": {
     "web": "node copy-web.mjs",
     "sync": "node copy-web.mjs && npx cap sync",

@@ -21,19 +21,19 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- the widget opens the app with wakeeli://home or wakeeli://voice -->
+            <!-- the widget opens the app with leo://home or leo://voice -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="wakeeli" />
+                <data android:scheme="leo" />
             </intent-filter>
-            <!-- long-press the icon: «كلّم وكيلي» and «ملخص اليوم» -->
+            <!-- long-press the icon: «كلّم ليو» and «ملخص اليوم» -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
 
         </activity>
 
-        <!-- Health Connect: why Wakeeli reads steps and sleep (Android 13 and below, then 14+) -->
+        <!-- Health Connect: why Leo reads steps and sleep (Android 13 and below, then 14+) -->
         <activity android:name=".HealthRationaleActivity" android:exported="true" android:label="@string/app_name">
             <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter>
         </activity>
@@ -48,9 +48,9 @@
             </intent-filter>
         </activity-alias>
 
-        <receiver android:name=".WakeeliWidget" android:exported="true" android:label="@string/app_name">
+        <receiver android:name=".LeoWidget" android:exported="true" android:label="@string/app_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wakeeli_widget_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/leo_widget_info" />
         </receiver>
 
         <provider

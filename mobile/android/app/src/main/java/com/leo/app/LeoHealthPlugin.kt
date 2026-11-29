@@ -1,4 +1,4 @@
-package com.wakeeli.app
+package com.leo.app
 
 import android.content.Intent
 import android.net.Uri
@@ -29,12 +29,12 @@ import kotlinx.coroutines.launch
 
 /**
  * Reads the day's steps and the night's sleep from Health Connect (read only), after the user allows it.
- * JS: WakeeliHealth.status() → {available, needsUpdate, granted, steps, sleep}
- *     WakeeliHealth.request() → same, after the Health Connect permission screen
- *     WakeeliHealth.read({days}) → {days: [{date: "YYYY-MM-DD", steps?, sleepMinutes?}]}
+ * JS: LeoHealth.status() → {available, needsUpdate, granted, steps, sleep}
+ *     LeoHealth.request() → same, after the Health Connect permission screen
+ *     LeoHealth.read({days}) → {days: [{date: "YYYY-MM-DD", steps?, sleepMinutes?}]}
  */
-@CapacitorPlugin(name = "WakeeliHealth")
-class WakeeliHealthPlugin : Plugin() {
+@CapacitorPlugin(name = "LeoHealth")
+class LeoHealthPlugin : Plugin() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val stepsPerm = HealthPermission.getReadPermission(StepsRecord::class)
     private val sleepPerm = HealthPermission.getReadPermission(SleepSessionRecord::class)

@@ -8,7 +8,7 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
-const URL_SELF = "https://kurlpqljtslbuqlqymoi.supabase.co/functions/v1/wakeeli-whatsapp";
+const URL_SELF = "https://kurlpqljtslbuqlqymoi.supabase.co/functions/v1/leo-whatsapp";
 const twiml = (msg = "") => new Response(`<?xml version="1.0" encoding="UTF-8"?><Response>${msg ? `<Message>${msg.replace(/[<&>]/g, (c) => ({ "<": "&lt;", "&": "&amp;", ">": "&gt;" }[c]!))}</Message>` : ""}</Response>`, { headers: { "content-type": "text/xml" } });
 
 async function validSignature(req: Request, params: URLSearchParams) {

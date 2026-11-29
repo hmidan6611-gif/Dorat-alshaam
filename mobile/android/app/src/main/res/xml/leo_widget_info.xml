@@ -5,7 +5,7 @@
     android:minResizeWidth="180dp" android:minResizeHeight="90dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/wakeeli_widget"
-    android:previewLayout="@layout/wakeeli_widget"
+    android:initialLayout="@layout/leo_widget"
+    android:previewLayout="@layout/leo_widget"
     android:description="@string/widget_description"
     android:widgetCategory="home_screen" />

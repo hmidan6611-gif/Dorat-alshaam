@@ -1,4 +1,4 @@
-package com.wakeeli.app;
+package com.leo.app;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -12,8 +12,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Home-screen widget: what is left of the budget, today's tasks, and a button that opens the agent listening. */
-public class WakeeliWidget extends AppWidgetProvider {
-    static final String PREFS = "wakeeli_widget";
+public class LeoWidget extends AppWidgetProvider {
+    static final String PREFS = "leo_widget";
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -22,7 +22,7 @@ public class WakeeliWidget extends AppWidgetProvider {
 
     static void updateAll(Context ctx) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-        int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, WakeeliWidget.class));
+        int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, LeoWidget.class));
         for (int id : ids) mgr.updateAppWidget(id, build(ctx));
     }
 
@@ -33,7 +33,7 @@ public class WakeeliWidget extends AppWidgetProvider {
     }
 
     static RemoteViews build(Context ctx) {
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.wakeeli_widget);
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.leo_widget);
         String title = "ليو", leftLabel = "المتبقي", left = "—", empty = "افتح ليو مرة عشان تظهر مهامك هنا";
         StringBuilder tasks = new StringBuilder();
         try {
@@ -49,8 +49,8 @@ public class WakeeliWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.wLeftLabel, leftLabel);
         v.setTextViewText(R.id.wLeft, left);
         v.setTextViewText(R.id.wTasks, tasks.length() > 0 ? tasks.toString() : empty);
-        v.setOnClickPendingIntent(R.id.wRoot, open(ctx, "wakeeli://home", 1));
-        v.setOnClickPendingIntent(R.id.wMic, open(ctx, "wakeeli://voice", 2));
+        v.setOnClickPendingIntent(R.id.wRoot, open(ctx, "leo://home", 1));
+        v.setOnClickPendingIntent(R.id.wMic, open(ctx, "leo://voice", 2));
         return v;
     }
 }

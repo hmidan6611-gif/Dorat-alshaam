@@ -22,7 +22,7 @@ async function vapid() {
 
 Deno.serve(async (req) => {
   const token = req.headers.get("x-cron") || "";
-  const { data: ok } = await admin.rpc("wakeeli_cron_ok", { p_token: token });
+  const { data: ok } = await admin.rpc("leo_cron_ok", { p_token: token });
   if (!token || ok !== true) return json({ code: "unauthorized" }, 401);
 
   const { data: due, error } = await admin.from("reminders").select("id,owner,title,due_at").is("sent_at", null).lte("due_at", new Date().toISOString()).order("due_at").limit(100);

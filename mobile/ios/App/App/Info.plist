@@ -20,7 +20,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLSchemes</key>
-			<array><string>wakeeli</string></array>
+			<array><string>leo</string></array>
 		</dict>
 	</array>
 	<key>CFBundleExecutable</key>

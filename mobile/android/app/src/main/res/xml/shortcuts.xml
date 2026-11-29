@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Long-press the app icon: «كلّم ليو» opens the agent listening (wakeeli://voice) -->
+<!-- Long-press the app icon: «كلّم ليو» opens the agent listening (leo://voice) -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="voice"
@@ -9,9 +9,9 @@
         android:shortcutLongLabel="@string/shortcut_voice_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="wakeeli://voice"
-            android:targetPackage="com.wakeeli.app"
-            android:targetClass="com.wakeeli.app.MainActivity" />
+            android:data="leo://voice"
+            android:targetPackage="com.leo.app"
+            android:targetClass="com.leo.app.MainActivity" />
     </shortcut>
     <shortcut
         android:shortcutId="brief"
@@ -21,8 +21,8 @@
         android:shortcutLongLabel="@string/shortcut_brief">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="wakeeli://brief"
-            android:targetPackage="com.wakeeli.app"
-            android:targetClass="com.wakeeli.app.MainActivity" />
+            android:data="leo://brief"
+            android:targetPackage="com.leo.app"
+            android:targetClass="com.leo.app.MainActivity" />
     </shortcut>
 </shortcuts>
