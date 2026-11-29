@@ -106,6 +106,16 @@
     async function sample(input, opts) {
       opts = opts || {};
       var messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input.map(function (m) { return { role: m.role, content: m.content }; });
+      // images (receipts): base64 image blocks in front of the last user message
+      if (Array.isArray(opts.images) && opts.images.length) {
+        var blocks = await Promise.all(opts.images.slice(0, 4).map(async function (b) {
+          var buf = new Uint8Array(await b.arrayBuffer()), bin = '';
+          for (var k = 0; k < buf.length; k += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(k, k + 0x8000));
+          return { type: 'image', source: { type: 'base64', media_type: b.type || 'image/jpeg', data: btoa(bin) } };
+        }));
+        var last = messages[messages.length - 1];
+        last.content = blocks.concat(typeof last.content === 'string' ? [{ type: 'text', text: last.content }] : last.content);
+      }
       var tools = Array.isArray(opts.tools) ? opts.tools : [];
       var defs = tools.map(function (t) { return { name: t.name, description: t.description, input_schema: t.inputSchema || { type: 'object', properties: {} } }; });
       var all = '';
@@ -156,7 +166,7 @@
       if (v === undefined) throw { code: 'invalid_json', message: 'invalid json', text: text };
       return v;
     };
-    sample.limits = async function () { return { tools: { maxCount: 20 } }; };
+    sample.limits = async function () { return { tools: { maxCount: 20 }, images: true }; };
     return sample;
   }
 
