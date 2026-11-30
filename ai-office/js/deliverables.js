@@ -172,6 +172,7 @@ export function openDeliverables(filter = '') {
       const th = el('div', 'thumb'); th.dataset.kind = f.kind || 'text';
       if (f.kind === 'plan' && f.plan) { const im = new Image(); im.alt = ''; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(planSVG(f.plan)); th.append(im); }
       else if (f.media?.url && f.kind === 'render') { const im = new Image(); im.alt = ''; im.loading = 'lazy'; im.src = f.media.url; th.append(im); }
+      else if (f.media?.url && f.kind === 'video') { const v = document.createElement('video'); v.src = f.media.url; v.muted = true; v.preload = 'metadata'; th.append(v); }
       else th.append(el('span', '', KIND_LABEL[f.kind || 'text']));
       c.append(th, el('b', '', clip(f.title, 40)), el('small', 'muted', `${f.agentName || ''} · ${new Date(f.at).toLocaleDateString('ar')}`));
       grid.append(c);

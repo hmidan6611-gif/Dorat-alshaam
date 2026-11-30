@@ -23,6 +23,7 @@ import { maybeBrief } from './brief.js';
 import { initThemes } from './themes.js';
 import { initTower } from './tower.js';
 import { initDeliverables } from './deliverables.js';
+import './generate.js';
 import { restoreRoutines, openRoutines, initRoutines } from './routines.js';
 import { openPlans, restorePlan } from './plans.js';
 import { initIntegrations } from './integrations.js';
