@@ -11,7 +11,7 @@ export const TEMPLATES = [
   { id: 'writer', name: 'لين', role: 'كاتبة محتوى', gender: 'f', color: '#f472b6', voice: 'glassy', personality: 'مبدع ويقترح أفكاراً جريئة', shape: { head: 'round', antenna: 'ball', acc: 'headphones' },
     desc: 'تكتب المقالات والمنشورات ونصوص الإعلانات بأسلوب جذاب وواضح.', tasks: ['أكتب مقالاً', 'أصيغ منشورات الأسبوع', 'أراجع النبرة'], questions: ['اكتبي منشوراً لإنستغرام', 'اقترحي 5 عناوين لمقال'] },
   { id: 'marketer', name: 'ماجد', role: 'مسوّق رقمي', gender: 'm', color: '#fb923c', voice: 'buttery', personality: 'ودود ومتعاون', shape: { head: 'box', antenna: 'double', acc: 'cap' },
-    desc: 'يخطط للحملات ويختار القنوات والميزانيات ويقيس النتائج.', tasks: ['أخطط حملة', 'أحلل الإعلانات', 'أوزّع الميزانية'], questions: ['خطة حملة بـ3000 ريال', 'أي قناة أفضل لمنتجنا؟'] },
+    desc: 'يخطط للحملات ويختار القنوات والميزانيات ويقيس النتائج.', tasks: ['أخطط حملة', 'أحلل الإعلانات', 'أوزّع الميزانية'], questions: ['خطة حملة بـ250 دينار', 'أي قناة أفضل لمنتجنا؟'] },
   { id: 'accountant', name: 'سالم', role: 'محاسب', gender: 'm', color: '#a3e635', voice: 'rounded', personality: 'دقيق ويحب التفاصيل', shape: { head: 'tall', antenna: 'none', acc: 'none' },
     desc: 'يعد الميزانيات والتقارير المالية ويحسب الربحية والتدفق النقدي.', tasks: ['أراجع القيود', 'أعد الميزانية', 'أحسب الربحية'], questions: ['ميزانية تقديرية لربع سنة', 'كيف نخفض المصاريف؟'] },
   { id: 'designer', name: 'ريم', role: 'مصممة واجهات', gender: 'f', color: '#c084fc', voice: 'airy', personality: 'مبدع ويقترح أفكاراً جريئة', shape: { head: 'round', antenna: 'double', acc: 'none' },

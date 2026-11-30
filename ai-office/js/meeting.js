@@ -13,7 +13,7 @@ import { askBookEvent, askPostSlack } from './workspace.js';
 
 const meeting = S.meeting;
 const mp = () => $('meet-pane');
-const EXAMPLES = ['كيف نطلق ميزة الاشتراك الشهري خلال شهر؟', 'خطة لتقليل شكاوى العملاء بنسبة 30%', 'حملة تسويق بميزانية 5,000 دولار'];
+const EXAMPLES = ['كيف نطلق ميزة الاشتراك الشهري خلال شهر؟', 'خطة لتقليل شكاوى العملاء بنسبة 30%', 'حملة تسويق بميزانية 1,500 دينار كويتي'];
 let ui = {};
 
 export function renderMeetHome() {
