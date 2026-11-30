@@ -1,5 +1,5 @@
 // Server side of the standalone office (GitHub Pages + Supabase).
-// Holds the secrets (ANTHROPIC_API_KEY, COMPOSIO_API_KEY, ELEVENLABS_API_KEY): they are set in Supabase → Edge Functions → Secrets,
+// Holds the secrets (ANTHROPIC_API_KEY, COMPOSIO_API_KEY, AZURE_SPEECH_KEY or ELEVENLABS_API_KEY): they are set in Supabase → Edge Functions → Secrets,
 // never in the page. Every call needs a signed-in user; optional ALLOWED_EMAILS limits who may use the paid APIs,
 // and DAILY_REQUEST_LIMIT caps requests per user per day.
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ code: "bad_request" }, 400); }
 
   if (body.route === "push_key") return json({ key: (await vapid()).pub });
-  if (body.route === "status") return json({ ai: !!env("ANTHROPIC_API_KEY") && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!env("ELEVENLABS_API_KEY") && permitted, wa: !!(env("TWILIO_ACCOUNT_SID") && env("TWILIO_AUTH_TOKEN") && env("TWILIO_WHATSAPP_FROM")), permitted });
+  if (body.route === "status") return json({ ai: !!env("ANTHROPIC_API_KEY") && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!(env("ELEVENLABS_API_KEY") || (env("AZURE_SPEECH_KEY") && env("AZURE_SPEECH_REGION"))) && permitted, wa: !!(env("TWILIO_ACCOUNT_SID") && env("TWILIO_AUTH_TOKEN") && env("TWILIO_WHATSAPP_FROM")), permitted });
   if (!permitted) return json({ code: "not_granted", message: "حسابك غير مسموح له باستخدام الذكاء والخدمات في هذا المكتب." }, 403);
   const cap = Number(env("DAILY_REQUEST_LIMIT")) || 300;
   const { data: ok, error } = await admin.rpc("bump_usage", { p_user: user.id, p_cap: cap });
@@ -111,13 +111,36 @@ async function composio(userId: string, body: Record<string, any>) {
   }
 }
 
-/** Voice (ليو): ElevenLabs text to speech, returned as MP3 bytes. The voice is chosen in Supabase secrets
- *  (ELEVENLABS_VOICE_ID, e.g. a Gulf/Kuwaiti voice from the ElevenLabs voice library), so the page never holds a key. */
+/** Voice: Microsoft Azure Speech first when it is set up (Kuwaiti neural voices, free tier),
+ *  else ElevenLabs. Secrets: AZURE_SPEECH_KEY, AZURE_SPEECH_REGION (e.g. uaenorth), optional AZURE_SPEECH_VOICE
+ *  (default ar-KW-FahedNeural) and AZURE_SPEECH_VOICE_EN for English text (default en-US-AndrewNeural). */
+const xmlEsc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]!));
+async function azureTts(text: string): Promise<Response | null> {
+  const key = env("AZURE_SPEECH_KEY"), region = env("AZURE_SPEECH_REGION").trim().toLowerCase();
+  if (!key || !region || !/^[a-z0-9]+$/.test(region)) return null;
+  const arabic = /[\u0600-\u06FF]/.test(text);
+  const voice = arabic ? (env("AZURE_SPEECH_VOICE") || "ar-KW-FahedNeural") : (env("AZURE_SPEECH_VOICE_EN") || "en-US-AndrewNeural");
+  const lang = voice.split("-").slice(0, 2).join("-");
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${xmlEsc(lang)}"><voice name="${xmlEsc(voice)}">${xmlEsc(text)}</voice></speak>`;
+  const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: "POST",
+    headers: { "Ocp-Apim-Subscription-Key": key, "content-type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3", "user-agent": "leo-app" },
+    body: ssml,
+  });
+  if (!r.ok) {
+    console.error("azure tts", r.status, (await r.text()).slice(0, 200));
+    return null; // fall back to ElevenLabs if it is set up
+  }
+  return new Response(r.body, { headers: { ...CORS, "content-type": "audio/mpeg", "cache-control": "no-store" } });
+}
+
 async function tts(body: Record<string, any>) {
-  const key = env("ELEVENLABS_API_KEY");
-  if (!key) return json({ code: "capability_disabled", message: "مفتاح ElevenLabs غير مضبوط في الخادم." }, 503);
   const text = String(body.text || "").trim().slice(0, 2000);
   if (!text) return json({ code: "bad_request" }, 400);
+  const az = await azureTts(text);
+  if (az) return az;
+  const key = env("ELEVENLABS_API_KEY");
+  if (!key) return json({ code: "capability_disabled", message: "مفتاح الصوت (Azure أو ElevenLabs) غير مضبوط في الخادم." }, 503);
   const voice = env("ELEVENLABS_VOICE_ID") || "JBFqnCBsd6RMkjVDRZzb";
   const model = env("ELEVENLABS_MODEL") || "eleven_multilingual_v2";
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {

@@ -41,6 +41,7 @@ Secrets in Supabase → Edge Functions → Secrets (never in the page):
 - `ELEVENLABS_API_KEY`: ElevenLabs key with text-to-speech access
 - `ELEVENLABS_VOICE_ID`: the voice id of a Gulf/Kuwaiti voice from the ElevenLabs voice library
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` (e.g. `whatsapp:+14155238886`) for WhatsApp; optional `TWILIO_REMINDER_CONTENT_SID` (an approved template with one variable) so reminders reach WhatsApp more than 24 h after your last message. In Twilio, set the WhatsApp number's incoming-message webhook to `https://kurlpqljtslbuqlqymoi.supabase.co/functions/v1/leo-whatsapp` (POST).
+- Voice with a Kuwaiti accent on Azure's free tier: `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` (e.g. `uaenorth`), optional `AZURE_SPEECH_VOICE` (default `ar-KW-FahedNeural`; `ar-KW-NouraNeural` for a female voice) and `AZURE_SPEECH_VOICE_EN`. When Azure is set it is used first; ElevenLabs is the fallback.
 - optional `ELEVENLABS_MODEL` (default `eleven_multilingual_v2`; `eleven_v3` also sends `language_code: ar`)
 
 The page is served from GitHub Pages at `/leo/` once this folder is on the branch Pages publishes.
