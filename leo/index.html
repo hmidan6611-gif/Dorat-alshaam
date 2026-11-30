@@ -1557,7 +1557,7 @@ const VOICE={ms:0,at:0,lvl:0,
 
 async function send(text){
   if(busy)return;bubble(text,'me');S.chat.push({role:'user',content:text});
-  if(!AI){bubble(window.LEO_STANDALONE?L('الوكيل الذكي متوقف لأن مفتاح الذكاء (ANTHROPIC_API_KEY) مو مضبوط في الخادم. تقدر تستخدم الأقسام فوق يدوياً.','The AI agent is off because the AI key (ANTHROPIC_API_KEY) is not set on the server. You can use the sections above by hand.'):L('الوكيل الذكي يشتغل لما تفتح التطبيق داخل Claude. جرّب الأقسام فوق يدوياً.','The AI agent works when you open the app inside Claude. You can use the sections above by hand.'),'ai');S.chat.pop();return}
+  if(!AI){bubble(window.LEO_STANDALONE?L('الوكيل الذكي متوقف لأن مفتاح الذكاء (GEMINI_API_KEY المجاني أو ANTHROPIC_API_KEY) مو مضبوط في الخادم. تقدر تستخدم الأقسام فوق يدوياً.','The AI agent is off because no AI key (free GEMINI_API_KEY or ANTHROPIC_API_KEY) is set on the server. You can use the sections above by hand.'):L('الوكيل الذكي يشتغل لما تفتح التطبيق داخل Claude. جرّب الأقسام فوق يدوياً.','The AI agent works when you open the app inside Claude. You can use the sections above by hand.'),'ai');S.chat.pop();return}
   busy=true;ORB.set('think');$('chatF').querySelector('.btn:not(.mic)').disabled=true;
   const out=bubble('…','ai');
   const h=S.chat.slice(-20);while(h.length&&h[0].role!=='user')h.shift();
@@ -1695,7 +1695,7 @@ if(window.LEO_STANDALONE&&!window.LEO_NATIVE&&/iphone|ipad/i.test(navigator.user
 if(FRESH&&!window.claude?.use)setTimeout(showOnb,300);
 runRec();runSubs();addEventListener('focus',()=>{runRec();runSubs();renderInsights()});refreshFx();setTimeout(schedulePrayers,3000);
 render();
-const noAI=()=>window.LEO_STANDALONE?L('الذكاء الاصطناعي متوقف: مفتاح ANTHROPIC_API_KEY مو مضبوط في الخادم (أو حسابك مو ضمن ALLOWED_EMAILS).','AI is off: ANTHROPIC_API_KEY is not set on the server (or your account is not in ALLOWED_EMAILS).'):L('الذكاء الاصطناعي يعمل عند فتح التطبيق داخل Claude.','AI works when the app is opened inside Claude.');
+const noAI=()=>window.LEO_STANDALONE?L('الذكاء الاصطناعي متوقف: مفتاح الذكاء (GEMINI_API_KEY المجاني أو ANTHROPIC_API_KEY) مو مضبوط في الخادم (أو حسابك مو ضمن ALLOWED_EMAILS).','AI is off: no AI key (free GEMINI_API_KEY or ANTHROPIC_API_KEY) is set on the server (or your account is not in ALLOWED_EMAILS).'):L('الذكاء الاصطناعي يعمل عند فتح التطبيق داخل Claude.','AI works when the app is opened inside Claude.');
 if(window.claude?.use)claude.use('sample').then(s=>{AI=s;paintCall();$('aiNote').textContent=s?'':noAI();if(s){$('briefB').hidden=false;autoBrief();paintCall()}});
 else $('aiNote').textContent=noAI();
 }
