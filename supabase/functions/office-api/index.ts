@@ -92,13 +92,14 @@ function sample(body: Record<string, any>) {
 /** Google Gemini (free tier, GEMINI_API_KEY) when there is no Anthropic key. The page speaks Anthropic's format:
  *  messages with text / image / tool_use / tool_result blocks in, NDJSON {t} deltas and an Anthropic-shaped
  *  {final} out. Gemini's thought signature rides along on each tool_use block as "sig" so the next round can return it.
- *  GEMINI_MODEL picks the first model to try (default gemini-3.8-flash). When Google answers "busy" (503), "too many
- *  requests" (429) or "not available" (404), the next model this key can use is tried: the other flash and
- *  flash-lite models, newest first. */
+ *  GEMINI_MODEL picks the first model to try (default gemini-3.5-flash-lite: on the free tier the big flash models are
+ *  often congested and can take a minute to answer "busy", the lite ones answer in about a second). Each attempt gets
+ *  12 s to start answering; on "busy" (503), "too many requests" (429), "not available" (404) or that timeout the next
+ *  model is tried. Gemini 3 models run with low thinking for quick replies. */
 const GEM = "https://generativelanguage.googleapis.com/v1beta";
 let gemList: string[] = [], gemListAt = 0;
 async function geminiModels(key: string): Promise<string[]> {
-  const first = env("GEMINI_MODEL") || "gemini-3.8-flash";
+  const first = env("GEMINI_MODEL") || "gemini-3.5-flash-lite";
   if (!gemList.length || Date.now() - gemListAt > 6 * 3600e3) {
     try {
       const r = await fetch(`${GEM}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
@@ -108,9 +109,9 @@ async function geminiModels(key: string): Promise<string[]> {
       gemListAt = Date.now();
     } catch { /* keep the default only */ }
   }
-  // the newest two flash models, the newest flash-lite, then Google's always-current lite alias
+  // fast lite models first, then the newest full flash model as a stronger fallback
   const flash = gemList.filter((n) => !n.includes("lite")), lite = gemList.filter((n) => n.includes("lite"));
-  return [...new Set([first, ...flash.slice(0, 2), ...lite.slice(0, 1), "gemini-flash-lite-latest"])].slice(0, 5);
+  return [...new Set([first, "gemini-flash-lite-latest", ...lite.slice(0, 1), ...flash.slice(0, 1)])].slice(0, 4);
 }
 function gemSchema(s: any): any {
   if (!s || typeof s !== "object") return s;
@@ -136,7 +137,7 @@ function geminiSample(body: Record<string, any>) {
     return out.length ? out : [{ text: " " }];
   };
   const contents = body.messages.map((m: any) => ({ role: m.role === "assistant" ? "model" : "user", parts: parts(m.content) }));
-  const req: Record<string, unknown> = { contents, generationConfig: { maxOutputTokens: 8192 } };
+  const req: Record<string, any> = { contents, generationConfig: { maxOutputTokens: 8192 } };
   if (typeof body.system === "string" && body.system) req.systemInstruction = { parts: [{ text: body.system }] };
   if (Array.isArray(body.tools) && body.tools.length) {
     req.tools = [{ functionDeclarations: body.tools.slice(0, 40).map((t: any) => {
@@ -152,9 +153,14 @@ function geminiSample(body: Record<string, any>) {
         const models = await geminiModels(key);
         let r: Response | null = null;
         for (let i = 0; i < models.length; i++) {
-          r = await fetch(`${GEM}/models/${encodeURIComponent(models[i])}:streamGenerateContent?alt=sse`, { method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(req) });
+          const m = models[i], body = { ...req, generationConfig: { ...req.generationConfig, ...(/^gemini-3/.test(m) ? { thinkingConfig: { thinkingLevel: "low" } } : /^gemini-2\.5/.test(m) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } };
+          const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 12000);
+          try {
+            r = await fetch(`${GEM}/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`, { method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body), signal: ac.signal });
+          } catch { r = new Response("timed out", { status: 503 }); }
+          clearTimeout(timer);
           if (![404, 429, 500, 503].includes(r.status)) break;
-          if (i < models.length - 1) { await r.text(); await new Promise((ok) => setTimeout(ok, r!.status === 404 ? 0 : 700)); }
+          if (i < models.length - 1) await r.text();
         }
         if (!r || !r.ok) {
           const st = r?.status || 0, msg = r ? (await r.text()).slice(0, 300) : "no response";

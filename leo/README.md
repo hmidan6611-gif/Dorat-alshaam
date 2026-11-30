@@ -37,7 +37,7 @@ provides the same `window.claude.use(...)` backed by Supabase; anywhere else it 
 Uses the same Supabase project and `office-api` function as `ai-office` (`supabase/functions/office-api`).
 Secrets in Supabase → Edge Functions → Secrets (never in the page):
 
-- `ANTHROPIC_API_KEY`, or for a free start `GEMINI_API_KEY` (Google AI Studio; optional `GEMINI_MODEL`, default `gemini-3.8-flash`; Claude is used when both are set);, `COMPOSIO_API_KEY` (already used by ai-office), `ALLOWED_EMAILS`, optional `DAILY_REQUEST_LIMIT`
+- `ANTHROPIC_API_KEY`, or for a free start `GEMINI_API_KEY` (Google AI Studio; optional `GEMINI_MODEL`, default `gemini-3.5-flash-lite`; Claude is used when both are set);, `COMPOSIO_API_KEY` (already used by ai-office), `ALLOWED_EMAILS`, optional `DAILY_REQUEST_LIMIT`
 - `ELEVENLABS_API_KEY`: ElevenLabs key with text-to-speech access
 - `ELEVENLABS_VOICE_ID`: the voice id of a Gulf/Kuwaiti voice from the ElevenLabs voice library
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` (e.g. `whatsapp:+14155238886`) for WhatsApp; optional `TWILIO_REMINDER_CONTENT_SID` (an approved template with one variable) so reminders reach WhatsApp more than 24 h after your last message. In Twilio, set the WhatsApp number's incoming-message webhook to `https://kurlpqljtslbuqlqymoi.supabase.co/functions/v1/leo-whatsapp` (POST).
