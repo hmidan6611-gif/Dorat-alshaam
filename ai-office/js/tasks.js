@@ -17,6 +17,7 @@ import { skillsPrompt, remember } from './growth.js';
 import { checkBudget, recordUsage } from './usage.js';
 import { taskTools, toolsAvailable, toolsHint, finalText } from './agenttools.js';
 import { stars, askRating, rateTask, qaReview } from './rating.js';
+import { deliverHint, planFromText } from './deliverables.js';
 import { projectById, projectSelect, dueLabel, isOverdue } from './projects.js';
 
 const runs = new Map(); // taskId -> AbortController of the running step
@@ -91,7 +92,7 @@ ${t.desc ? `التفاصيل: ${t.desc}\n` : ''}${prev && !redo ? `\nهذا ما
 - ابدأ بسطر واحد هو عنوان الملف، ثم سطر فارغ، ثم المحتوى.
 - نظّم المحتوى بفقرات قصيرة وقوائم مرقمة عند الحاجة، بنص عادي بلا Markdown (لا # ولا **).
 - الطول المناسب من 150 إلى 700 كلمة حسب حجم المهمة.
-- اكتب بالعربية إلا إذا طلبت المهمة لغة أخرى.${skillsPrompt(ag)}${tools ? toolsHint() : ''}`;
+- اكتب بالعربية إلا إذا طلبت المهمة لغة أخرى.${deliverHint(ag.a.deliver)}${skillsPrompt(ag)}${tools ? toolsHint() : ''}`;
 }
 
 async function runStep(t, ag) {
@@ -143,7 +144,9 @@ async function runStep(t, ag) {
   // the result becomes a file
   const lines = text.split('\n');
   const title = clip((lines[0] || t.title).replace(/^[#*\s]+|[*\s]+$/g, '') || t.title, 80);
-  const file = { id: uid('f'), taskId: t.id, agentKey: ag.a.key, agentName: ag.a.name, title, content: text, at: Date.now() };
+  const kind = ['plan', 'brief', 'render', 'video'].includes(ag.a.deliver) ? ag.a.deliver : 'text';
+  const file = { id: uid('f'), taskId: t.id, agentKey: ag.a.key, agentName: ag.a.name, title, content: text, kind, at: Date.now() };
+  if (kind === 'plan') { setLive(ag, { title: t.title, text: 'أحوّل الوصف إلى مسقط بالأبعاد…', kind: 'مخطط' }); file.plan = await planFromText(title, text); }
   S.files.unshift(file); put('files', file.id, file); emit('files-changed', ag); emit('step-done', ag);
   entry.end = Date.now(); entry.words = text.split(/\s+/).length;
   t.outputs.push(file.id); t.feedback = ''; ag.progress = t.progress = 1; emit('progress', t);

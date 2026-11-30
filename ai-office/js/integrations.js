@@ -8,6 +8,7 @@ export const INTEGRATIONS = {
   gmail: { label: 'Gmail', server: 'Gmail', tools: ['search_threads', 'create_draft', 'send_message'], about: 'قراءة البريد، كتابة مسودات، وإرسال رسائل بعد موافقتك' },
   drive: { label: 'Google Drive', server: 'Google Drive', tools: ['search_files', 'create_file'], about: 'البحث في الملفات وحفظ مخرجات الوكلاء بعد موافقتك' },
   phone: { label: 'مكالمات Bland', server: 'blan', tools: ['list_phone_numbers', 'send_call', 'get_call_log'], about: 'مكالمات هاتفية حقيقية لوكلاء المبيعات والدعم، ولا تُجرى إلا بعد موافقتك' },
+  gen: { label: 'توليد الصور والفيديو (Higgsfield)', server: 'Higgs', tools: ['estimate_image_cost', 'estimate_video_cost', 'generate_image', 'generate_video', 'jobs_wait', 'balance'], about: 'صور رندر وفيديوهات حقيقية لفريق الاستوديو، بعد أن ترى التكلفة وتوافق' },
   // Google Calendar and Slack go through the viewer's Composio connector: one claude.ai connector that runs
   // the app tools with the viewer's own Composio accounts (connected once from the services screen).
   calendar: { label: 'Google Calendar', server: COMPOSIO, toolkit: 'googlecalendar', about: 'قراءة مواعيدك وحجز الاجتماعات في تقويمك بعد موافقتك (عبر Composio)' },
