@@ -20,6 +20,8 @@ export function openModal(title, content, footer = []) {
   return close;
 }
 
+/** Previews by file kind (plan drawing, brief page, render, video), registered by deliverables.js / generate.js. */
+export const filePreviews = {};
 /** Extra buttons for the file viewer (registered by delivery.js: send by email, save to Drive). */
 export const fileActions = [];
 
@@ -30,7 +32,9 @@ if (window.claude?.use) window.claude.use('downloads').then(d => { downloads = d
 export function openFile(file) {
   const doc = el('div', 'doc', file.content);
   const meta = el('p', 'lead', `${file.agentName || ''} · ${new Date(file.at).toLocaleString('ar')}`);
-  const frag = document.createDocumentFragment(); frag.append(meta, doc);
+  const frag = document.createDocumentFragment(); frag.append(meta);
+  const pv = filePreviews[file.kind]?.(file); if (pv) frag.append(pv);
+  frag.append(doc);
   const copy = button('btn', 'نسخ النص', async () => {
     try { await navigator.clipboard.writeText(file.content); copy.textContent = 'نُسخ'; }
     catch { const r = document.createRange(); r.selectNodeContents(doc); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = 'النص محدد، انسخه'; }
