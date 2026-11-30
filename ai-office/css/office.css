@@ -474,3 +474,11 @@ body.teamboard #board-agent { display: none; }
 #auth-msg:empty, #np-msg:empty { display: none; }
 .settings .account { align-items: center; }
 .settings .account .muted { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: start; }
+
+/* ===================================================== Studio */
+.seg { flex-wrap: wrap; }
+.studio-pack { margin: 0 0 12px; padding: 12px; border-radius: 12px; border: 1px solid rgba(225,29,72,.45); background: linear-gradient(135deg, rgba(225,29,72,.12), rgba(168,85,247,.08)); display: flex; flex-direction: column; gap: 8px; }
+.studio-pack b { font-size: 14px; }
+.studio-pack .row { flex-wrap: wrap; gap: 6px; }
+.chip-dot { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); background: color-mix(in srgb, var(--c) 16%, transparent); }
+.studio-pack .btn { align-self: flex-start; }

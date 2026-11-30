@@ -4,7 +4,7 @@ import { S, byKey } from './state.js';
 import { NEW_COLORS } from './data.js';
 import { put } from './store.js';
 import { AI, aiReady, noteFatal } from './ai.js';
-import { makeAgent } from './agents.js';
+import { makeAgent, HUMAN } from './agents.js';
 import { floorById, mainFloor, objAt, findOfficeSpot, drawObj, saveFloor, expandFloor } from './floors.js';
 import { footprint } from './layout.js';
 import { rebuildNav } from './nav.js';
@@ -20,7 +20,7 @@ const pickOf = (v, obj, d) => (Object.keys(obj).includes(v) ? v : d);
 
 export const agentDoc = a => ({ key: a.key, name: a.name, role: a.role, desc: a.desc || '', intro: a.intro, color: a.color, gender: a.gender,
   voice: a.voice, personality: a.personality || '', shape: a.shape || {}, tasks: a.tasks, questions: Object.keys(a.chips),
-  floorId: a.floorId, officeId: a.officeId, at: Date.now() });
+  floorId: a.floorId, officeId: a.officeId, deliver: a.deliver || 'text', template: a.template || '', at: Date.now() });
 
 /** Give agent `a` an office on `floor`: a vacant one, or a new one in free space. Returns false if the floor is full. */
 export function assignOffice(a, floor, live = true) {
@@ -81,9 +81,14 @@ export function initNewAgent(hooks) {
     inp.onchange = () => $('new-ava').style.setProperty('--c', c);
     lab.append(inp, sw); $('new-colors').append(lab);
   });
+  $('new-body').append(seg('new-bodytype', { robot: 'روبوت', human: 'إنسان' }, 'robot'));
+  $('new-hair').append(seg('new-hairstyle', HUMAN.hair, 'short'));
+  $('new-skin').append(seg('new-skintone', HUMAN.skin, 'medium'));
+  const syncBody = () => { const human = val('new-bodytype') === 'human'; $('new-human').hidden = !human; $('new-robotparts').hidden = human; };
+  document.querySelectorAll('input[name="new-bodytype"]').forEach(i => i.addEventListener('change', syncBody)); syncBody();
   $('new-head').append(seg('new-headshape', { box: 'مربع', round: 'دائري', tall: 'طويل' }, 'box'));
   $('new-ant').append(seg('new-antenna', { ball: 'هوائي', double: 'هوائيان', none: 'بدون' }, 'ball'));
-  $('new-acc').append(seg('new-accessory', { none: 'بدون', headphones: 'سماعات', cap: 'قبعة' }, 'none'));
+  $('new-acc').append(seg('new-accessory', { none: 'بدون', headphones: 'سماعات', cap: 'قبعة', glasses: 'نظارة' }, 'none'));
   const ps = $('new-personality'); PERSONALITIES.forEach(p => ps.append(new Option(p, p)));
   const vs = $('new-voice'); Object.entries(VOICES).forEach(([v, l]) => vs.append(new Option(l, v)));
   $('new-voice-try').onclick = () => speakLines([{ text: `مرحباً، أنا ${$('new-name').value.trim() || 'وكيلك الجديد'}. يسعدني العمل معك.`, voice: vs.value }]);
@@ -96,7 +101,7 @@ export function initNewAgent(hooks) {
     if (!hasRoom(floor) && floor.size !== 20) expandFloor(floor);
     if (!hasRoom(floor)) { $('new-status').textContent = `لا توجد مساحة لمكتب جديد في «${floor.name}». اختر طابقاً آخر أو أضف طابقاً.`; return; }
     const gender = val('new-gender'), color = val('new-color'), personality = $('new-personality').value, voice = $('new-voice').value;
-    const shape = { head: val('new-headshape'), antenna: val('new-antenna'), acc: val('new-accessory') };
+    const shape = { head: val('new-headshape'), antenna: val('new-antenna'), acc: val('new-accessory'), body: val('new-bodytype'), hair: val('new-hairstyle'), skin: val('new-skintone') };
     $('new-submit').disabled = true;
     let extra = null;
     if (aiReady()) {
@@ -133,7 +138,9 @@ export function restoreAgents(docs) {
     const a = { key: d.key, name: d.name.slice(0, 16), role: String(d.role || '').slice(0, 30), desc: String(d.desc || '').slice(0, 240),
       intro: String(d.intro || ''), color: okColor(d.color) ? d.color : NEW_COLORS[0], gender: d.gender === 'm' ? 'm' : 'f',
       voice: pickOf(d.voice, VOICES, 'buttery'), personality: typeof d.personality === 'string' ? d.personality.slice(0, 60) : '',
-      shape: { head: pickOf(d.shape?.head, { box: 1, round: 1, tall: 1 }, 'box'), antenna: pickOf(d.shape?.antenna, { ball: 1, double: 1, none: 1 }, 'ball'), acc: pickOf(d.shape?.acc, { none: 1, headphones: 1, cap: 1 }, 'none') },
+      shape: { head: pickOf(d.shape?.head, { box: 1, round: 1, tall: 1 }, 'box'), antenna: pickOf(d.shape?.antenna, { ball: 1, double: 1, none: 1 }, 'ball'), acc: pickOf(d.shape?.acc, { none: 1, headphones: 1, cap: 1, glasses: 1 }, 'none'),
+        body: pickOf(d.shape?.body, { robot: 1, human: 1 }, 'robot'), hair: pickOf(d.shape?.hair, HUMAN.hair, 'short'), skin: pickOf(d.shape?.skin, HUMAN.skin, 'medium') },
+      deliver: pickOf(d.deliver, { text: 1, plan: 1, render: 1, video: 1, brief: 1 }, 'text'), template: typeof d.template === 'string' ? d.template.slice(0, 20) : '',
       tasks: strList(d.tasks, 3, 40), chips: Object.fromEntries(strList(d.questions, 3, 60).map(q => [q, ''])),
       working: true, custom: true, history: [] };
     if (!a.tasks.length) a.tasks = [`أعمل على ${a.role}`];

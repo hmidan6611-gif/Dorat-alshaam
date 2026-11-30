@@ -68,13 +68,72 @@ function buildRobot(a) {
   return { robot, headPivot, eyes, arms, legs, antennas, cup };
 }
 
+/* ------------------------------------------------------------------ people: a friendly chibi human with a halo */
+const SKIN = { light: '#f3d2b8', medium: '#d9a47c', tan: '#b97c52', dark: '#7a4a2e' };
+const HAIR = '#1b1a24';
+export const HUMAN = {
+  hair: { short: 'قصير', long: 'طويل', bun: 'كعكة', hijab: 'حجاب', ghutra: 'غترة' },
+  skin: { light: 'فاتح', medium: 'حنطي', tan: 'أسمر', dark: 'داكن' },
+};
+function buildHuman(a) {
+  const sh = a.shape || {};
+  const robot = new THREE.Group();
+  const outfit = std(a.color, { roughness: 0.6, metalness: 0.05 });
+  const skin = std(SKIN[sh.skin] || SKIN.medium, { roughness: 0.7 });
+  const dark = std(HAIR, { roughness: 0.8 });
+  const torso = mesh(new THREE.CapsuleGeometry(0.3, 0.38, 6, 16), outfit, 0, 0.98, 0, robot); torso.scale.z = 0.78;
+  const headPivot = new THREE.Group(); headPivot.position.set(0, 1.42, 0); robot.add(headPivot);
+  mesh(new THREE.SphereGeometry(0.4, 28, 22), skin, 0, 0.34, 0, headPivot);
+  const hair = sh.hair || 'short';
+  if (hair === 'hijab') {
+    const scarf = std(new THREE.Color(a.color).lerp(new THREE.Color('#ffffff'), 0.55), { roughness: 0.75 });
+    const h = mesh(new THREE.SphereGeometry(0.45, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.62), scarf, 0, 0.36, -0.02, headPivot); h.rotation.x = -0.55;
+    mesh(new THREE.CylinderGeometry(0.3, 0.38, 0.3, 20), scarf, 0, -0.02, -0.02, headPivot);
+  } else if (hair === 'ghutra') {
+    const white = std('#f4f4f6', { roughness: 0.7 });
+    const g = mesh(new THREE.SphereGeometry(0.44, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.6), white, 0, 0.36, -0.03, headPivot); g.rotation.x = -0.45;
+    mesh(new THREE.TorusGeometry(0.33, 0.04, 8, 28), dark, 0, 0.62, -0.06, headPivot).rotation.x = Math.PI / 2 - 0.4;
+    mesh(new THREE.BoxGeometry(0.7, 0.5, 0.08), white, 0, 0.12, -0.34, headPivot);
+  } else {
+    const cap = mesh(new THREE.SphereGeometry(0.42, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.5), dark, 0, 0.38, -0.03, headPivot); cap.rotation.x = -0.3;
+    if (hair === 'long') mesh(new RoundedBoxGeometry(0.74, 0.62, 0.26, 3, 0.12), dark, 0, 0.18, -0.22, headPivot);
+    if (hair === 'bun') mesh(new THREE.SphereGeometry(0.16, 16, 12), dark, 0, 0.8, -0.12, headPivot);
+  }
+  const eyeMat = std('#141420', { roughness: 0.3 });
+  const eyes = [-0.13, 0.13].map(ex => mesh(new THREE.CapsuleGeometry(0.04, 0.05, 4, 10), eyeMat, ex, 0.36, 0.37, headPivot));
+  if (sh.acc === 'glasses') [-0.13, 0.13].forEach(ex => mesh(new THREE.TorusGeometry(0.085, 0.014, 8, 20), dark, ex, 0.36, 0.39, headPivot));
+  if (sh.acc === 'headphones') {
+    mesh(new THREE.TorusGeometry(0.44, 0.03, 8, 28, Math.PI), dark, 0, 0.42, 0, headPivot).rotation.y = Math.PI / 2;
+    [-0.42, 0.42].forEach(x => mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 16), dark, x, 0.36, 0, headPivot).rotation.z = Math.PI / 2);
+  }
+  // the halo
+  const halo = mesh(new THREE.TorusGeometry(0.26, 0.022, 8, 40), glow('#ffffff', 0.85), 0, 0.98, 0, headPivot); halo.rotation.x = Math.PI / 2; halo.castShadow = false;
+  const arms = [-1, 1].map(s => {
+    const pivot = new THREE.Group(); pivot.position.set(0.36 * s, 1.2, 0.02); robot.add(pivot);
+    mesh(new THREE.CapsuleGeometry(0.075, 0.36, 4, 10), outfit, 0, -0.22, 0, pivot);
+    mesh(new THREE.SphereGeometry(0.075, 12, 10), skin, 0, -0.46, 0, pivot);
+    return pivot;
+  });
+  const cup = mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.14, 12), std('#e8ecff'), 0, -0.55, 0.06, arms[1]); cup.visible = false;
+  const pants = std('#1c2238', { roughness: 0.7 });
+  const legs = [-1, 1].map(s => {
+    const pivot = new THREE.Group(); pivot.position.set(0.14 * s, 0.6, 0); pivot.rotation.x = -SIT; robot.add(pivot);
+    mesh(new THREE.CapsuleGeometry(0.09, 0.36, 4, 10), pants, 0, -0.29, 0, pivot);
+    return pivot;
+  });
+  return { robot, headPivot, eyes, arms, legs, antennas: [halo], cup };
+}
+/** The team's look: 'mixed' keeps each agent's own choice, or everyone as robots / as people. */
+export const charStyle = () => { try { return localStorage.getItem('deskhive:chars') || 'mixed'; } catch { return 'mixed'; } };
+const isHuman = a => (charStyle() === 'human') || (charStyle() !== 'robot' && a.shape?.body === 'human');
+
 /* ------------------------------------------------------------------ creating an agent */
 export const atDesk = ag => ag.mv.state === 'desk';
 const groupOf = floorId => FL.groups.get(floorId);
 
 /** Create the robot for agent data `a` (a.floorId, a.officeId set). The office is redrawn in the agent's color. */
 export function makeAgent(a, live = false) {
-  const parts = buildRobot(a);
+  const parts = isHuman(a) ? buildHuman(a) : buildRobot(a);
   const tag = el('div', 'tag'); tag.style.setProperty('--c', a.color);
   const bubbleEl = el('div', 'bubble'); const pill = el('div', 'pill'); pill.append(el('span', 'dot'), document.createTextNode(a.name));
   const prog = el('div', 'prog'); prog.append(el('i'));

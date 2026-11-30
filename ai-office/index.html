@@ -163,8 +163,10 @@
     <div class="field">الصوت
       <div class="row"><select id="new-voice"></select><button type="button" class="btn" id="new-voice-try">▶ جرّب الصوت</button></div>
     </div>
-    <div class="field">شكل الرأس<div id="new-head"></div></div>
-    <div class="field">الهوائي<div id="new-ant"></div></div>
+    <div class="field">النوع<div id="new-body"></div></div>
+    <div id="new-human"><div class="field">الشعر أو الغطاء<div id="new-hair"></div></div><div class="field">لون البشرة<div id="new-skin"></div></div></div>
+    <div id="new-robotparts"><div class="field">شكل الرأس<div id="new-head"></div></div>
+    <div class="field">الهوائي<div id="new-ant"></div></div></div>
     <div class="field">إكسسوار<div id="new-acc"></div></div>
     <div class="field">اللون<div class="swatches" id="new-colors"></div></div>
     <label class="field">الطابق<select id="new-floor"></select></label>
@@ -202,6 +204,8 @@
     <label class="field">سطوع المكتب <span class="muted" id="set-bright-v"></span><input type="range" id="set-bright" min="60" max="160" step="5"></label>
     <label class="field">لون الإضاءة<select id="set-warmth"><option value="warm">دافئ</option><option value="neutral">محايد</option><option value="cool">بارد</option></select></label>
     <label class="field">ثيم المكتب<select id="set-theme"></select></label>
+    <label class="field">شكل الفريق<select id="set-chars"><option value="mixed">كل وكيل حسب اختياره</option><option value="human">كلهم بشر بهالة</option><option value="robot">كلهم روبوتات</option></select></label>
+    <label class="field">مجسم الوسط<select id="set-center"><option value="core">الخلية المضيئة</option><option value="tower">برج معماري هولوغرامي</option></select></label>
     <label class="check"><input type="checkbox" id="set-brief">إيجاز من المدير أول كل يوم</label>
     <label class="field">جودة الرسوم<select id="set-quality">
       <option value="auto">تلقائي حسب سرعة الجهاز</option><option value="high">عالية: ظلال ناعمة وانعكاسات</option>
