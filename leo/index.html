@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ليو – مساعدك الذكي</title>
+<title>LEO — Your mind. Your agent.</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e0522">
+<meta name="theme-color" content="#05060d">
 <script>/* data saved under the old name (wakeeli) moves to leo */try{for(const k of Object.keys(localStorage))if(k==='wakeeli'||k.startsWith('wakeeli.')){const n='leo'+k.slice(7);if(localStorage.getItem(n)==null)localStorage.setItem(n,localStorage.getItem(k))}}catch(e){}
 try{const u=JSON.parse(localStorage.getItem('leo.ui')||'{}'),r=document.documentElement,m=u.mode||'dark';r.dataset.ui=m==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;if(u.acc)r.dataset.acc=u.acc;if(u.fs)r.dataset.fs=u.fs}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Noto+Kufi+Arabic:wght@500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Kufi+Arabic:wght@500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a confident personal assistant app, warm and direct, Gulf Arabic.
    IDEA: a phone app whose home is a live agent console that acts on every section.
@@ -225,20 +225,406 @@ a{color:var(--hd)}
 .pdf .bd span{display:inline-block;margin:0 0 6px 8px;padding:4px 10px;border-radius:999px;background:#f1eaff}.pdf .ai{white-space:pre-wrap}.pdf .ft{margin-top:26px;color:#8a7fa3;font-size:12px;text-align:center}
 .mbrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 
+
+/* ================= LEO — command center design language =================
+   Midnight field, dark navy depth, electric violet + neon blue signal, white type. Light used sparingly:
+   colour marks state (violet = thinking, blue = listening, rose = speaking, amber = needs you, green = done). */
+:root{--h:262;--void:#04050b;--night:#070a15;--navy:#0b1226;--navy2:#111b38;--vio:#8b5cf6;--vio2:#6d3cf0;--blue:#38bdf8;--blue2:#3b82f6;--rose:#f472b6;--amber:#fbbf24;--ok:#34d399;--bad:#fb7185;
+ --bgc:230 50% 3.5%;--bg:hsl(var(--bgc));--b1:hsl(250 70% 14%);--b2:hsl(232 60% 7%);
+ --card:linear-gradient(180deg,hsl(228 48% 10% / .78),hsl(230 50% 7% / .62));--card-s:hsl(229 48% 9% / .72);
+ --ink:#eef0ff;--mute:hsl(228 20% 66%);--faint:hsl(228 22% 46%);--line:hsl(232 70% 72% / .11);--line2:hsl(232 80% 75% / .2);
+ --hd:#fff;--a1:hsl(var(--h) 90% 66%);--a2:hsl(212 95% 60%);--a3:hsl(var(--h) 100% 84%);--a4:hsl(var(--h) 70% 60% / .55);--a5:hsl(var(--h) 90% 68%);--a6:var(--blue);--a7:hsl(var(--h) 100% 92%);--a8:hsl(var(--h) 50% 50% / .45);--a9:hsl(var(--h) 60% 18%);
+ --ac:var(--h) 90% 66%;--coral:var(--a1);--lime:#7dd3fc;--trk:hsl(230 40% 22% / .55);--msg:hsl(229 46% 11% / .85);--br1:hsl(252 60% 14%);--br2:hsl(230 50% 8%);--sheet:#0a0f20;
+ --glow:0 0 0 1px hsl(var(--ac) / .28),0 10px 34px -10px hsl(var(--ac) / .6);--sw:272px;--r:22px;--ease:cubic-bezier(.2,.8,.2,1);
+ --ff:"Cairo","Noto Kufi Arabic",system-ui,sans-serif;--fd:"Sora","Noto Kufi Arabic","Cairo",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace}
+html{background:var(--void)}
+body{font-family:var(--ff);background:radial-gradient(90% 60% at 72% -8%,hsl(258 80% 22% / .55),transparent 60%),radial-gradient(70% 50% at 8% 108%,hsl(214 90% 30% / .32),transparent 60%),linear-gradient(180deg,var(--night),var(--void) 70%) fixed;color:var(--ink);letter-spacing:.1px}
+body::before{opacity:.06;background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 80%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 85% 20%,#cbd5ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 40% 65%,#c4b5fd 50%,transparent 51%);background-size:340px 340px,420px 420px,280px 280px,520px 520px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(transparent 0 0),repeating-linear-gradient(0deg,hsl(230 80% 80% / .018) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+body.noscroll{overflow:hidden}
+h1,h2,h3,h4{font-family:var(--fd);letter-spacing:-.2px}
+::selection{background:hsl(var(--ac) / .45)}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .ico.flip{transform:scaleX(-1)}
+.eyebrow{font:600 11px/1.2 var(--fd);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+[lang=ar] .eyebrow{letter-spacing:.02em;font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}.dot.on{background:var(--ok);box-shadow:0 0 0 3px hsl(160 70% 50% / .15),0 0 12px var(--ok)}
+
+/* ---------- shell ---------- */
+.app{max-width:none;margin:0;display:grid;grid-template-columns:var(--sw) minmax(0,1fr);min-height:100vh;transition:grid-template-columns .45s var(--ease)}
+html.side-mini .app{--sw:84px}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;padding:22px 14px 16px;border-inline-end:1px solid var(--line);background:linear-gradient(180deg,hsl(232 55% 6% / .92),hsl(232 60% 4% / .96));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:40;overflow:hidden}
+.side::after{content:"";position:absolute;inset-block:0;inset-inline-end:-1px;width:1px;background:linear-gradient(180deg,transparent,hsl(var(--ac) / .5),transparent 70%);opacity:.6}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 10px 18px}
+.wm{all:unset;cursor:pointer;font:800 30px/1 "Sora",system-ui,sans-serif;letter-spacing:-.04em;color:#fff;direction:ltr;align-self:flex-start;text-shadow:0 0 28px hsl(var(--ac) / .45)}
+.wm i{font-style:normal;background:linear-gradient(135deg,var(--vio),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px hsl(var(--ac) / .8))}
+.wm:focus-visible{outline:2px solid var(--a5);outline-offset:4px;border-radius:6px}
+.tagline{font:400 11.5px/1.3 "Sora",system-ui,sans-serif;color:var(--faint);letter-spacing:.06em;white-space:nowrap}
+.snav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;scrollbar-width:none;flex:1;margin-inline:-4px;padding-inline:4px}
+.ngrp{margin:14px 12px 6px;font:600 10.5px/1 var(--fd);letter-spacing:.18em;text-transform:uppercase;color:hsl(228 20% 40%)}
+[lang=ar] .ngrp{letter-spacing:.04em;font-size:11.5px}
+.nav{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:12px;background:transparent;color:var(--mute);font:500 14.5px var(--ff);cursor:pointer;text-align:start;transition:color .2s,background .25s}
+.nav .ico{width:19px;height:19px;opacity:.85;transition:transform .3s var(--ease)}
+.nav:hover{color:var(--ink);background:hsl(232 60% 60% / .07)}.nav:hover .ico{transform:scale(1.08)}
+.nav.on{color:#fff;background:linear-gradient(90deg,hsl(var(--ac) / .2),hsl(var(--ac) / .04))}
+[dir=rtl] .nav.on{background:linear-gradient(270deg,hsl(var(--ac) / .2),hsl(var(--ac) / .04))}
+.nav.on::before{content:"";position:absolute;inset-inline-start:-14px;top:9px;bottom:9px;width:3px;border-radius:3px;background:linear-gradient(var(--vio),var(--blue));box-shadow:0 0 12px var(--vio)}
+.nav.on .ico{color:var(--a3);opacity:1}
+.nav em{margin-inline-start:auto;font:600 11px/1 var(--fm);font-style:normal;padding:4px 7px;border-radius:99px;background:hsl(var(--ac) / .25);color:#fff;box-shadow:0 0 10px hsl(var(--ac) / .5)}
+.nav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sfoot{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.sstat{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;padding:8px 12px;font-size:12.5px;color:var(--mute)}
+.sstat small{grid-column:2;color:var(--faint);font-size:11.5px}
+.sidet{position:absolute;top:26px;inset-inline-end:12px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:hsl(232 50% 10% / .7);color:var(--mute);display:grid;place-items:center;cursor:pointer;transition:transform .45s var(--ease),color .2s}
+.sidet svg{width:16px;height:16px}[dir=rtl] .sidet svg{transform:scaleX(-1)}
+.sidet:hover{color:#fff;border-color:var(--line2)}
+html.side-mini .sidet{transform:rotate(180deg)}
+html.side-mini .side{padding-inline:12px}
+html.side-mini .brand{align-items:center;padding-inline:0}html.side-mini .tagline,html.side-mini .ngrp,html.side-mini .nav span,html.side-mini .sstat span,html.side-mini .sstat small{display:none}
+html.side-mini .wm{font-size:22px;align-self:center}html.side-mini .sidet{position:static;margin:0 auto 6px}
+html.side-mini .nav{justify-content:center;padding:10px}html.side-mini .nav em{position:absolute;top:2px;inset-inline-end:4px;padding:3px 5px}
+html.side-mini .sstat{justify-content:center;grid-template-columns:auto}
+.stage{min-width:0;position:relative;z-index:1}
+header.topbar{position:sticky;top:0;z-index:30;padding:14px clamp(16px,3.2vw,40px);background:linear-gradient(180deg,hsl(232 55% 4% / .88),hsl(232 55% 4% / .55));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line);color:var(--ink)}
+.tb{display:flex;align-items:center;gap:14px}
+.crumb{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.crumb h1{font:700 clamp(19px,2.2vw,24px)/1.1 var(--fd);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-page=home] .crumb h1{font-family:"Sora";letter-spacing:-.03em}
+.tb-tools{display:flex;gap:8px}
+.langB{border:1px solid var(--line);background:hsl(232 50% 10% / .6);color:var(--mute);border-radius:12px;min-height:38px;padding:6px 12px;font:600 13px var(--ff);transition:all .2s}
+.langB:hover{color:#fff;border-color:var(--line2);background:hsl(232 50% 14% / .8)}
+.hamb{display:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:hsl(232 50% 10% / .6);color:var(--ink);cursor:pointer;place-items:center}
+.hamb svg{width:20px;height:20px}
+#srchP{padding:12px 0 2px!important}
+main{padding:clamp(18px,3vw,38px) clamp(16px,3.2vw,40px) 60px;max-width:1360px;margin:0 auto;position:relative}
+section.on{animation:none}
+section.enter{animation:pg .55s var(--ease) both}
+@keyframes pg{from{opacity:0;transform:translateY(14px) scale(.995);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* domain pages: an even flow of panels on wide screens */
+#plan.on,#money.on,#fit.on,#mail.on,#book.on,#shop.on,#notes.on,#cal.on,#docs.on,#settings.on{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:18px;align-items:start}
+#plan>*,#money>*,#fit>*,#mail>*,#book>*,#shop>*,#notes>*,#cal>*,#docs>*,#settings>*{margin:0!important}
+#settings>#setInt{grid-column:1/-1}
+
+/* ---------- surfaces ---------- */
+.card,.panel{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:inset 0 1px 0 hsl(230 100% 90% / .05),0 30px 60px -40px #000;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .3s,transform .4s var(--ease),box-shadow .4s}
+.card:hover,.panel:hover{border-color:var(--line2)}
+.card h2{font:700 17px/1.3 var(--fd);color:#fff;letter-spacing:-.1px;margin-bottom:12px}
+[lang=ar] .card h2{font-family:"Noto Kufi Arabic","Cairo",sans-serif;font-size:17px}
+.card.folded{padding-block:14px}
+.stat{background:hsl(230 50% 9% / .6);border:1px solid var(--line);border-radius:16px;padding:12px 14px;backdrop-filter:none}
+.stat span{color:var(--faint);font-size:12px}
+.stat strong{font:600 clamp(17px,2vw,22px) var(--fd);color:#fff}
+.btn{border-radius:14px;background:linear-gradient(135deg,var(--vio2),var(--vio) 45%,var(--blue2));color:#fff;font:600 15px var(--ff);box-shadow:0 0 0 1px hsl(var(--ac) / .35),0 10px 30px -12px hsl(258 90% 60% / .9);transition:transform .2s var(--ease),box-shadow .3s,filter .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{filter:brightness(1.12);box-shadow:0 0 0 1px hsl(var(--ac) / .55),0 14px 36px -10px hsl(258 90% 60% / 1)}
+.btn:active{transform:scale(.97)}
+.btn.alt,:root[data-theme=dark] .btn.alt{background:hsl(232 50% 12% / .6);color:var(--ink);border:1px solid var(--line2);box-shadow:none}
+.btn.alt:hover{border-color:hsl(var(--ac) / .6);color:#fff;background:hsl(var(--ac) / .1)}
+.btn .ico{width:18px;height:18px}
+input,select,textarea{background:hsl(232 55% 6% / .7);border:1px solid var(--line2);border-radius:14px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:hsl(var(--ac) / .7);box-shadow:0 0 0 4px hsl(var(--ac) / .14);outline:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--a5);outline-offset:2px}
+.list li{border-bottom-color:var(--line)}
+.bar{background:var(--trk);height:8px}.bar i{background:linear-gradient(90deg,var(--vio),var(--blue))}
+.tag{background:hsl(var(--ac) / .15);color:var(--a3)}
+.note{color:var(--faint)}
+.lnk{color:var(--mute);text-decoration:none;border-bottom:1px dashed var(--line2);min-height:auto;padding:2px 0}
+.lnk:hover{color:#fff}
+.lnk2{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--a3);font:600 12.5px var(--ff);cursor:pointer;padding:6px 8px;border-radius:10px;white-space:nowrap;transition:background .2s,color .2s}
+.lnk2 .ico{width:15px;height:15px;transition:transform .3s var(--ease)}.lnk2:hover{background:hsl(var(--ac) / .1);color:#fff}.lnk2:hover .ico{transform:translateX(3px)}[dir=rtl] .lnk2:hover .ico{transform:scaleX(-1) translateX(3px)}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 11.5px/1 var(--ff);padding:5px 9px;border-radius:99px;white-space:nowrap;background:hsl(230 30% 50% / .14);color:var(--mute)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.run,.pill.work{color:#c4b5fd;background:hsl(258 90% 66% / .14)}.pill.run::before,.pill.work::before{animation:blink 1.2s ease-in-out infinite}
+.pill.ask{color:var(--amber);background:hsl(43 96% 56% / .13)}.pill.done,.pill.on,.pill.idle{color:var(--ok);background:hsl(160 64% 52% / .12)}
+.pill.fail{color:var(--bad);background:hsl(350 95% 71% / .12)}.pill.off,.pill.na{color:var(--faint)}
+@keyframes blink{50%{opacity:.25}}
+.lead{max-width:760px;color:var(--mute);font-size:15px;line-height:1.85;margin:0 0 22px}
+.empty2{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 12px;color:var(--faint);font-size:14px}
+.empty2 .ico{width:30px;height:30px;color:hsl(var(--ac) / .6)}.empty2 p{margin:0;max-width:340px;line-height:1.75}
+.empty2.big{padding:40px 20px}.empty2.big h3{color:#fff;font-size:19px}
+.stages{list-style:none;padding:0;margin:4px 0 14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;counter-reset:st}
+.stages li{counter-increment:st;font-size:13px;color:var(--mute);border:1px solid var(--line);padding:6px 12px;border-radius:99px}
+.stages li::before{content:counter(st);font:600 11px var(--fm);color:var(--a3);margin-inline-end:8px}
+.filt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.filt button{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:99px;padding:6px 13px;font:600 13px var(--ff);cursor:pointer;min-height:34px;transition:all .2s}
+.filt button:hover{color:#fff;border-color:var(--line2)}.filt button[aria-pressed=true]{color:#fff;background:hsl(var(--ac) / .18);border-color:hsl(var(--ac) / .5)}
+.filt .lnk{margin-inline-start:auto}
+
+/* ---------- overview ---------- */
+.ov{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.hero{display:grid;grid-template-columns:minmax(260px,440px) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,56px);padding:8px 0 4px}
+.core{position:relative;aspect-ratio:1;width:100%;max-width:440px;justify-self:center;display:grid;place-items:center}
+.core::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,hsl(262 90% 60% / .28),hsl(220 90% 50% / .08) 55%,transparent 70%);filter:blur(10px);transition:background .8s}
+.halo{position:absolute;inset:0;pointer-events:none}
+.halo i{position:absolute;inset:0;border-radius:50%;border:1px solid hsl(230 80% 80% / .08)}
+.halo i:nth-child(1){inset:2%;background:conic-gradient(from 0deg,transparent 0 70%,hsl(var(--ac) / .55) 82%,transparent 84%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));animation:spin 14s linear infinite}
+.halo i:nth-child(2){inset:9%;border-style:dashed;border-color:hsl(210 90% 70% / .14);animation:spin 40s linear infinite reverse}
+.halo i:nth-child(3){inset:16%;background:repeating-conic-gradient(hsl(230 80% 85% / .28) 0 .6deg,transparent .6deg 6deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));opacity:.5;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+html[data-core=think] .halo i:nth-child(1){animation-duration:2.4s;background:conic-gradient(from 0deg,transparent 0 55%,#a78bfa 80%,#fff 84%,transparent 86%)}
+html[data-core=think] .core::before{background:radial-gradient(circle,hsl(262 95% 64% / .45),hsl(262 90% 50% / .12) 55%,transparent 70%)}
+html[data-core=listen] .halo i:nth-child(1){animation-duration:5s;background:conic-gradient(from 0deg,transparent 0 60%,var(--blue) 82%,transparent 85%)}
+html[data-core=listen] .core::before{background:radial-gradient(circle,hsl(199 95% 60% / .4),hsl(210 90% 50% / .1) 55%,transparent 70%)}
+html[data-core=speak] .halo i:nth-child(1){animation-duration:3.5s;background:conic-gradient(from 0deg,transparent 0 60%,var(--rose) 82%,transparent 85%)}
+html[data-core=speak] .core::before{background:radial-gradient(circle,hsl(322 90% 66% / .35),hsl(262 90% 50% / .1) 55%,transparent 70%);animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05);opacity:.8}}
+.orbw{position:relative;z-index:1;margin:0;width:78%;border-radius:50%}
+.orbw canvas{width:100%;height:auto;aspect-ratio:1;max-width:none}
+.orbw span{position:absolute;bottom:-4%;left:50%;transform:translateX(-50%);background:hsl(232 55% 6% / .85);backdrop-filter:blur(8px);border:1px solid var(--line2);color:var(--ink);font:600 12.5px var(--ff);padding:7px 14px;white-space:nowrap;box-shadow:0 8px 24px -10px #000}
+.orbw[data-s=idle] span::before{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.orbw[data-s=think] span::before{background:var(--vio);box-shadow:0 0 10px var(--vio);animation:blink .8s infinite}
+.orbw[data-s=listen] span::before{background:var(--blue);box-shadow:0 0 10px var(--blue)}
+.orbw[data-s=speak] span::before{background:var(--rose);box-shadow:0 0 10px var(--rose)}
+#orb{filter:hue-rotate(calc((var(--h) - 266) * 1deg)) saturate(1.15)}
+.hero-meta{display:flex;flex-direction:column;gap:12px;min-width:0}
+.hero-meta .eyebrow{display:flex;align-items:center;gap:8px;margin:0}
+.hello{font:700 clamp(28px,4.4vw,52px)/1.08 var(--fd);color:#fff;margin:0;letter-spacing:-.03em;background:linear-gradient(100deg,#fff 30%,#c4b5fd 65%,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+[lang=ar] .hello{font-family:"Noto Kufi Arabic","Cairo",sans-serif;letter-spacing:0;line-height:1.3}
+.hero-meta .sub{margin:0;color:var(--mute);font-size:clamp(15px,1.4vw,17px);max-width:560px;line-height:1.8}
+.vitals{margin:6px 0 0;max-width:560px}
+.vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vrow .btn{min-height:38px!important;padding:7px 14px!important;font-size:13.5px!important;border-radius:12px}
+.vrow #voiceSet{width:100%}.vrow #voiceN{width:100%}
+/* mission input */
+.mission{padding:0;overflow:hidden;border-color:hsl(var(--ac) / .25);background:linear-gradient(180deg,hsl(240 50% 9% / .85),hsl(232 55% 6% / .8))}
+.mission::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--ang,0deg),transparent 0 60%,hsl(var(--ac) / .9),hsl(199 95% 60% / .9),transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.0;transition:opacity .4s;pointer-events:none;animation:ang 6s linear infinite}
+.mission:focus-within::before,html[data-core=think] .mission::before{opacity:1}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes ang{to{--ang:360deg}}
+.mi-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 22px 0}
+.mi-hint{font:400 12px var(--ff);color:hsl(228 20% 42%)}
+#chatF{display:flex;align-items:flex-end;gap:10px;padding:10px 14px 12px 22px;flex-wrap:nowrap}
+[dir=rtl] #chatF{padding:10px 22px 12px 14px}
+#chatI{flex:1;min-height:58px;max-height:220px;resize:none;border:0;background:transparent;box-shadow:none;padding:12px 0;font:500 clamp(17px,1.7vw,21px)/1.55 var(--ff);color:#fff;border-radius:0}
+#chatI:focus,#chatI:focus-visible{box-shadow:none;outline:none}
+#chatI::placeholder{color:hsl(228 22% 44%)}
+#chatF .btn.go{min-height:50px;padding:0 20px;border-radius:16px;flex:none}
+#chatF .btn.go .ico,#chatF .btn.go svg{width:18px;height:18px}[dir=rtl] #chatF .btn.go svg{transform:scaleX(-1)}
+#chatF .mic{width:50px;height:50px;min-height:50px;border-radius:16px;font-size:0;position:relative}
+#chatF .mic::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.6 11a6.4 6.4 0 0 0 12.8 0M12 17.4V21'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.6 11a6.4 6.4 0 0 0 12.8 0M12 17.4V21'/%3E%3C/svg%3E") center/contain no-repeat}
+#chatF .mic.on{background:hsl(199 95% 55% / .2);border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 6px hsl(199 95% 55% / .12);animation:micp 1.4s ease-in-out infinite}
+@keyframes micp{50%{box-shadow:0 0 0 12px hsl(199 95% 55% / 0)}}
+.mission .chips{padding:0 22px 4px}
+.chips button{border:1px solid var(--line);color:var(--mute);background:hsl(232 50% 10% / .5);font-size:13px;transition:all .2s}
+.chips button:hover{color:#fff;border-color:hsl(var(--ac) / .5);background:hsl(var(--ac) / .1)}
+#aiNote{padding:0 22px}
+.console{border-top:1px solid var(--line);background:hsl(232 60% 4% / .45);padding:14px 22px 16px}
+.console .head2 h2{font:600 12px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0}
+[lang=ar] .console .head2 h2{letter-spacing:.02em;font-size:12.5px}
+.chat{height:auto;min-height:60px;max-height:min(48vh,460px);gap:10px;padding:4px 0}
+.chat:empty::before{content:"";display:block;height:20px}
+.msg{font-size:15px;line-height:1.75;border-radius:16px;padding:11px 15px;animation:msgIn .35s var(--ease) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}}
+.msg.me{background:linear-gradient(135deg,hsl(262 70% 40% / .9),hsl(230 75% 42% / .9));border:1px solid hsl(var(--ac) / .35)}
+.msg.ai{background:hsl(232 45% 11% / .9);border:1px solid var(--line)}
+.msg.ai.pending{color:transparent;min-width:64px;position:relative}
+.msg.ai.pending::after{content:"";position:absolute;inset:0;margin:auto;width:34px;height:8px;background:radial-gradient(circle,var(--a3) 45%,transparent 50%) 0 50%/8px 8px repeat-x;-webkit-mask:linear-gradient(90deg,#000 30%,transparent 30% 35%,#000 35% 65%,transparent 65% 70%,#000 70%);animation:typing 1s steps(3) infinite}
+@keyframes typing{0%{opacity:.4}50%{opacity:1}}
+.msg.act{border:0;background:transparent;color:var(--faint);font:400 13px var(--ff);padding:2px 0;align-self:stretch;text-align:center}
+.msg.ask{border:1px solid hsl(43 96% 56% / .55);background:linear-gradient(180deg,hsl(43 90% 50% / .08),hsl(232 50% 9% / .9));box-shadow:0 0 0 4px hsl(43 96% 56% / .06),0 18px 40px -24px hsl(43 96% 56% / .6)}
+.msg.ask b{color:var(--amber);font-family:var(--fd)}
+.msg.ask .row .btn:first-child{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1b1205;box-shadow:0 10px 24px -12px #f59e0b}
+/* overview panels */
+.ovgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+#ovMis{grid-column:span 7}#ovLive{grid-column:span 5;grid-row:span 2}#ovNet{grid-column:span 4}#ovMem{grid-column:span 3}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.ph h3{font:600 15.5px/1.3 var(--ff);color:#fff;margin:4px 0 0}
+.sub2{font:600 11px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:hsl(228 20% 40%);margin:14px 4px 6px}
+[lang=ar] .sub2{letter-spacing:.02em;font-size:12px}
+.mrows{display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;text-align:start;border:1px solid transparent;background:hsl(232 50% 10% / .35);border-radius:16px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer;transition:background .25s,border-color .25s,transform .3s var(--ease)}
+.mrow:hover{background:hsl(232 50% 14% / .6);border-color:var(--line2);transform:translateX(2px)}[dir=rtl] .mrow:hover{transform:translateX(-2px)}
+.mrow.sel{border-color:hsl(var(--ac) / .5);background:hsl(var(--ac) / .09)}
+.mt{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.mt b{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt small{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--faint);font-size:12px}
+.ring{--p:0;flex:none;width:36px;height:36px;border-radius:50%;position:relative;background:conic-gradient(var(--a1) calc(var(--p) * 360deg),hsl(230 40% 30% / .35) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.mrow.done .ring{background:var(--ok)}.mrow.fail .ring{background:var(--bad)}.mrow.ask .ring{background:conic-gradient(var(--amber) calc(var(--p) * 360deg),hsl(43 60% 40% / .3) 0)}
+.ring .spin{position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 65%,var(--blue) 95%,transparent);animation:spin 1s linear infinite}
+.alog{list-style:none;margin:0;padding:0;position:relative}
+.alog::before{content:"";position:absolute;inset-block:6px;inset-inline-start:57px;width:1px;background:linear-gradient(var(--line2),transparent)}
+.lv{display:grid;grid-template-columns:44px 26px 1fr;align-items:start;gap:0 6px;padding:7px 0;font-size:13.5px;animation:msgIn .4s var(--ease) both}
+.lv time{font:400 11px/22px var(--fm);color:hsl(228 20% 44%);direction:ltr;text-align:end}
+.lic{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:hsl(232 50% 12%);border:1px solid var(--line);position:relative;z-index:1;color:var(--mute)}
+.lic .ico{width:13px;height:13px}
+.lv.tool .lic{color:#c4b5fd;border-color:hsl(258 90% 66% / .35)}.lv.ask .lic{color:var(--amber);border-color:hsl(43 96% 56% / .4)}.lv.done .lic,.lv.ok .lic,.lv.yes .lic{color:var(--ok)}.lv.err .lic,.lv.no .lic{color:var(--bad)}.lv.mis .lic{color:var(--blue)}
+.ltx{color:var(--mute);line-height:1.6;padding-top:1px;overflow-wrap:anywhere}.lv.mis .ltx,.lv.done .ltx{color:#fff}
+.ltx em{font-style:normal;font:600 10.5px var(--ff);color:var(--a3);background:hsl(var(--ac) / .12);border-radius:6px;padding:2px 6px;margin-inline-end:6px}
+.alog.full .day{display:block;padding:18px 0 8px;font:600 12px var(--fd);color:#fff;letter-spacing:.04em}
+.alog.full{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 20px 16px}
+.alog.full::before{inset-inline-start:77px}
+.memchips{display:flex;flex-wrap:wrap;gap:6px}
+.memchips span{font-size:12.5px;line-height:1.5;padding:6px 10px;border-radius:12px;background:linear-gradient(135deg,hsl(258 60% 30% / .35),hsl(220 60% 25% / .25));border:1px solid hsl(var(--ac) / .2);color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* network */
+svg.net{width:100%;height:auto;display:block}
+.net .orbit{fill:none;stroke:hsl(230 70% 75% / .08);stroke-dasharray:2 6}.net .o2{stroke-dasharray:1 4}
+.net .edge{stroke:hsl(230 70% 75% / .12);stroke-width:1}
+.net .edge.work{stroke:url(#none);stroke:var(--a1);stroke-width:1.6;stroke-dasharray:4 6;animation:flowd 1s linear infinite;filter:drop-shadow(0 0 4px var(--vio))}
+.net .edge.off{stroke-dasharray:2 5;opacity:.5}
+@keyframes flowd{to{stroke-dashoffset:-20}}
+.net .hub{fill:hsl(250 60% 12%);stroke:var(--a1);stroke-width:1.5}.net .hub.work{animation:hubp 1.2s ease-in-out infinite}
+@keyframes hubp{50%{stroke-width:4;filter:drop-shadow(0 0 10px var(--vio))}}
+.net .aura{opacity:.8}.net .aura.work{animation:breathe 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.net .hubt{fill:#fff;font:800 11px "Sora",sans-serif;text-anchor:middle;letter-spacing:-.02em}.net.big .hubt{font-size:17px}
+.net .node circle{fill:hsl(232 50% 10%);stroke:hsl(230 70% 75% / .25);stroke-width:1.2;transition:all .3s}
+.net .node .ni{fill:none;stroke:var(--mute);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.net .node text{fill:var(--mute);font:600 12px var(--ff);text-anchor:middle}
+.net .node.work circle{stroke:var(--a1);fill:hsl(258 60% 18%);filter:drop-shadow(0 0 8px var(--vio))}.net .node.work .ni{stroke:#fff}
+.net .node.off{opacity:.38}
+.net.big .node{cursor:pointer}.net.big .node:hover circle,.net.big .node:focus circle{stroke:var(--blue);fill:hsl(214 60% 16%)}.net.big .node:focus{outline:none}
+.netwrap{background:radial-gradient(60% 70% at 50% 50%,hsl(258 60% 14% / .5),transparent 75%),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px clamp(8px,3vw,30px);margin-bottom:20px}
+.aglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:2px 24px}
+.ag{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:start;padding:16px 4px;border-bottom:1px solid var(--line);transition:background .4s}
+.ag.flash{background:hsl(var(--ac) / .12);border-radius:14px}
+.agi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,hsl(258 50% 20% / .7),hsl(222 50% 14% / .7));border:1px solid var(--line2);color:var(--a3)}
+.ag.work .agi{box-shadow:0 0 0 4px hsl(var(--ac) / .15),0 0 24px hsl(var(--ac) / .5);color:#fff}.ag.off .agi{opacity:.45}
+.agh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.agh b{font:600 15.5px var(--ff);color:#fff}
+.agt p{margin:4px 0 8px;color:var(--mute);font-size:13.5px;line-height:1.7}
+.tchips{display:flex;flex-wrap:wrap;gap:5px}
+.tchips code{font:500 11.5px var(--ff);padding:4px 8px;border-radius:8px;background:hsl(232 50% 12% / .8);border:1px solid var(--line);color:var(--mute)}
+.agn{text-align:end;min-width:64px}.agn strong{display:block;font:600 22px var(--fd);color:#fff}.agn small{color:var(--faint);font-size:11.5px}
+/* missions page */
+.mgrid{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:22px;align-items:start}
+.mlist2{position:sticky;top:96px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 120px);overflow-y:auto;padding-inline-end:4px;scrollbar-width:thin}
+.mdetail{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2.4vw,30px);min-height:360px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mtime{font:400 12.5px var(--ff);color:var(--faint)}
+.mgoal{font:700 clamp(20px,2.4vw,28px)/1.35 var(--ff);color:#fff;margin:14px 0 16px;letter-spacing:-.01em}
+.mprog{height:4px;border-radius:4px;background:var(--trk);overflow:hidden;margin-bottom:24px}
+.mprog i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--blue));box-shadow:0 0 12px var(--vio);transition:width .6s var(--ease)}
+.mprog.ind i{width:40%!important;animation:ind 1.4s ease-in-out infinite}
+@keyframes ind{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}[dir=rtl] .mprog.ind i{animation-name:indr}@keyframes indr{0%{transform:translateX(110%)}100%{transform:translateX(-260%)}}
+.mcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}
+.mblk h4{display:flex;align-items:center;gap:8px;font:600 12px var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+[lang=ar] .mblk h4{letter-spacing:.02em;font-size:13px}
+.mblk h4 .ico{width:16px;height:16px;color:var(--a3)}
+.mblk h4:not(:first-child){margin-top:22px}
+.muted{color:var(--faint);font-size:13.5px;margin:0}
+.plan,.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.plan li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:9px 0;color:var(--mute);font-size:14px}
+.plan li span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2)}.plan li span .ico{width:13px;height:13px}
+.plan li.done{color:#fff}.plan li.done span{background:hsl(160 64% 52% / .15);border-color:hsl(160 64% 52% / .5);color:var(--ok)}
+.plan small,.steps small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;position:relative}
+.steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:14px;top:38px;bottom:-4px;width:1px;background:var(--line2)}
+.sdot{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:hsl(232 50% 12%);border:1px solid var(--line2);color:var(--mute)}.sdot .ico{width:14px;height:14px}
+.steps li.ok .sdot{color:var(--ok);border-color:hsl(160 64% 52% / .45)}.steps li.fail .sdot,.steps li.no .sdot{color:var(--bad);border-color:hsl(350 95% 71% / .45)}
+.steps li.ask .sdot{color:var(--amber);border-color:hsl(43 96% 56% / .6);box-shadow:0 0 14px hsl(43 96% 56% / .35)}.steps li.run .sdot{color:#c4b5fd;border-color:var(--a1);animation:hubp 1.2s infinite}
+.steps b{font-weight:600;font-size:14px;color:#fff}
+.steps pre{margin:6px 0 0;font:400 11.5px/1.6 var(--fm);color:var(--mute);background:hsl(232 60% 5% / .7);border:1px solid var(--line);border-radius:10px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto}
+.steps .sm{color:hsl(228 20% 44%)}
+.report{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.rep{white-space:pre-wrap;line-height:1.9;font-size:15px;color:var(--ink);background:linear-gradient(135deg,hsl(258 50% 16% / .35),hsl(220 50% 12% / .25));border:1px solid hsl(var(--ac) / .2);border-radius:16px;padding:16px 18px}
+.mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+/* workflows, memory, settings */
+.flows{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.flows li{display:grid;grid-template-columns:44px 1fr auto auto;gap:14px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);transition:background .25s}
+.flows li:last-child{border:0}.flows li:hover{background:hsl(232 50% 14% / .35)}
+.fic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:hsl(232 50% 12% / .8);border:1px solid var(--line);color:var(--mute)}
+.flows li.on .fic,.flows li.run .fic,.ilist li.ok .fic{color:var(--a3);border-color:hsl(var(--ac) / .4);box-shadow:0 0 18px -4px hsl(var(--ac) / .6)}
+.flows li.na{opacity:.62}
+.ft b{display:block;font-weight:600;color:#fff;font-size:15px}.ft small{color:var(--faint);font-size:13px}
+.ctx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin-bottom:18px}
+.cblk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.cblk h4{display:flex;align-items:center;gap:8px;font:600 12px var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}[lang=ar] .cblk h4{letter-spacing:.02em;font-size:13px}
+.cblk h4 .ico{width:16px;height:16px;color:var(--a3)}
+.kv{list-style:none;margin:0;padding:0}.kv li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.kv li:last-child{border:0}.kv span{color:var(--mute)}.kv b{font-weight:600;color:#fff;text-align:end}
+.memc #memF{margin-bottom:8px}.memc #memF .btn{width:48px;padding:0;font-size:20px}
+.ints .ilist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:4px 22px}
+.ilist li{display:grid;grid-template-columns:40px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.ilist .fic{grid-row:span 2}.ilist b{font-weight:600;font-size:14px;color:#fff}.ilist small{grid-column:2;color:var(--faint);font-size:12.5px}.ilist .dot{grid-row:1/3;grid-column:3}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:13.5px;color:var(--mute)}
+/* phone bar */
+.bnav{background:linear-gradient(180deg,hsl(232 55% 6% / .82),hsl(232 60% 4% / .96));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);grid-template-columns:1fr 1fr 72px 1fr 1fr;align-items:end}
+.bnav button{color:var(--faint);font:600 11px var(--ff);min-height:54px;position:relative}
+.bnav button b{filter:none;opacity:1;display:grid;place-items:center}.bnav button b .ico{width:22px;height:22px}
+.bnav button.on{color:#fff;background:transparent}.bnav button.on b{color:var(--a3);filter:drop-shadow(0 0 8px hsl(var(--ac) / .8))}
+.bnav button.on::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--vio),var(--blue))}
+.bnav .corebtn{width:62px;height:62px;min-height:62px;border-radius:50%;margin:-22px auto 2px;background:radial-gradient(circle at 35% 30%,#a78bfa,var(--vio2) 55%,#1e3a8a);color:#fff;box-shadow:0 0 0 4px hsl(232 60% 4%),0 0 0 5px hsl(var(--ac) / .4),0 12px 30px -6px var(--vio);padding:0}
+.bnav .corebtn b .ico{width:26px;height:26px}
+html[data-core=listen] .bnav .corebtn{background:radial-gradient(circle at 35% 30%,#7dd3fc,#2563eb 60%,#1e1b4b);animation:micp 1.4s infinite}
+.bnav [data-go2=missions][data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:4px;inset-inline-end:calc(50% - 22px);font:600 10px/16px var(--fm);min-width:16px;height:16px;border-radius:8px;background:var(--vio);color:#fff;box-shadow:0 0 10px var(--vio)}
+.scrim{position:fixed;inset:0;z-index:39;background:hsl(232 60% 3% / .6);backdrop-filter:blur(3px);animation:fade .3s both}
+@keyframes fade{from{opacity:0}}
+.sheet{background:hsl(232 60% 3% / .65)}.sheetb{background:var(--sheet)}
+/* boot sequence */
+.boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(60% 50% at 50% 50%,hsl(258 70% 14%),var(--void) 70%);pointer-events:none;transition:opacity .55s ease,filter .55s ease}
+.boot b{font:800 clamp(56px,10vw,110px)/1 "Sora",sans-serif;letter-spacing:-.05em;color:#fff;animation:bootIn 1s var(--ease) both;direction:ltr}
+.boot b i{font-style:normal;color:var(--vio);text-shadow:0 0 24px var(--vio)}
+.boot span{font:400 14px "Sora",sans-serif;letter-spacing:.3em;color:var(--mute);text-transform:uppercase;animation:bootIn 1s .25s var(--ease) both}
+.boot u{width:min(240px,50vw);height:1px;background:linear-gradient(90deg,transparent,var(--vio),var(--blue),transparent);animation:scan 1.1s var(--ease) both}
+.boot.out{opacity:0;filter:blur(8px)}
+@keyframes bootIn{from{opacity:0;letter-spacing:.2em;filter:blur(12px)}}
+@keyframes scan{from{transform:scaleX(0)}}
+/* lock + onboarding wear the brand */
+.lock{background:radial-gradient(60% 50% at 50% 40%,hsl(258 70% 16%),var(--void) 75%)}
+.lock h2{font-family:var(--fd);color:#fff}
+/* ---------- responsive ---------- */
+@media (max-width:1180px){#ovMis{grid-column:span 12}#ovLive{grid-column:span 7;grid-row:auto}#ovNet{grid-column:span 5}#ovMem{grid-column:span 12}.mcols{grid-template-columns:1fr}}
+@media (min-width:900px){.bnav{display:none}main{padding-bottom:60px}}
+@media (max-width:899px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(84vw,300px);transform:translateX(-105%);transition:transform .45s var(--ease);box-shadow:30px 0 80px -30px #000}
+ [dir=rtl] .side{transform:translateX(105%)}
+ .side.open,[dir=rtl] .side.open{transform:none}
+ html.side-mini .side .tagline,html.side-mini .side .ngrp,html.side-mini .side .nav span{display:revert}
+ .sidet{display:none}
+ .hamb{display:grid}
+ header.topbar{padding:10px 16px}
+ .tb-tools .langB{padding:6px 10px}
+ main{padding:16px 16px calc(104px + env(safe-area-inset-bottom,0px))}
+ .hero{grid-template-columns:1fr;gap:6px;text-align:center}
+ .core{max-width:min(62vw,270px)}
+ .hello{font-size:clamp(26px,8vw,34px)}
+ .hero-meta{align-items:center}.hero-meta .eyebrow{justify-content:center}
+ .vrow{justify-content:center}.vitals{width:100%}
+ .ovgrid{grid-template-columns:minmax(0,1fr)}#ovMis,#ovLive,#ovNet,#ovMem{grid-column:auto;grid-row:auto}
+ .mgrid{grid-template-columns:minmax(0,1fr)}.mlist2{position:static;max-height:none}
+ .flows li{grid-template-columns:40px 1fr auto;padding:14px}.flows li .lnk2{grid-column:2/-1;justify-self:start;margin-top:-4px}
+ #chatF{padding:8px 10px 10px 16px}[dir=rtl] #chatF{padding:8px 16px 10px 10px}
+ #chatF .btn.go span{display:none}#chatF .btn.go{width:50px;padding:0}
+ .mi-hint{display:none}
+}
+@media (max-width:420px){.ag{grid-template-columns:40px 1fr}.agn{grid-column:2;text-align:start;display:flex;gap:6px;align-items:baseline}.agn strong{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.halo i,.ring .spin,.net .edge.work,.mission::before,section.enter,.msg,.lv,.boot,.pill::before{animation:none!important}.app,.side{transition:none}}
+/* light mode keeps the identity, on a pale field */
+:root[data-ui=light]{--void:#eef0f8;--night:#f6f7fc;--ink:#0b1026;--mute:#4a5274;--faint:#6b7396;--line:hsl(232 40% 40% / .12);--line2:hsl(232 40% 40% / .22);--card:linear-gradient(180deg,#fff,hsl(232 50% 98%));--trk:hsl(232 40% 88%)}
+:root[data-ui=light] body{background:radial-gradient(90% 60% at 72% -8%,hsl(258 90% 90% / .8),transparent 60%),linear-gradient(180deg,#f7f8fd,#eceffa) fixed}
+:root[data-ui=light] .side,:root[data-ui=light] header.topbar,:root[data-ui=light] .bnav{background:hsl(232 50% 98% / .88)}
+:root[data-ui=light] .wm,:root[data-ui=light] .crumb h1,:root[data-ui=light] .card h2,:root[data-ui=light] .ph h3,:root[data-ui=light] .mt b,:root[data-ui=light] .agh b,:root[data-ui=light] .ft b,:root[data-ui=light] .steps b,:root[data-ui=light] .kv b,:root[data-ui=light] .ilist b,:root[data-ui=light] .mgoal,:root[data-ui=light] .nav.on,:root[data-ui=light] .ltx,:root[data-ui=light] #chatI,:root[data-ui=light] .agn strong,:root[data-ui=light] .stat strong{color:#0b1026;text-shadow:none}
+:root[data-ui=light] .hello{background:linear-gradient(100deg,#1e1b4b,#6d28d9 60%,#2563eb);-webkit-background-clip:text;background-clip:text}
+:root[data-ui=light] .mission,:root[data-ui=light] .msg.ai,:root[data-ui=light] .mrow,:root[data-ui=light] .console,:root[data-ui=light] .stat,:root[data-ui=light] input,:root[data-ui=light] select,:root[data-ui=light] textarea,:root[data-ui=light] .lic,:root[data-ui=light] .sdot,:root[data-ui=light] .fic,:root[data-ui=light] .tchips code,:root[data-ui=light] .agi,:root[data-ui=light] .steps pre,:root[data-ui=light] .net .node circle,:root[data-ui=light] .net .hub{background:#fff;fill:#fff}
+:root[data-ui=light] #chatI{background:transparent}
+:root[data-ui=light] .boot{background:radial-gradient(60% 50% at 50% 50%,#ede9fe,#f6f7fc 70%)}:root[data-ui=light] .boot b{color:#0b1026}
 </style>
 </head>
 <body>
 <script>try{if(window.Capacitor&&localStorage.getItem('leo.lock')==='1')document.documentElement.classList.add('locked')}catch(e){}</script>
 <div class="lock" id="lockS" hidden><canvas aria-hidden="true"></canvas><b class="lockmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lkBg" cx="42%" cy="38%" r="75%"><stop offset="0" stop-color="#3d1a86"/><stop offset=".55" stop-color="#1c0a45"/><stop offset="1" stop-color="#0b0420"/></radialGradient><radialGradient id="lkNeb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#a86cf8" stop-opacity=".55"/><stop offset=".6" stop-color="#7b3fe4" stop-opacity=".18"/><stop offset="1" stop-color="#7b3fe4" stop-opacity="0"/></radialGradient><linearGradient id="lkLn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".55" stop-color="#e9c8ff"/><stop offset="1" stop-color="#b48cff"/></linearGradient><linearGradient id="lkRing" x1="0" x2="1"><stop offset="0" stop-color="#f2a65a" stop-opacity=".9"/><stop offset=".5" stop-color="#c9a8ff" stop-opacity=".25"/><stop offset="1" stop-color="#a86cf8" stop-opacity=".85"/></linearGradient><radialGradient id="lkHrt"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe6b8"/><stop offset=".6" stop-color="#ffb04a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient><radialGradient id="lkSt"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#efe2ff" stop-opacity=".9"/><stop offset="1" stop-color="#c9a8ff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" rx="23" fill="url(#lkBg)"/><circle cx="52" cy="44" r="40" fill="url(#lkNeb)"/><circle cx="12" cy="14" r="0.50" fill="#fff" opacity=".55"/><circle cx="80" cy="16" r="0.60" fill="#fff" opacity=".55"/><circle cx="90" cy="30" r="0.40" fill="#fff" opacity=".55"/><circle cx="14" cy="80" r="0.50" fill="#fff" opacity=".55"/><circle cx="74" cy="84" r="0.60" fill="#fff" opacity=".55"/><circle cx="56" cy="12" r="0.40" fill="#fff" opacity=".55"/><circle cx="8" cy="52" r="0.40" fill="#fff" opacity=".55"/><circle cx="92" cy="74" r="0.50" fill="#fff" opacity=".55"/><circle cx="30" cy="88" r="0.40" fill="#fff" opacity=".55"/><ellipse cx="53" cy="45" rx="45.00" ry="15.00" transform="rotate(-24 53 45)" fill="none" stroke="url(#lkRing)" stroke-width="1.60"/><g stroke="url(#lkLn)" stroke-width="1.35" stroke-linecap="round" opacity=".9"><line x1="22" y1="31" x2="30" y2="22.5"/><line x1="30" y1="22.5" x2="41.5" y2="24.5"/><line x1="41.5" y1="24.5" x2="46" y2="37"/><line x1="46" y1="37" x2="40" y2="49"/><line x1="40" y1="49" x2="37" y2="63"/><line x1="46" y1="37" x2="67" y2="37.5"/><line x1="67" y1="37.5" x2="86" y2="51"/><line x1="86" y1="51" x2="65" y2="53"/><line x1="65" y1="53" x2="37" y2="63"/><line x1="67" y1="37.5" x2="65" y2="53"/></g><circle cx="22" cy="31" r="4.68" fill="url(#lkSt)"/><circle cx="22" cy="31" r="1.12" fill="#fff"/><circle cx="30" cy="22.5" r="3.90" fill="url(#lkSt)"/><circle cx="30" cy="22.5" r="0.93" fill="#fff"/><circle cx="41.5" cy="24.5" r="4.68" fill="url(#lkSt)"/><circle cx="41.5" cy="24.5" r="1.12" fill="#fff"/><circle cx="46" cy="37" r="6.50" fill="url(#lkSt)"/><circle cx="46" cy="37" r="1.55" fill="#fff"/><circle cx="40" cy="49" r="4.16" fill="url(#lkSt)"/><circle cx="40" cy="49" r="0.99" fill="#fff"/><circle cx="67" cy="37.5" r="5.72" fill="url(#lkSt)"/><circle cx="67" cy="37.5" r="1.36" fill="#fff"/><circle cx="86" cy="51" r="6.50" fill="url(#lkSt)"/><circle cx="86" cy="51" r="1.55" fill="#fff"/><circle cx="65" cy="53" r="4.68" fill="url(#lkSt)"/><circle cx="65" cy="53" r="1.12" fill="#fff"/><circle cx="37" cy="63" r="13.00" fill="url(#lkHrt)"/><path d="M37 53C38.2 61.8 38.2 61.8 47 63C38.2 64.2 38.2 64.2 37 73C35.8 64.2 35.8 64.2 27 63C35.8 61.8 35.8 61.8 37 53Z" fill="#fff6e6"/><circle cx="37" cy="63" r="2.40" fill="#fff"/></svg></b><h2>ليو مقفل</h2><button class="btn" id="lockB" type="button">افتح بالبصمة</button><p class="note" id="lockN"></p></div>
 <div class="app">
-<header>
-  <div class="top">
-    <div class="logo"><b class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="hmBg" cx="42%" cy="38%" r="75%"><stop offset="0" stop-color="#3d1a86"/><stop offset=".55" stop-color="#1c0a45"/><stop offset="1" stop-color="#0b0420"/></radialGradient><radialGradient id="hmNeb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#a86cf8" stop-opacity=".55"/><stop offset=".6" stop-color="#7b3fe4" stop-opacity=".18"/><stop offset="1" stop-color="#7b3fe4" stop-opacity="0"/></radialGradient><linearGradient id="hmLn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".55" stop-color="#e9c8ff"/><stop offset="1" stop-color="#b48cff"/></linearGradient><linearGradient id="hmRing" x1="0" x2="1"><stop offset="0" stop-color="#f2a65a" stop-opacity=".9"/><stop offset=".5" stop-color="#c9a8ff" stop-opacity=".25"/><stop offset="1" stop-color="#a86cf8" stop-opacity=".85"/></linearGradient><radialGradient id="hmHrt"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe6b8"/><stop offset=".6" stop-color="#ffb04a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient><radialGradient id="hmSt"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#efe2ff" stop-opacity=".9"/><stop offset="1" stop-color="#c9a8ff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" rx="23" fill="url(#hmBg)"/><circle cx="52" cy="44" r="40" fill="url(#hmNeb)"/><circle cx="12" cy="14" r="0.50" fill="#fff" opacity=".55"/><circle cx="80" cy="16" r="0.60" fill="#fff" opacity=".55"/><circle cx="90" cy="30" r="0.40" fill="#fff" opacity=".55"/><circle cx="14" cy="80" r="0.50" fill="#fff" opacity=".55"/><circle cx="74" cy="84" r="0.60" fill="#fff" opacity=".55"/><circle cx="56" cy="12" r="0.40" fill="#fff" opacity=".55"/><circle cx="8" cy="52" r="0.40" fill="#fff" opacity=".55"/><circle cx="92" cy="74" r="0.50" fill="#fff" opacity=".55"/><circle cx="30" cy="88" r="0.40" fill="#fff" opacity=".55"/><ellipse cx="53" cy="45" rx="45.00" ry="15.00" transform="rotate(-24 53 45)" fill="none" stroke="url(#hmRing)" stroke-width="1.60"/><g stroke="url(#hmLn)" stroke-width="1.35" stroke-linecap="round" opacity=".9"><line x1="22" y1="31" x2="30" y2="22.5"/><line x1="30" y1="22.5" x2="41.5" y2="24.5"/><line x1="41.5" y1="24.5" x2="46" y2="37"/><line x1="46" y1="37" x2="40" y2="49"/><line x1="40" y1="49" x2="37" y2="63"/><line x1="46" y1="37" x2="67" y2="37.5"/><line x1="67" y1="37.5" x2="86" y2="51"/><line x1="86" y1="51" x2="65" y2="53"/><line x1="65" y1="53" x2="37" y2="63"/><line x1="67" y1="37.5" x2="65" y2="53"/></g><circle cx="22" cy="31" r="4.68" fill="url(#hmSt)"/><circle cx="22" cy="31" r="1.12" fill="#fff"/><circle cx="30" cy="22.5" r="3.90" fill="url(#hmSt)"/><circle cx="30" cy="22.5" r="0.93" fill="#fff"/><circle cx="41.5" cy="24.5" r="4.68" fill="url(#hmSt)"/><circle cx="41.5" cy="24.5" r="1.12" fill="#fff"/><circle cx="46" cy="37" r="6.50" fill="url(#hmSt)"/><circle cx="46" cy="37" r="1.55" fill="#fff"/><circle cx="40" cy="49" r="4.16" fill="url(#hmSt)"/><circle cx="40" cy="49" r="0.99" fill="#fff"/><circle cx="67" cy="37.5" r="5.72" fill="url(#hmSt)"/><circle cx="67" cy="37.5" r="1.36" fill="#fff"/><circle cx="86" cy="51" r="6.50" fill="url(#hmSt)"/><circle cx="86" cy="51" r="1.55" fill="#fff"/><circle cx="65" cy="53" r="4.68" fill="url(#hmSt)"/><circle cx="65" cy="53" r="1.12" fill="#fff"/><circle cx="37" cy="63" r="13.00" fill="url(#hmHrt)"/><path d="M37 53C38.2 61.8 38.2 61.8 47 63C38.2 64.2 38.2 64.2 37 73C35.8 64.2 35.8 64.2 27 63C35.8 61.8 35.8 61.8 37 53Z" fill="#fff6e6"/><circle cx="37" cy="63" r="2.40" fill="#fff"/></svg></b><div><h1 class="wm" lang="en" dir="ltr" aria-label="Leo">Leo<i class="spark" aria-hidden="true"></i></h1><small>وكيلك الذكي يشتغل عنك</small></div></div>
-    <div style="display:flex;gap:6px"><button class="langB" id="srchB" type="button" aria-label="ابحث">🔍</button><button class="langB" id="uiB" type="button" aria-label="الوضع الليلي أو النهاري">🌙</button><button class="langB" id="langB" type="button" lang="en">English</button></div>
+<aside class="side" id="side" aria-label="LEO">
+  <div class="brand"><button class="wm" id="wmB" type="button" aria-label="LEO" data-go="home">LEO<i>.</i></button><small class="tagline" lang="en" dir="ltr">Your mind. Your agent.</small></div>
+  <nav class="snav" id="snav" aria-label="التنقل الرئيسي"></nav>
+  <div class="sfoot" id="sfoot"></div>
+  <button class="sidet" id="sideT" type="button" aria-label="طي الشريط الجانبي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+<div class="stage">
+<header class="topbar">
+  <div class="tb">
+    <button class="hamb" id="hamb" type="button" aria-label="القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="crumb"><span class="eyebrow" id="pgEye"></span><h1 id="pgT"></h1></div>
+    <div class="tb-tools"><button class="langB" id="srchB" type="button" aria-label="ابحث">🔍</button><button class="langB" id="uiB" type="button" aria-label="الوضع الليلي أو النهاري">🌙</button><button class="langB" id="langB" type="button" lang="en">English</button></div>
   </div>
   <div id="srchP" hidden style="padding:4px 0 10px"><input id="srchI" type="search" placeholder="ابحث في كل شي: مهام، مصاريف، ملاحظات، مستندات…" autocomplete="off" style="width:100%"><ul class="list" id="srchL" style="max-height:50vh;overflow:auto"></ul></div>
   <nav class="tabs" id="tabs">
-    <button data-s="home" class="on">الوكيل</button>
+    <button data-s="home" class="on">نظرة عامة</button>
+    <button data-s="missions">المهمات</button>
+    <button data-s="agents">شبكة الوكلاء</button>
+    <button data-s="flows">الأتمتة</button>
+    <button data-s="memory">الذاكرة</button>
+    <button data-s="activity">النشاط</button>
+    <button data-s="settings">الإعدادات</button>
+    <button data-s="plan">يومي</button>
     <button data-s="money">أموالي</button>
     <button data-s="fit">صحتي</button>
     <button data-s="mail">بريدي</button>
@@ -250,51 +636,84 @@ a{color:var(--hd)}
   </nav>
 </header>
 <main>
-<section id="home" class="on">
-  <button class="orbw" id="orbW" type="button" data-s="idle" aria-label="كلّم وكيلك"><canvas id="orb" aria-hidden="true"></canvas><span id="orbS">جاهز</span></button>
-  <div style="text-align:center;margin:-2px 0 12px"><button class="btn alt" id="wakeB" type="button" hidden aria-pressed="false" style="min-height:38px;padding:6px 16px;font-size:14px;margin-inline-end:6px">👂 هلا ليو</button><button class="btn" id="callB" type="button" hidden style="min-height:38px;padding:6px 16px;font-size:14px;margin-inline-end:6px">📞 مكالمة</button><button class="btn alt" id="voiceB" type="button" hidden style="min-height:38px;padding:6px 16px;font-size:14px">🔈 صوت الوكيل: متوقف</button>
-    <div id="voiceSet" hidden style="display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
-      <select id="vVoice" aria-label="نبرة الصوت" style="flex:0 1 150px;min-height:38px;padding:6px 12px;font-size:14px"><option value="buttery">نبرة دافئة</option><option value="airy">نبرة خفيفة</option><option value="glassy">نبرة صافية</option><option value="rounded">نبرة عميقة</option></select>
-      <select id="vRate" aria-label="سرعة الكلام" style="flex:0 1 130px;min-height:38px;padding:6px 12px;font-size:14px"><option value="0.85">بطيء</option><option value="1" selected>عادي</option><option value="1.15">سريع</option></select>
-    </div><p class="note" id="voiceN" style="margin:4px 0 0"></p></div>
-  <div class="card" id="proC" hidden><h2>💡 وكيلك يقترح</h2><ul class="list" id="proL"></ul></div>
-  <div class="stats">
+<section id="home" class="on" data-nofold="1">
+  <div class="ov">
+  <div class="hero">
+    <div class="core" id="core"><div class="halo" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button class="orbw" id="orbW" type="button" data-s="idle" aria-label="كلّم وكيلك"><canvas id="orb" aria-hidden="true"></canvas><span id="orbS">جاهز</span></button>
+    </div>
+    <div class="hero-meta">
+      <p class="eyebrow" id="ovEye"></p>
+      <h2 class="hello" id="ovHi"></h2>
+      <p class="sub" id="ovSub"></p>
+    <div class="stats vitals">
     <div class="stat"><span>المتبقي</span><strong id="sLeft">0</strong></div>
     <div class="stat"><span>مهام مفتوحة</span><strong id="sTasks">0</strong></div>
     <div class="stat"><span>بريد غير مفروز</span><strong id="sMail">0</strong></div>
   </div>
-  <div class="card" id="prC"><div class="head2"><h2>🕌 مواقيت الصلاة</h2></div><p id="prNext" style="margin:0 0 10px;font-weight:600;color:var(--lime)"></p><div class="prs" id="prL"></div>
-    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="prAl" style="flex:none;width:22px;min-height:22px">نبّهني وقت كل صلاة</label><p class="note">مدينة الكويت، حساب فلكي (الفجر 18°، العشاء 17.5°).</p></div>
-  <div class="card" id="wkC"><h2>أسبوعك</h2><div class="stats" id="wkStats" style="margin-bottom:10px"></div><div class="wbars" id="wkBars" aria-label="المهام المنجزة لكل يوم"></div><p class="note" id="wkN"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="wrB" type="button">▶ اسمع تقرير أسبوعك</button><button class="btn alt" id="wrAI" type="button">حلّله لي</button></div><div class="out" id="wrOut"></div></div>
-  <div class="card brief" id="briefC"><div class="head2"><h2>ملخص الصباح</h2><button class="btn alt" id="briefB" type="button" hidden style="min-height:36px;padding:4px 14px;font-size:14px">حدّث الملخص</button></div><div class="out" id="briefT">وكيلك يجهّز لك كل صباح ملخص مهامك ومواعيدك وميزانيتك وبريدك، ويظهر هنا. تقدر تحدّثه أي وقت من زر «حدّث الملخص».</div><div class="mbrow"><label style="display:flex;gap:8px;align-items:center;flex:1 1 180px"><input type="checkbox" id="mbOn" style="flex:none;width:22px;min-height:22px">اقرأ لي ملخص الصباح بصوت كل يوم</label><input id="mbAt" type="time" value="07:00" aria-label="وقت الملخص" style="flex:0 1 110px"><button class="btn" id="mbPlay" type="button" style="min-height:38px;padding:4px 14px">▶ اسمعه الحين</button></div><div class="out" id="mbOut"></div><p class="note" id="briefN"></p></div>
-  <div class="card">
-    <div class="head2"><h2>اطلب من وكيلك</h2><button class="lnk" id="newChat" type="button">محادثة جديدة</button></div>
-    <div class="chat" id="chat" aria-live="polite"></div>
-    <div class="chips" id="chips"></div>
-    <form id="chatF"><input id="chatI" placeholder="مثلاً: شوف بريدي وسوّ لي مهام من الإيميلات المهمة" autocomplete="off"><button class="btn alt mic" id="micB" type="button" aria-label="تكلّم" hidden>🎤</button><button class="btn">أرسل</button></form>
-    <p class="note" id="aiNote"></p>
+    <div class="vrow"><button class="btn alt" id="wakeB" type="button" hidden aria-pressed="false" style="min-height:38px;padding:6px 16px;font-size:14px;margin-inline-end:6px">👂 هلا ليو</button><button class="btn" id="callB" type="button" hidden style="min-height:38px;padding:6px 16px;font-size:14px;margin-inline-end:6px">📞 مكالمة</button><button class="btn alt" id="voiceB" type="button" hidden style="min-height:38px;padding:6px 16px;font-size:14px">🔈 صوت الوكيل: متوقف</button>
+    <div id="voiceSet" hidden style="display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+      <select id="vVoice" aria-label="نبرة الصوت" style="flex:0 1 150px;min-height:38px;padding:6px 12px;font-size:14px"><option value="buttery">نبرة دافئة</option><option value="airy">نبرة خفيفة</option><option value="glassy">نبرة صافية</option><option value="rounded">نبرة عميقة</option></select>
+      <select id="vRate" aria-label="سرعة الكلام" style="flex:0 1 130px;min-height:38px;padding:6px 12px;font-size:14px"><option value="0.85">بطيء</option><option value="1" selected>عادي</option><option value="1.15">سريع</option></select>
+    </div><p class="note" id="voiceN" style="margin:4px 0 0"></p></div>
+    </div>
   </div>
-  <div class="card" id="secC" hidden><h2>الأمان</h2><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="lockCk" style="flex:none;width:22px;min-height:22px">اقفل ليو بالبصمة أو الوجه</label><p class="note">ينقفل إذا طلعت من التطبيق أكثر من دقيقة.</p></div>
+  <div class="mission card" id="missionIn">
+    <div class="mi-head"><span class="eyebrow" id="miEye"></span><span class="mi-hint" id="miHint"></span></div>
+    <form id="chatF"><textarea id="chatI" rows="2" placeholder="أعطِ LEO هدف كامل… مثلاً: رتّب لي ميزانية هالشهر ونبّهني قبل كل فاتورة" autocomplete="off" enterkeyhint="send"></textarea><button class="btn alt mic" id="micB" type="button" aria-label="تكلّم" hidden>🎤</button><button class="btn go" aria-label="أرسل"><span>أطلق المهمة</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+    <div class="chips" id="chips"></div>
+    <p class="note" id="aiNote"></p>
+    <div class="console">
+      <div class="head2"><h2 id="conT"></h2><button class="lnk" id="newChat" type="button">محادثة جديدة</button></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="ovgrid">
+    <div class="panel" id="ovMis"></div>
+    <div class="panel" id="ovLive"></div>
+    <div class="panel" id="ovNet"></div>
+    <div class="panel" id="ovMem"></div>
+  </div>
+    <div class="card" id="proC" hidden><h2>💡 وكيلك يقترح</h2><ul class="list" id="proL"></ul></div>
+    <div class="card brief" id="briefC"><div class="head2"><h2>ملخص الصباح</h2><button class="btn alt" id="briefB" type="button" hidden style="min-height:36px;padding:4px 14px;font-size:14px">حدّث الملخص</button></div><div class="out" id="briefT">وكيلك يجهّز لك كل صباح ملخص مهامك ومواعيدك وميزانيتك وبريدك، ويظهر هنا. تقدر تحدّثه أي وقت من زر «حدّث الملخص».</div><div class="mbrow"><label style="display:flex;gap:8px;align-items:center;flex:1 1 180px"><input type="checkbox" id="mbOn" style="flex:none;width:22px;min-height:22px">اقرأ لي ملخص الصباح بصوت كل يوم</label><input id="mbAt" type="time" value="07:00" aria-label="وقت الملخص" style="flex:0 1 110px"><button class="btn" id="mbPlay" type="button" style="min-height:38px;padding:4px 14px">▶ اسمعه الحين</button></div><div class="out" id="mbOut"></div><p class="note" id="briefN"></p></div>
+  </div>
+</section>
+<section id="missions" data-nofold="1"><div class="mgrid"><div class="mlist2" id="msList"></div><div class="mdetail" id="msDetail"></div></div></section>
+<section id="agents" data-nofold="1"><div id="agNet"></div></section>
+<section id="flows" data-nofold="1"><div id="flList"></div></section>
+<section id="memory" data-nofold="1">
+  <div id="memCtx"></div>
+  <div class="card memc"><div class="head2"><h2 id="memT"></h2></div><form id="memF"><input id="memI" autocomplete="off"><button class="btn alt" id="memAdd">+</button></form><ul class="list" id="mem"></ul></div>
+</section>
+<section id="activity" data-nofold="1"><div id="acHead"></div><ol class="alog full" id="acList"></ol></section>
+<section id="settings">
+  <div id="setInt"></div>
   <div class="card" id="uiC"><h2>المظهر</h2>
     <p class="note" style="margin:0 0 6px">الوضع</p><div class="seg" id="uiMode"><button type="button" data-v="dark">🌙 ليلي</button><button type="button" data-v="light">☀️ نهاري</button><button type="button" data-v="auto">🌓 تلقائي</button></div>
     <p class="note" style="margin:12px 0 6px">اللون</p><div class="swz" id="uiAcc"></div>
     <p class="note" style="margin:12px 0 6px">حجم الخط</p><div class="seg" id="uiFs"><button type="button" data-v="">عادي</button><button type="button" data-v="l">كبير</button><button type="button" data-v="xl">أكبر</button></div>
     <p class="note">يتحفظ على هذا الجهاز.</p></div>
+  <div class="card" id="secC" hidden><h2>الأمان</h2><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="lockCk" style="flex:none;width:22px;min-height:22px">اقفل ليو بالبصمة أو الوجه</label><p class="note">ينقفل إذا طلعت من التطبيق أكثر من دقيقة.</p></div>
   <div class="card"><h2>بياناتي</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="bkOut" type="button">💾 نسخة احتياطية</button><button class="btn alt" id="bkCsv" type="button">📊 المصاريف (Excel)</button><label class="btn alt filebtn"><input type="file" id="bkIn" accept="application/json,.json">📥 استورد نسخة</label></div><p class="note" id="bkN"></p></div>
-  <div class="card"><h2>ذاكرة الوكيل</h2><p class="note" style="margin:0 0 6px">أشياء يتذكرها عنك بين المحادثات. احذف أي شي ما تبيه.</p><ul class="list" id="mem"></ul></div>
+</section>
+<section id="plan">
   <div class="card"><div class="head2"><h2>مهامي</h2><button class="btn alt" id="pushB" type="button" hidden style="min-height:36px;padding:4px 14px;font-size:14px">🔔 فعّل التنبيهات</button></div><ul class="list" id="tasks"></ul>
     <form id="taskF" style="margin-top:8px"><input id="taskI" placeholder="مهمة جديدة"><input id="taskD" type="date" aria-label="موعد التذكير" style="flex:0 1 150px"><input id="taskT" type="time" aria-label="وقت التنبيه" style="flex:0 1 110px" hidden><button class="btn alt">أضف</button></form>
     <p class="note" id="pushN"></p><ul class="list" id="remL"></ul></div>
   <div class="card" id="apC"><h2>مواعيدي ومراجعاتي</h2><ul class="list" id="apL"></ul>
     <form id="apF" style="margin-top:8px"><select id="apK" aria-label="النوع" style="flex:0 1 80px"><option value="doc">🩺</option><option value="car">🚗</option><option value="gov">🏛️</option><option value="work">💼</option><option value="other">📌</option></select><input id="apT" placeholder="الموعد (مثلاً: دكتور الأسنان)"><input id="apD" type="date" aria-label="اليوم" style="flex:0 1 150px"><input id="apH" type="time" aria-label="الساعة" style="flex:0 1 110px"><input id="apW" placeholder="المكان (اختياري)" style="flex:1 1 100%"><button class="btn alt">أضف</button></form>
     <p class="note" id="apN">يذكّرك قبلها بيوم وقبلها بساعة.</p></div>
-  <div class="card" id="chC"><h2>🏆 تحدياتي</h2><div class="stats" id="chLv"></div><div class="bar"><i id="chLvBar"></i></div><p class="note" id="chLvN" style="margin:4px 0 10px"></p>
-    <ul class="list" id="chL"></ul><div class="chips" id="chPick" style="margin-top:8px"></div><p class="note" id="chN"></p><div class="badges" id="chB" aria-label="شاراتك"></div></div>
-  <div class="card" id="habC"><h2>عاداتي</h2><ul class="list" id="habL"></ul>
-    <form id="habF" style="margin-top:8px"><select id="habI" aria-label="الأيقونة" style="flex:0 1 80px"><option>💧</option><option>🚶</option><option>📖</option><option>🏃</option><option>🧘</option><option>🙏</option><option>🥗</option><option>💤</option><option>💊</option><option>✍️</option></select><input id="habN" placeholder="عادة جديدة (مثلاً: 8 أكواب ماي)"><button class="btn alt">أضف</button></form></div>
+  <div class="card" id="prC"><div class="head2"><h2>🕌 مواقيت الصلاة</h2></div><p id="prNext" style="margin:0 0 10px;font-weight:600;color:var(--lime)"></p><div class="prs" id="prL"></div>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="prAl" style="flex:none;width:22px;min-height:22px">نبّهني وقت كل صلاة</label><p class="note">مدينة الكويت، حساب فلكي (الفجر 18°، العشاء 17.5°).</p></div>
+  <div class="card" id="wkC"><h2>أسبوعك</h2><div class="stats" id="wkStats" style="margin-bottom:10px"></div><div class="wbars" id="wkBars" aria-label="المهام المنجزة لكل يوم"></div><p class="note" id="wkN"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="wrB" type="button">▶ اسمع تقرير أسبوعك</button><button class="btn alt" id="wrAI" type="button">حلّله لي</button></div><div class="out" id="wrOut"></div></div>
   <div class="card"><h2>مهام متكررة</h2><ul class="list" id="recL"></ul>
     <form id="recF" style="margin-top:8px"><input id="recT" placeholder="مثلاً: دفع فاتورة الإنترنت"><select id="recE" aria-label="التكرار" style="flex:0 1 130px"><option value="daily">كل يوم</option><option value="weekly" selected>كل أسبوع</option><option value="monthly">كل شهر</option></select><input id="recA" type="number" min="0" step="0.001" inputmode="decimal" placeholder="المبلغ (اختياري)" style="flex:0 1 140px"><button class="btn alt">أضف</button></form>
     <p class="note">تنضاف لمهامك لحالها بموعدها. إذا لها مبلغ، أول ما تخلّصها ينسجّل كمصروف فواتير.</p></div>
+
+  <div class="card" id="habC"><h2>عاداتي</h2><ul class="list" id="habL"></ul>
+    <form id="habF" style="margin-top:8px"><select id="habI" aria-label="الأيقونة" style="flex:0 1 80px"><option>💧</option><option>🚶</option><option>📖</option><option>🏃</option><option>🧘</option><option>🙏</option><option>🥗</option><option>💤</option><option>💊</option><option>✍️</option></select><input id="habN" placeholder="عادة جديدة (مثلاً: 8 أكواب ماي)"><button class="btn alt">أضف</button></form></div>
+  <div class="card" id="chC"><h2>🏆 تحدياتي</h2><div class="stats" id="chLv"></div><div class="bar"><i id="chLvBar"></i></div><p class="note" id="chLvN" style="margin:4px 0 10px"></p>
+    <ul class="list" id="chL"></ul><div class="chips" id="chPick" style="margin-top:8px"></div><p class="note" id="chN"></p><div class="badges" id="chB" aria-label="شاراتك"></div></div>
 </section>
 
 <section id="money">
@@ -430,12 +849,13 @@ a{color:var(--hd)}
 <p class="note" style="text-align:center">بياناتك وذاكرة الوكيل محفوظة في حسابك وتتزامن بين أجهزتك. البريد يُقرأ من Gmail ولا يُحفظ.</p>
 </main>
 <nav class="bnav" id="bnav" aria-label="التنقل">
-  <button type="button" data-go2="home" class="on"><b>🏠</b><span>الوكيل</span></button>
-  <button type="button" data-go2="money"><b>💰</b><span>أموالي</span></button>
-  <button type="button" data-go2="notes"><b>📝</b><span>ملاحظاتي</span></button>
-  <button type="button" data-go2="mail"><b>✉️</b><span>بريدي</span></button>
-  <button type="button" data-go2="more"><b>☰</b><span>المزيد</span></button>
+  <button type="button" data-go2="home" class="on"><b data-ic="core"></b><span>نظرة عامة</span></button>
+  <button type="button" data-go2="missions"><b data-ic="target"></b><span>المهمات</span></button>
+  <button type="button" data-go2="voice" class="corebtn" aria-label="تكلّم مع LEO"><b data-ic="mic"></b></button>
+  <button type="button" data-go2="activity"><b data-ic="pulse"></b><span>النشاط</span></button>
+  <button type="button" data-go2="more"><b data-ic="grid"></b><span>القائمة</span></button>
 </nav>
+</div>
 <div class="sheet" id="moreS" hidden><div class="sheetb" role="dialog" aria-label="المزيد"><h2 style="margin:0 0 10px">المزيد</h2><div id="moreL" class="mlist"></div></div></div>
 <div class="lock" id="onb" hidden role="dialog" aria-modal="true" aria-label="أهلاً بك في ليو">
   <div class="onbx">
@@ -474,7 +894,7 @@ const FRESH=(()=>{try{return !localStorage.getItem('leo')}catch(e){return false}
 DEF.mem=[];DEF.chat=[];DEF.rec=[];DEF.goals=[];DEF.subs=[];DEF.notes=[];DEF.habits=[];DEF.trip=null;DEF.prayAlert=false;DEF.catBud={};DEF.debts=[];DEF.appts=[];DEF.ch={week:"",list:[],picked:[],awarded:[]};DEF.points=0;DEF.badges=[];DEF.meds=[];DEF.hlog={};DEF.waterGoal=8;DEF.shop=[];DEF.shopHist={};DEF.bankSeen=[];DEF.mb={on:false,at:"07:00"};
 let S;try{S=JSON.parse(localStorage.getItem('leo'))||{}}catch(e){S={}}
 S={...structuredClone(DEF),...S};if(!FRESH&&S.onboarded===undefined)S.onboarded=true;
-const save=()=>{try{localStorage.setItem('leo',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('leo',JSON.stringify(S))}catch(e){}leoPaint()};
 const today=()=>new Date().toLocaleDateString('en-CA');
 const spent=()=>S.exp.reduce((a,e)=>a+(+e.a||0),0);
 
@@ -983,16 +1403,15 @@ document.body.addEventListener('click',e=>{const g=e.target.closest('[data-go]')
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('srchP').hidden)$('srchP').hidden=true});
 
 /* ---------- ترتيب الواجهة: شريط سفلي، بطاقات تنطوي، والمحادثة والمهام فوق ---------- */
-const BNAV=['home','money','notes','mail'];
+const BNAV=['home','missions','activity'];
 function paintNav(s){document.querySelectorAll('#bnav [data-go2]').forEach(x=>x.classList.toggle('on',x.dataset.go2===s||(x.dataset.go2==='more'&&!BNAV.includes(s))))}
-$('bnav').onclick=e=>{const b=e.target.closest('[data-go2]');if(!b)return;if(b.dataset.go2==='more'){openMore();return}document.querySelector(`#tabs [data-s="${b.dataset.go2}"]`).click()};
-function openMore(){const list=[...document.querySelectorAll('#tabs button')].filter(b=>!b.hidden&&!BNAV.includes(b.dataset.s));
+$('bnav').onclick=e=>{const b=e.target.closest('[data-go2]');if(!b)return;if(b.dataset.go2==='more'){openMore();return}if(b.dataset.go2==='voice'){leoVoiceKey();return}document.querySelector(`#tabs [data-s="${b.dataset.go2}"]`).click()};
+function openMore(){leoDrawer(true);return;const list=[...document.querySelectorAll('#tabs button')].filter(b=>!b.hidden&&!BNAV.includes(b.dataset.s));
   $('moreL').innerHTML=list.map(b=>`<button type="button" class="mitem" data-more="${b.dataset.s}">${esc(b.textContent)}</button>`).join('');$('moreS').hidden=false;$('moreL').querySelector('button')?.focus()}
 $('moreS').onclick=e=>{const b=e.target.closest('[data-more]');if(b)document.querySelector(`#tabs [data-s="${b.dataset.more}"]`).click();if(b||e.target===$('moreS'))$('moreS').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('moreS').hidden)$('moreS').hidden=true});
-(()=>{const home=$('home'),anchor=$('prC');[$('chat').closest('.card'),$('tasks').closest('.card'),$('apC'),$('chC'),$('habC')].forEach(c=>home.insertBefore(c,anchor))})();
 function setupFold(){let st={};try{st=JSON.parse(localStorage.getItem('leo.fold')||'{}')||{}}catch(e){}
-  document.querySelectorAll('section').forEach(sec=>[...sec.querySelectorAll(':scope > .card')].forEach((c,i)=>{if(c.querySelector('#chat')||c.id==='proC')return;
+  document.querySelectorAll('section:not([data-nofold])').forEach(sec=>[...sec.querySelectorAll(':scope > .card')].forEach((c,i)=>{if(c.querySelector('#chat')||c.id==='proC')return;
     const h=c.querySelector(':scope > h2, :scope > .head2 > h2');if(!h)return;const key=sec.id+':'+(c.id||i),def=!!c.querySelector('#mem,#bkOut,#lockCk,#recL,#uiMode,#budL,#debtL,#subL');
     const set=f=>{c.classList.toggle('folded',f);h.setAttribute('aria-expanded',String(!f))};set(key in st?st[key]:def);h.setAttribute('role','button');h.tabIndex=0;h.classList.add('foldh');
     const t=()=>{const f=!c.classList.contains('folded');set(f);st[key]=f;try{localStorage.setItem('leo.fold',JSON.stringify(st))}catch(e){}};
@@ -1030,16 +1449,16 @@ $('slackSend').onclick=async e=>{const b=e.currentTarget;if(!S.slackCh){$('slack
 const chat=$('chat');
 const bubble=(t,c)=>{const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d};
 /* بطاقة موافقة: الوكيل ينتظر ضغطتك قبل أي فعل يطلع برّا التطبيق */
-function approve(title,detail){return new Promise(res=>{
+function approve(title,detail){const AP=leoAsk(title,detail);return new Promise(res=>{
   const d=document.createElement('div');d.className='msg ask';
   const b=document.createElement('b');b.textContent=title;const p=document.createElement('div');p.textContent=detail;
   const row=document.createElement('div');row.className='row';
   const y=document.createElement('button');y.className='btn';y.type='button';y.textContent=L('وافق','Approve');
   const n=document.createElement('button');n.className='btn alt';n.type='button';n.textContent=L('لا','No');
-  const done=v=>{row.remove();const s=document.createElement('small');s.className='note';s.textContent=v?L('✓ وافقت','✓ Approved'):L('✗ رفضت','✗ Declined');d.appendChild(s);res(v)};
+  const done=v=>{AP(v);row.remove();const s=document.createElement('small');s.className='note';s.textContent=v?L('✓ وافقت','✓ Approved'):L('✗ رفضت','✗ Declined');d.appendChild(s);res(v)};
   y.onclick=()=>done(true);n.onclick=()=>done(false);row.append(y,n);d.append(b,p,row);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;y.focus();
 })}
-const act=t=>bubble('✓ '+t,'act');
+const act=t=>{leoLog('ok',t);return bubble('✓ '+t,'act')};
 const findTask=q=>{q=String(q??'').trim();const i=/^\d+$/.test(q)?+q:S.tasks.findIndex(t=>t.t.includes(q)||q.includes(t.t));return S.tasks[i]?i:-1};
 const LISTS=EN?{tasks:'tasks',exp:'expenses',books:'bookings',cart:'cart',mem:'memory'}:{tasks:'المهام',exp:'المصاريف',books:'الحجوزات',cart:'السلة',mem:'الذاكرة'};
 const obj=(p,r=[])=>({type:'object',properties:p,required:r});
@@ -1662,14 +2081,15 @@ async function send(text){
   const out=bubble('…','ai');
   const h=S.chat.slice(-20);while(h.length&&h[0].role!=='user')h.shift();
   const msgs=[{role:'user',content:sysPrompt()+L('\n\n--- رسالة المستخدم ---\n','\n\n--- User message ---\n')+h[0].content},...h.slice(1)];
-  const use=await pickTools(h.slice(-3).map(m=>typeof m.content==='string'?m.content:'').join(' '));
+  const use=(await pickTools(h.slice(-3).map(m=>typeof m.content==='string'?m.content:'').join(' '))).map(leoWrap);const M=leoMission(text);out.classList.add('pending');
   const voiced=VOICE_TURN||CALL.on||WAKE.on;VOICE_TURN=false;const sp=speaker(voiced);let said='';
   LAST_SAY=new Promise(res=>{send._say=res});
-  try{const r=await AI(msgs,{tools:use,onText:({text})=>{said=text||'';out.textContent=text||'…';chat.scrollTop=chat.scrollHeight;sp?.feed(said)}});
-    out.textContent=r.text||L('تم ✓','Done ✓');send._say(sp?sp.end(r.text||''):Promise.resolve());S.chat.push({role:'assistant',content:r.text||'تم'});S.chat=S.chat.slice(-40)}
-  catch(err){send._say(sp?sp.end(''):Promise.resolve());out.textContent=err.code==='rate_limited'?L('ضغط كبير، جرّب بعد شوي.','Too busy right now. Try again shortly.'):err.code==='not_granted'?L('ما سمحت للوكيل يستخدم Claude. فعّله من الصلاحيات.','You did not allow the agent to use Claude. Turn it on in permissions.'):L('تعذّر الرد الآن.','Could not reply right now.');S.chat.pop()}
+  try{const r=await AI(msgs,{tools:use,onText:({text})=>{said=text||'';if(text)out.classList.remove('pending');out.textContent=text||'…';chat.scrollTop=chat.scrollHeight;sp?.feed(said)}});
+    out.classList.remove('pending');out.textContent=r.text||L('تم ✓','Done ✓');leoMissionEnd(M,true,r.text);send._say(sp?sp.end(r.text||''):Promise.resolve());S.chat.push({role:'assistant',content:r.text||'تم'});S.chat=S.chat.slice(-40)}
+  catch(err){out.classList.remove('pending');leoMissionEnd(M,false,'',err?.message||err?.code);send._say(sp?sp.end(''):Promise.resolve());out.textContent=err.code==='rate_limited'?L('ضغط كبير، جرّب بعد شوي.','Too busy right now. Try again shortly.'):err.code==='not_granted'?L('ما سمحت للوكيل يستخدم Claude. فعّله من الصلاحيات.','You did not allow the agent to use Claude. Turn it on in permissions.'):L('تعذّر الرد الآن.','Could not reply right now.');S.chat.pop()}
   busy=false;ORB.set('idle');$('chatF').querySelector('.btn:not(.mic)').disabled=false;render();
 }
+$('chatI').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('chatF').requestSubmit()}});
 $('chatF').onsubmit=e=>{e.preventDefault();const v=$('chatI').value.trim();if(v){$('chatI').value='';send(v)}};
 $('newChat').onclick=()=>{S.chat=[];chat.textContent='';hello();save()};
 const hello=()=>bubble((S.name?L(`هلا ${S.name}! `,`Hi ${S.name}! `):'')+L('هلا! أنا وكيلك. أخطط وأنفّذ: أقرأ بريدك، أسوي مهام، أتابع ميزانيتك، أجهّز ردود وحجوزات وسلة — وأسألك قبل أي شي يطلع برّا. شنو تبي اليوم؟','Hi! I am your agent. I plan and act: I read your mail, make tasks, track your budget, and prepare replies, bookings and a shopping cart. I ask you before anything leaves the app. What do you need today?'),'ai');
@@ -1807,6 +2227,251 @@ render();
 const noAI=()=>window.LEO_STANDALONE?L('الذكاء الاصطناعي متوقف: مفتاح الذكاء (GEMINI_API_KEY المجاني أو ANTHROPIC_API_KEY) مو مضبوط في الخادم (أو حسابك مو ضمن ALLOWED_EMAILS).','AI is off: no AI key (free GEMINI_API_KEY or ANTHROPIC_API_KEY) is set on the server (or your account is not in ALLOWED_EMAILS).'):L('الذكاء الاصطناعي يعمل عند فتح التطبيق داخل Claude.','AI works when the app is opened inside Claude.');
 if(window.claude?.use)claude.use('sample').then(s=>{AI=s;paintCall();$('aiNote').textContent=s?'':noAI();if(s){$('briefB').hidden=false;autoBrief();paintCall()}});
 else $('aiNote').textContent=noAI();
+
+/* ================= LEO: مركز القيادة =================
+   Missions, live activity and the agent network show only what really happens: every goal sent to the agent is
+   a mission, every tool it calls is a step, approvals and results are recorded as they come. Nothing here is simulated. */
+S.missions??=[];S.alog??=[];
+var IC={
+ core:'<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8" stroke-dasharray="2.6 2.6"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6"/>',
+ target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+ net:'<circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="4.5" cy="18" r="1.8"/><circle cx="19.5" cy="18" r="1.8"/><path d="M6.1 7l3.9 3.4M17.9 7L14 10.4M6.1 17l3.9-3.4M17.9 17L14 13.6"/>',
+ flow:'<rect x="3" y="3.5" width="6.5" height="6.5" rx="1.8"/><rect x="14.5" y="14" width="6.5" height="6.5" rx="1.8"/><path d="M9.5 6.75h3.2a3 3 0 0 1 3 3V14"/>',
+ brain:'<path d="M9.2 4.2A3 3 0 0 0 4 6.8 3.2 3.2 0 0 0 4.2 13 3.3 3.3 0 0 0 8.8 17.4 2.8 2.8 0 0 0 12 19.4V5.4a2.7 2.7 0 0 0-2.8-1.2z"/><path d="M14.8 4.2A3 3 0 0 1 20 6.8a3.2 3.2 0 0 1-.2 6.2 3.3 3.3 0 0 1-4.6 4.4 2.8 2.8 0 0 1-3.2 2"/><path d="M8 9.5h2M14 11.5h2"/>',
+ pulse:'<path d="M2.5 12h4l2.4-6 4.6 12 2.4-6h5.6"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+ coin:'<ellipse cx="12" cy="7" rx="7.5" ry="3"/><path d="M4.5 7v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V7M4.5 12v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5"/>',
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7.2 12h2.4l1.2-2 2 4 1.2-2h2.8"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2.6"/><path d="M3.6 6.6L12 13l8.4-6.4"/>',
+ ticket:'<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14 6.5v11" stroke-dasharray="2 2"/>',
+ bag:'<path d="M5 8h14l-1.2 11.4a1.7 1.7 0 0 1-1.7 1.6H7.9a1.7 1.7 0 0 1-1.7-1.6z"/><path d="M9 8V6.6a3 3 0 0 1 6 0V8"/>',
+ note:'<path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4M9 12h7M9 16h5"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 9.6h17M8 3v4M16 3v4"/>',
+ doc:'<path d="M7 3.5h7l4 4v13H7z"/><circle cx="12" cy="13" r="2.4"/><path d="M8.9 18.4c.6-1.2 1.7-1.8 3.1-1.8s2.5.6 3.1 1.8"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0M12 17.4V21"/>',
+ grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
+ phone:'<path d="M6.6 3.5h2.9l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4 1.5v2.9a2 2 0 0 1-2.2 2.1A16.4 16.4 0 0 1 4.5 5.7a2 2 0 0 1 2.1-2.2z"/>',
+ globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.6 3.5 5.4 3.5 8.5s-1.1 5.9-3.5 8.5c-2.4-2.6-3.5-5.4-3.5-8.5s1.1-5.9 3.5-8.5z"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ shield:'<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.6 12l2.4 2.4 4.4-4.8"/>',
+ spark:'<path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ replay:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4"/>',bolt:'<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',hand:'<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7 6.6 6.6 0 0 1-5.6-3L2.6 14.8a1.5 1.5 0 0 1 2.4-1.8L8 15.5"/>'
+};
+var ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||IC.spark}</svg>`;
+
+/* the specialists are the groups of real tools the core agent hands work to */
+var AGENTS=[
+ {id:'core',ic:'core',n:'LEO Core',r:L('يفهم هدفك، يخطط، يوزّع الشغل على الوكلاء المتخصصين، ويجمع النتيجة في تقرير.','Understands your goal, plans, hands work to the specialists and brings it together in a report.'),t:['plan_mission','get_overview','morning_brief','weekly_report']},
+ {id:'fin',ic:'coin',n:L('المالية','Finance'),r:L('المصاريف والدخل والميزانيات والديون والاشتراكات والأهداف والعملات ورسائل البنك.','Spending, income, budgets, debts, subscriptions, goals, currencies and bank messages.'),t:['add_expense','set_income','add_goal','save_to_goal','add_subscription','start_trip','convert_currency','set_category_limit','add_debt','pay_debt','get_forecast','read_bank_sms']},
+ {id:'plan',ic:'cal',n:L('التنظيم','Planner'),r:L('المهام والمواعيد والتذكيرات والعادات والتحديات والتقويم.','Tasks, appointments, reminders, habits, challenges and calendar.'),t:['add_task','complete_task','add_recurring','add_habit','check_habit','add_appointment','list_appointments','cancel_appointment','get_challenges','pick_challenge','list_calendar','add_calendar_event']},
+ {id:'health',ic:'heart',n:L('الصحة','Health'),r:L('الأدوية والجرعات والماي والخطوات والنوم.','Medicines, doses, water, steps and sleep.'),t:['add_medicine','mark_dose','log_health','get_health']},
+ {id:'comms',ic:'mail',n:L('التواصل','Comms'),r:L('يقرأ بريدك ويجهّز مسودات، ويرسل على Slack بعد موافقتك.','Reads your mail, drafts replies, posts to Slack after you approve.'),t:['search_gmail','read_email','draft_email','send_slack']},
+ {id:'calls',ic:'phone',n:L('المكالمات','Calls'),r:L('يدوّر في جهات اتصالك، يتصل من جوالك، أو يتصل بنفسه ويتكلم عنك.','Finds contacts, calls from your phone, or calls and talks for you.'),t:['find_contact','call_contact','ai_call']},
+ {id:'research',ic:'globe',n:L('البحث','Research'),r:L('يبحث في الإنترنت عن الأخبار والأسعار والطقس وأي معلومة حديثة.','Searches the web for news, prices, weather and anything current.'),t:['web_search']},
+ {id:'memory',ic:'brain',n:L('الذاكرة','Memory'),r:L('يحفظ اللي يهمك، ويدوّر في ملاحظاتك ومستنداتك.','Keeps what matters to you and searches your notes and documents.'),t:['remember','add_note','search_notes','list_documents','remove_item']},
+ {id:'shop',ic:'bag',n:L('المشتريات','Commerce'),r:L('قائمة التسوق والسلة والحجوزات وأغراض البيت.','Shopping list, cart, bookings and household items.'),t:['add_to_shopping','get_shopping_list','add_to_cart','request_booking','add_family_item']}];
+var agentOf=n=>AGENTS.find(a=>a.t.includes(n))||AGENTS[0];
+var TL={plan_mission:['وضع الخطة','Planning'],get_overview:['قراءة وضعك','Reading your status'],add_expense:['تسجيل مصروف','Logging an expense'],add_task:['إضافة مهمة','Adding a task'],complete_task:['إنهاء مهمة','Completing a task'],remember:['حفظ في الذاكرة','Saving to memory'],web_search:['بحث في الإنترنت','Web search'],ai_call:['مكالمة ذكية','AI call'],call_contact:['اتصال','Phone call'],find_contact:['بحث في جهات الاتصال','Contact lookup'],search_gmail:['بحث في البريد','Mail search'],read_email:['قراءة إيميل','Reading an email'],draft_email:['مسودة إيميل','Drafting an email'],send_slack:['رسالة Slack','Slack message'],add_appointment:['إضافة موعد','Adding an appointment'],add_medicine:['إضافة دواء','Adding a medicine'],add_to_shopping:['قائمة التسوق','Shopping list'],get_forecast:['توقع الميزانية','Budget forecast'],add_debt:['تسجيل دين','Recording a debt'],pay_debt:['سداد دين','Debt payment'],add_subscription:['إضافة اشتراك','Adding a subscription'],morning_brief:['ملخص الصباح','Morning brief'],weekly_report:['تقرير الأسبوع','Weekly report'],add_note:['ملاحظة جديدة','New note'],search_notes:['بحث في الملاحظات','Note search'],list_calendar:['قراءة التقويم','Reading the calendar'],add_calendar_event:['حدث في التقويم','Calendar event'],request_booking:['طلب حجز','Booking request'],remove_item:['حذف عنصر','Removing an item'],read_bank_sms:['قراءة رسائل البنك','Reading bank messages'],convert_currency:['تحويل عملة','Currency conversion'],add_recurring:['مهمة متكررة','Recurring task'],add_habit:['عادة جديدة','New habit'],log_health:['تسجيل صحة','Health log'],get_health:['قراءة الصحة','Reading health'],mark_dose:['تسجيل جرعة','Dose taken'],set_category_limit:['حد بند','Category limit'],add_goal:['هدف ادخار','Savings goal'],save_to_goal:['إيداع في هدف','Saving to a goal']};
+var toolLabel=n=>TL[n]?L(TL[n][0],TL[n][1]):n.replace(/_/g,' ');
+var sumArgs=a=>{try{return Object.values(a||{}).filter(v=>typeof v==='string'||typeof v==='number').map(v=>String(v)).join(' · ').replace(/\s+/g,' ').slice(0,70)}catch(e){return ''}};
+var tm=ts=>new Date(ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
+var dur=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?L(`${s} ث`,`${s}s`):L(`${Math.floor(s/60)} د ${s%60} ث`,`${Math.floor(s/60)}m ${s%60}s`)};
+var ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?L('الحين','now'):m<60?L(`قبل ${m} د`,`${m}m ago`):m<1440?L(`قبل ${Math.round(m/60)} س`,`${Math.round(m/60)}h ago`):new Date(ts).toLocaleDateString(EN?'en-GB':'ar-KW',{day:'numeric',month:'short'})};
+
+/* ---------- the mission record ---------- */
+var CUR=null;
+function leoLog(k,t,o){S.alog??=[];S.alog.unshift({k,t:String(t||'').slice(0,220),at:Date.now(),ag:o?.ag||'',m:o?.m||''});S.alog.length>150&&(S.alog.length=150);leoPaint()}
+function leoMission(goal){if(!AI)return null;const m={id:'m'+Date.now().toString(36),goal:String(goal||'').slice(0,300),at:Date.now(),st:'run',plan:[],steps:[]};
+  S.missions.unshift(m);S.missions.length>25&&(S.missions.length=25);CUR=m;leoLog('mis',m.goal,{m:m.id,ag:'core'});return m}
+function leoMissionEnd(m,ok,text,err){if(!m)return;if(CUR===m)CUR=null;m.end=Date.now();m.st=ok?'done':'fail';m.report=String(text||'').slice(0,2000);if(err)m.err=String(err).slice(0,200);
+  if(ok)m.plan.forEach(p=>{if(!p.tool)p.done=true});m.steps.forEach(s=>{if(s.st==='run')s.st='fail';if(s.st==='ask')s.st='no'});
+  leoLog(ok?'done':'err',m.goal,{m:m.id,ag:'core'});save()}
+function leoWrap(t){if(t.name==='plan_mission')return t;return {...t,execute:async a=>{const m=CUR,ag=agentOf(t.name).id;
+  const st={id:Math.random().toString(36).slice(2,9),tool:t.name,ag,in:sumArgs(a),at:Date.now(),st:'run'};if(m){m.steps.push(st);m.steps.length>40&&m.steps.shift()}
+  leoLog('tool',toolLabel(t.name)+(st.in?' · '+st.in:''),{ag,m:m?.id});
+  try{const r=await t.execute(a);st.st='ok';st.ms=Date.now()-st.at;st.out=String(typeof r==='string'?r:JSON.stringify(r??'')).slice(0,280);
+    const p=m?.plan.find(p=>!p.done&&p.tool===t.name);if(p)p.done=true;leoPaint();return r}
+  catch(e){st.st='fail';st.out=String(e?.message||e).slice(0,200);leoLog('err',toolLabel(t.name)+': '+st.out.slice(0,80),{ag,m:m?.id});throw e}}}}
+function leoAsk(title,detail){const m=CUR,a={id:Math.random().toString(36).slice(2,9),tool:'approval',ag:'core',in:String(title||'').slice(0,120),det:String(detail||'').slice(0,220),at:Date.now(),st:'ask'};
+  if(m){m.steps.push(a);m.st='ask'}leoLog('ask',a.in,{m:m?.id,ag:'core'});
+  return v=>{a.st=v?'ok':'no';a.ms=Date.now()-a.at;if(m&&m.st==='ask')m.st='run';leoLog(v?'yes':'no',a.in,{m:m?.id,ag:'core'})}}
+tools.push({name:'plan_mission',description:'للأهداف اللي تحتاج 3 خطوات أو أكثر: قبل ما تبدأ التنفيذ اكتب خطة قصيرة (لين 7 خطوات). كل خطوة جملة قصيرة، ومعها اسم الأداة اللي بتنفذها فيها إذا فيه. المستخدم يشوف الخطة وتقدّمها مباشرة. لا تستخدمها للطلبات البسيطة أو الأسئلة.',
+  inputSchema:obj({steps:{type:'array',items:{type:'object',properties:{title:{type:'string'},tool:{type:'string'}},required:['title']}}},['steps']),
+  execute:({steps})=>{const m=CUR;if(!m)return 'ok';m.plan=(Array.isArray(steps)?steps:[]).slice(0,10).map(x=>({t:String(x?.title??x).slice(0,140),tool:tools.some(t=>t.name===x?.tool)?x.tool:'',done:false}));
+    leoLog('plan',L(`خطة من ${m.plan.length} خطوات`,`${m.plan.length}-step plan`),{m:m.id,ag:'core'});return 'الخطة ظاهرة للمستخدم. نفّذها الحين خطوة خطوة.'}});
+CORE_TOOLS.push('plan_mission');
+var mProg=m=>m.st==='done'?1:m.plan.length?m.plan.filter(p=>p.done).length/m.plan.length:null;
+var MST={run:[L('ينفّذ','Running'),'run'],ask:[L('بانتظار موافقتك','Needs approval'),'ask'],done:[L('مكتملة','Complete'),'done'],fail:[L('تعثّرت','Failed'),'fail']};
+var pill=st=>`<span class="pill ${MST[st]?.[1]||st}">${MST[st]?.[0]||st}</span>`;
+var activeMs=()=>S.missions.filter(m=>m.st==='run'||m.st==='ask');
+/* a mission left "running" by a closed app is not running any more */
+S.missions.forEach(m=>{if(m.st==='run'||m.st==='ask'){m.st='fail';m.err=m.err||L('انقطعت لما تسكّر التطبيق','Interrupted when the app closed')}});
+
+/* ---------- pages ---------- */
+var PG={home:['core','نظرة عامة','Overview','مركز القيادة','Command center'],missions:['target','المهمات','Missions','الأهداف والتنفيذ','Goals & execution'],agents:['net','شبكة الوكلاء','Agent Network','الوكلاء المتخصصون','Specialists'],
+ flows:['flow','الأتمتة','Workflows','يشتغل لحاله','Runs on its own'],memory:['brain','الذاكرة','Memory','اللي يعرفه LEO عنك','What LEO knows'],activity:['pulse','النشاط','Activity','سجل مباشر','Live log'],
+ plan:['sun','يومي','Today','مهام ومواعيد وعادات','Tasks, appointments, habits'],money:['coin','المال','Money','ميزانية ومصاريف','Budget & spending'],fit:['heart','الصحة','Health','أدوية ونشاط ونوم','Meds, activity, sleep'],
+ mail:['mail','البريد','Mail','Gmail','Gmail'],book:['ticket','الحجوزات','Bookings','مطاعم وفنادق','Restaurants & hotels'],shop:['bag','التسوق','Shopping','قائمة وسلة وعائلة','List, cart, family'],
+ notes:['note','الملاحظات','Notes','أفكارك','Your thoughts'],cal:['cal','التقويم','Calendar','Google Calendar','Google Calendar'],docs:['doc','المستندات','Documents','أوراقك المهمة','Your papers'],settings:['gear','الإعدادات','Settings','النظام والتكاملات','System & integrations']};
+var pgT=id=>PG[id]?L(PG[id][1],PG[id][2]):id;
+var curPage=()=>document.querySelector('#tabs button.on')?.dataset.s||'home';
+var head=(eye,title,go,goT)=>`<div class="ph"><div><span class="eyebrow">${eye}</span><h3>${title}</h3></div>${go?`<button type="button" class="lnk2" data-go="${go}">${goT||L('الكل','All')} ${ico('arrow','flip')}</button>`:''}</div>`;
+
+function leoSide(){const cur=curPage(),tab=id=>document.querySelector(`#tabs [data-s="${id}"]`);
+  const item=id=>{const t=tab(id);if(!t||t.hidden)return '';const n=id==='missions'?activeMs().length:0;
+    return `<button type="button" class="nav${id===cur?' on':''}" data-nav="${id}" title="${esc(pgT(id))}" ${id===cur?'aria-current="page"':''}>${ico(PG[id][0])}<span>${esc(pgT(id))}</span>${n?`<em>${n}</em>`:''}</button>`};
+  $('snav').innerHTML=`<p class="ngrp">${L('القيادة','Command')}</p>${['home','missions','agents','flows','memory','activity'].map(item).join('')}<p class="ngrp">${L('المجالات','Domains')}</p>${['plan','money','fit','mail','book','shop','notes','cal','docs'].map(item).join('')}`;
+  $('sfoot').innerHTML=item('settings')+`<div class="sstat"><i class="dot ${AI?'on':''}"></i><span>${AI?L('LEO متصل','LEO online'):L('الذكاء متوقف','AI offline')}</span><small>${esc(ORB.state==='think'?L('يشتغل…','working…'):ORB.state==='listen'?L('يسمعك…','listening…'):ORB.state==='speak'?L('يتكلم…','speaking…'):L('جاهز','ready'))}</small></div>`}
+function leoDrawer(open){$('side').classList.toggle('open',open);$('scrim').hidden=!open;document.body.classList.toggle('noscroll',open);if(open)$('side').querySelector('.nav.on,.nav')?.focus()}
+function leoRoute(id){const p=PG[id]||PG.home;$('pgT').textContent=id==='home'?'LEO':pgT(id);$('pgEye').textContent=L(p[3],p[4]);document.documentElement.dataset.page=id;leoDrawer(false);leoPaintNow();
+  const sec=$(id);if(sec&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sec.classList.remove('enter');void sec.offsetWidth;sec.classList.add('enter')}}
+function leoVoiceKey(){document.querySelector('#tabs [data-s=home]').click();const mb=$('micB');if(mb&&!mb.hidden)mb.click();else $('chatI').focus()}
+
+/* overview */
+function ovMissionRow(m){const p=mProg(m),run=m.st==='run'||m.st==='ask',last=[...m.steps].reverse().find(s=>s.tool!=='approval');
+  return `<button type="button" class="mrow ${m.st}" data-mis="${m.id}"><span class="ring" style="--p:${p==null?0:p}">${run&&p==null?'<i class="spin"></i>':''}</span>
+   <span class="mt"><b>${esc(m.goal)}</b><small>${pill(m.st)} ${m.plan.length?L(`${m.plan.filter(x=>x.done).length}/${m.plan.length} خطوات`,`${m.plan.filter(x=>x.done).length}/${m.plan.length} steps`):m.steps.length?L(`${m.steps.length} إجراء`,`${m.steps.length} action(s)`):''}${last&&run?` · ${esc(toolLabel(last.tool))}`:''} · <span ${run?`data-since="${m.at}"`:''}>${run?dur(Date.now()-m.at):ago(m.end||m.at)}</span></small></span></button>`}
+function liveRow(e){const k={tool:'bolt',ask:'hand',yes:'check',no:'x',ok:'check',done:'check',err:'x',mis:'target',plan:'flow'}[e.k]||'spark';
+  const pre={mis:L('مهمة: ','Mission: '),done:L('اكتملت: ','Completed: '),ask:L('بانتظار موافقتك: ','Needs your approval: '),yes:L('وافقت: ','Approved: '),no:L('رفضت: ','Declined: ')}[e.k]||'';
+  return `<li class="lv ${e.k==='plan'?'pl':e.k}"><time>${tm(e.at)}</time><span class="lic">${ico(k)}</span><span class="ltx">${e.ag&&e.ag!=='core'?`<em>${esc(AGENTS.find(a=>a.id===e.ag)?.n||'')}</em>`:''}${esc(pre+e.t)}</span></li>`}
+function leoOv(){const h=new Date().getHours();
+  $('ovEye').innerHTML=`<i class="dot ${AI?'on':''}"></i> ${new Date().toLocaleDateString(EN?'en-GB':'ar-KW',{weekday:'long',day:'numeric',month:'long'})}`;
+  $('ovHi').textContent=(h<12?L('صباح الخير','Good morning'):h<18?L('مساء الخير','Good afternoon'):L('مساء النور','Good evening'))+(S.name?L('، ',', ')+S.name:'');
+  const act=activeMs(),ask=act.filter(m=>m.st==='ask').length;
+  $('ovSub').textContent=!AI?L('الذكاء متوقف: مفتاح الذكاء مو مضبوط في الخادم. الأقسام تشتغل يدوياً.','AI is offline: no AI key on the server. The sections still work by hand.'):ask?L(`فيه ${ask} خطوة تنتظر موافقتك.`,`${ask} step(s) need your approval.`):act.length?L(`أشتغل على ${act.length} مهمة الحين.`,`Working on ${act.length} mission(s) now.`):L('أعطني هدف، وأنا أخطط وأنفّذ وأرجع لك بالنتيجة.','Give me a goal. I plan it, carry it out and report back.');
+  $('miEye').textContent=L('مهمة جديدة','New mission');$('miHint').textContent=L('Enter للإطلاق · Shift+Enter سطر جديد','Enter to launch · Shift+Enter for a new line');$('conT').textContent=L('كونسول المهمة','Mission console');
+  const calls=(S.aicalls||[]).map(c=>`<div class="mrow run"><span class="ring"><i class="spin"></i></span><span class="mt"><b>${esc(L('مكالمة ذكية مع ','AI call with ')+c.name)}</b><small>${pill('run')} ${esc(c.goal)} · <span data-since="${c.at}">${dur(Date.now()-c.at)}</span></small></span></div>`).join('');
+  const rows=act.map(ovMissionRow).join('')+calls,recent=S.missions.filter(m=>!act.includes(m)).slice(0,act.length?2:4).map(ovMissionRow).join('');
+  $('ovMis').innerHTML=head(L('المهمات النشطة','Active missions'),act.length+(S.aicalls||[]).length?L(`${act.length+(S.aicalls||[]).length} شغالة`,`${act.length+(S.aicalls||[]).length} running`):L('ما فيه شي شغال','Nothing running'),'missions')
+    +(rows||recent?`<div class="mrows">${rows}${recent?`<p class="sub2">${L('آخر المهمات','Recent')}</p>${recent}`:''}</div>`:`<div class="empty2">${ico('target')}<p>${L('ما أعطيت LEO أي مهمة للحين. اكتب هدفك فوق — المهمة تظهر هنا مع خطتها وخطواتها ونتيجتها.','No missions yet. Write a goal above: it shows up here with its plan, steps and result.')}</p></div>`);
+  const lg=S.alog.slice(0,7);
+  $('ovLive').innerHTML=head(L('النشاط المباشر','Live activity'),L('شنو يسوي LEO','What LEO is doing'),'activity')+(lg.length?`<ol class="alog">${lg.map(liveRow).join('')}</ol>`:`<div class="empty2">${ico('pulse')}<p>${L('كل خطوة ينفذها LEO تنكتب هنا لحظة بلحظة.','Every step LEO takes is written here as it happens.')}</p></div>`);
+  const on=AGENTS.filter(a=>agentState(a)!=='off').length;
+  $('ovNet').innerHTML=head(L('شبكة الوكلاء','Agent network'),L(`${on} من ${AGENTS.length} متصلين`,`${on} of ${AGENTS.length} online`),'agents')+netSvg(false);
+  const mm=S.mem.slice(-6).reverse();
+  $('ovMem').innerHTML=head(L('الذاكرة','Memory'),L(`${S.mem.length} شي يتذكره`,`${S.mem.length} things remembered`),'memory')+(mm.length?`<div class="memchips">${mm.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:`<div class="empty2">${ico('brain')}<p>${L('قول لـ LEO «تذكّر إن…» وبيحفظها ويستخدمها بكل مهمة.','Tell LEO “remember that…” and it uses it in every mission.')}</p></div>`)}
+
+/* agent network */
+function agentAvail(a){if(!AI)return false;if(a.id==='comms')return !!(MCP||window.LEO_WA);if(a.id==='calls')return !!(CALLp()||AIC());if(a.id==='research')return !!window.LEO_WEB;return true}
+function agentState(a){if(!agentAvail(a))return 'off';const m=CUR;if(!m)return 'idle';if(a.id==='core')return m.st==='ask'?'ask':'work';return m.steps.some(s=>s.ag===a.id&&s.st==='run')?'work':'idle'}
+function netSvg(big){const A=AGENTS.slice(1),n=A.length,W=big?720:340,H=big?470:230,cx=W/2,cy=H/2,rx=W*(big?.39:.4),ry=H*(big?.35:.36),r=big?26:14;
+  const P=A.map((a,i)=>{const t=-Math.PI/2+i*2*Math.PI/n;return {a,s:agentState(a),x:+(cx+rx*Math.cos(t)).toFixed(1),y:+(cy+ry*Math.sin(t)).toFixed(1)}}),cs=agentState(AGENTS[0]);
+  return `<svg class="net${big?' big':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('شبكة وكلاء LEO','LEO agent network')}"><defs><radialGradient id="ng${+big}"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".45" stop-color="#7c3aed" stop-opacity=".55"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></radialGradient></defs>
+   <ellipse class="orbit" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><ellipse class="orbit o2" cx="${cx}" cy="${cy}" rx="${rx*.55}" ry="${ry*.55}"/>
+   ${P.map(p=>`<line class="edge ${p.s}" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}"/>`).join('')}
+   <circle cx="${cx}" cy="${cy}" r="${big?86:44}" fill="url(#ng${+big})" class="aura ${cs}"/><circle class="hub ${cs}" cx="${cx}" cy="${cy}" r="${big?30:16}"/><text class="hubt" x="${cx}" y="${cy+ (big?6:4)}">LEO</text>
+   ${P.map(p=>`<g class="node ${p.s}" data-ag="${p.a.id}" transform="translate(${p.x} ${p.y})" tabindex="${big?0:-1}"><circle r="${r}"/><g class="ni" transform="translate(${-r*.46} ${-r*.46}) scale(${(r*.92/24).toFixed(3)})">${IC[p.a.ic]}</g>${big?`<text y="${r+20}">${esc(p.a.n)}</text>`:''}</g>`).join('')}</svg>`}
+function leoAgents(){const uses=a=>S.missions.reduce((n,m)=>n+m.steps.filter(s=>s.ag===a.id&&s.st==='ok').length,0);
+  const names=new Set(tools.map(t=>t.name)),SS={work:L('يشتغل','Working'),idle:L('جاهز','Ready'),ask:L('ينتظرك','Waiting'),off:L('غير متصل','Offline')};
+  $('agNet').innerHTML=`<p class="lead">${L('LEO Core هو العقل: يستلم هدفك ويخطط ويوزّع كل خطوة على الوكيل المتخصص فيها. كل وكيل هو مجموعة أدوات حقيقية يشغّلها LEO، وحالته هنا مباشرة من المهمة اللي شغالة الحين.','LEO Core is the brain: it takes your goal, plans it and hands each step to the specialist for it. Each specialist is a set of real tools LEO runs, and its state here comes live from the running mission.')}</p>
+   <div class="netwrap">${netSvg(true)}</div>
+   <div class="aglist">${AGENTS.map(a=>{const st=agentState(a),tl=a.t.filter(x=>names.has(x)),u=uses(a);
+     return `<div class="ag ${st}" id="ag-${a.id}"><span class="agi">${ico(a.ic)}</span><div class="agt"><div class="agh"><b>${esc(a.n)}</b><span class="pill ${st}">${SS[st]}</span></div><p>${esc(a.r)}</p>
+      <div class="tchips">${tl.map(x=>`<code>${esc(toolLabel(x))}</code>`).join('')}</div></div><div class="agn"><strong>${u}</strong><small>${L('إجراء منفّذ','actions done')}</small></div></div>`}).join('')}</div>`}
+
+/* missions page */
+let SELM=null,MF='all';
+function leoMissions(){const F={all:()=>true,run:m=>m.st==='run'||m.st==='ask',ask:m=>m.st==='ask',done:m=>m.st==='done',fail:m=>m.st==='fail'};
+  const list=S.missions.filter(F[MF]||F.all);if(!S.missions.find(m=>m.id===SELM))SELM=S.missions[0]?.id||null;
+  const fl=[['all',L('الكل','All')],['run',L('شغالة','Running')],['ask',L('بانتظارك','Needs you')],['done',L('مكتملة','Complete')],['fail',L('متعثرة','Failed')]];
+  $('msList').innerHTML=`<div class="filt">${fl.map(([k,t])=>`<button type="button" data-mf="${k}" aria-pressed="${MF===k}">${t}</button>`).join('')}</div>`+(list.length?list.map(m=>ovMissionRow(m).replace('class="mrow','class="mrow'+(m.id===SELM?' sel':''))).join(''):`<div class="empty2">${ico('target')}<p>${S.missions.length?L('ما فيه مهمات بهالفلتر.','No missions match this filter.'):L('للحين ما فيه مهمات. ابدأ من «نظرة عامة» واكتب هدفك.','No missions yet. Start from Overview and write a goal.')}</p></div>`);
+  const m=S.missions.find(x=>x.id===SELM),d=$('msDetail');
+  if(!m){d.innerHTML=`<div class="empty2 big">${ico('core')}<h3>${L('كل مهمة تمر بمراحل واضحة','Every mission moves through clear stages')}</h3><ol class="stages"><li>${L('الهدف','Goal')}</li><li>${L('الخطة','Plan')}</li><li>${L('التنفيذ بالأدوات','Execution with tools')}</li><li>${L('موافقتك للخطوات الحساسة','Your approval for sensitive steps')}</li><li>${L('التقرير النهائي','Final report')}</li></ol><button class="btn" type="button" data-go="home">${L('أعطِ LEO هدف','Give LEO a goal')}</button></div>`;return}
+  const p=mProg(m),used=[...new Set(m.steps.filter(s=>s.tool!=='approval').map(s=>s.tool))],asks=m.steps.filter(s=>s.tool==='approval');
+  d.innerHTML=`<div class="mhead">${pill(m.st)}<span class="mtime">${new Date(m.at).toLocaleString(EN?'en-GB':'ar-KW',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${m.end?dur(m.end-m.at):`<span data-since="${m.at}">${dur(Date.now()-m.at)}</span>`}</span></div>
+   <h2 class="mgoal">${esc(m.goal)}</h2>
+   <div class="mprog ${p==null?'ind':''}"><i style="width:${p==null?100:Math.round(p*100)}%"></i></div>
+   <div class="mcols">
+    <div class="mblk"><h4>${ico('flow')} ${L('الخطة','Plan')}</h4>${m.plan.length?`<ol class="plan">${m.plan.map(x=>`<li class="${x.done?'done':''}"><span>${ico(x.done?'check':'clock')}</span><div>${esc(x.t)}${x.tool?`<small>${esc(agentOf(x.tool).n)} · ${esc(toolLabel(x.tool))}</small>`:''}</div></li>`).join('')}</ol>`:`<p class="muted">${m.steps.length?L('مهمة مباشرة: نفّذها LEO بدون خطة مكتوبة.','A direct mission: LEO carried it out without a written plan.'):L('سؤال أو طلب بسيط: رد عليه LEO مباشرة.','A question or simple request: LEO answered directly.')}</p>`}
+     ${used.length?`<h4>${ico('bolt')} ${L('الأدوات المستخدمة','Tools used')}</h4><div class="tchips">${used.map(x=>`<code title="${esc(x)}">${esc(agentOf(x).n)} · ${esc(toolLabel(x))}</code>`).join('')}</div>`:''}</div>
+    <div class="mblk"><h4>${ico('pulse')} ${L('التنفيذ','Execution')}</h4>${m.steps.length?`<ol class="steps">${m.steps.map(s=>`<li class="${s.st}"><span class="sdot">${ico(s.st==='ok'?'check':s.st==='fail'||s.st==='no'?'x':s.st==='ask'?'hand':'bolt')}</span><div><b>${s.tool==='approval'?L('موافقة: ','Approval: ')+esc(s.in):esc(toolLabel(s.tool))}</b>${s.tool!=='approval'&&s.in?`<small>${esc(s.in)}</small>`:''}${s.det?`<small>${esc(s.det)}</small>`:''}${s.out&&s.tool!=='approval'?`<pre dir="auto">${esc(s.out)}</pre>`:''}<small class="sm">${s.st==='ask'?L('بانتظار ضغطتك في الكونسول','Waiting for your tap in the console'):s.st==='no'?L('رفضت','Declined'):s.st==='run'?L('ينفّذ…','Running…'):s.st==='fail'?L('ما نجحت','Failed'):''}${s.ms?' · '+dur(s.ms):''}</small></div></li>`).join('')}</ol>`:`<p class="muted">${m.st==='run'?L('LEO يفكر…','LEO is thinking…'):L('ما احتاجت أدوات.','No tools were needed.')}</p>`}
+     ${asks.length?`<p class="muted">${L(`${asks.length} خطوة احتاجت موافقتك`,`${asks.length} step(s) needed your approval`)}</p>`:''}</div>
+   </div>
+   <div class="mblk report"><h4>${ico('spark')} ${L('التقرير النهائي','Final report')}</h4>${m.report?`<div class="rep">${esc(m.report)}</div>`:m.st==='fail'?`<p class="muted">${esc(m.err||L('ما اكتملت.','It did not complete.'))}</p>`:`<p class="muted">${L('يطلع هنا أول ما يخلص LEO.','Shows here as soon as LEO finishes.')}</p>`}</div>
+   <div class="mact"><button class="btn alt" type="button" data-rerun="${m.id}">${ico('replay')} ${L('أطلقها من جديد','Run it again')}</button><button class="btn alt" type="button" data-go="home">${ico('core')} ${L('الكونسول','Console')}</button></div>`}
+
+/* workflows: real automations and their real state */
+function leoFlows(){const RM=RMf(),wa=!!window.LEO_WA,F=[
+  ['sun',L('ملخص الصباح','Morning brief'),L('أول ما تفتح LEO الصبح ← يجهز ملخص يومك ويقراه لك','First open each morning → prepares and reads your day'),AI?'on':'na','home'],
+  ['replay',L('المهام المتكررة','Recurring tasks'),L(`${S.rec?.length||0} مهمة تنضاف لحالها بموعدها`,`${S.rec?.length||0} task(s) added on schedule`),S.rec?.length?'on':'off','plan'],
+  ['clock',L('تذكيرات بالوقت','Timed reminders'),L('مهمة لها ساعة ← إشعار على جوالك','A task with a time → a notification on your phone'),RM?(RM.permission?.()==='granted'?'on':'off'):'na','plan'],
+  ['heart',L('مواعيد الأدوية','Medicine reminders'),L(`${S.meds?.length||0} دواء بأوقاته`,`${S.meds?.length||0} medicine(s) with times`),S.meds?.length?'on':'off','fit'],
+  ['sun',L('مواقيت الصلاة','Prayer times'),L('تنبيه وقت كل صلاة (الكويت)','An alert at every prayer (Kuwait)'),S.prayAlert?'on':'off','plan'],
+  ['coin',L('رسائل البنك ← مصاريف','Bank texts → expenses'),L('كل شراء بالبطاقة ينسجّل لحاله','Every card purchase logged by itself'),SMSp()?(S.sms?.on?'on':'off'):'na','money'],
+  ['coin',L('تجديد الاشتراكات','Subscription renewals'),L(`${S.subs?.length||0} اشتراك · تنبيه قبل التجديد بـ3 أيام`,`${S.subs?.length||0} subscription(s) · alert 3 days ahead`),S.subs?.length?'on':'off','money'],
+  ['shield',L('حدود البنود','Category limits'),L('تنبيه لما تقرب أو تتعدى حد بند','Alert when a category nears its limit'),Object.values(S.catBud||{}).some(v=>+v)?'on':'off','money'],
+  ['mic',L('«هلا ليو»','“Hi Leo”'),L('يسمعك بدون يدين ويرد بصوته','Hands-free listening with spoken replies'),$('wakeB').hidden?'na':WAKE.on?'on':'off','home'],
+  ['phone',L('متابعة المكالمات الذكية','AI call follow-up'),L('بعد كل مكالمة يكتب لك الخلاصة','After each call it writes you the summary'),AIC()?((S.aicalls||[]).length?'run':'on'):'na','missions'],
+  ['mail',L('واتساب','WhatsApp'),L('كلّم LEO من واتساب واستلم التذكيرات','Talk to LEO on WhatsApp and get reminders'),wa?'on':'na','settings']];
+  const SS={on:L('شغّال','On'),off:L('متوقف','Off'),na:L('غير متاح هنا','Not available here'),run:L('يشتغل الحين','Running now')};
+  $('flList').innerHTML=`<p class="lead">${L('هذي الأشياء اللي LEO يسويها لحاله بدون ما تطلب، وحالتها الحقيقية الحين.','These are the things LEO does on its own, with their real state right now.')}</p><ol class="flows">${F.map(([ic,t,d,st,go])=>`<li class="${st}"><span class="fic">${ico(ic)}</span><div class="ft"><b>${esc(t)}</b><small>${esc(d)}</small></div><span class="pill ${st}">${SS[st]}</span><button type="button" class="lnk2" data-go="${go}">${L('اضبط','Set up')} ${ico('arrow','flip')}</button></li>`).join('')}</ol>`}
+
+/* memory */
+function leoMemory(){const T=today(),mon=T.slice(0,7),ints=[AI&&L('الذكاء','AI'),window.LEO_WEB&&L('البحث','Web search'),MCP&&'Gmail',CAL&&L('التقويم','Calendar'),(CALLp()||AIC())&&L('المكالمات','Calls'),TTS&&L('الصوت','Voice')].filter(Boolean);
+  const row=(k,v)=>`<li><span>${k}</span><b>${esc(v)}</b></li>`;
+  $('memCtx').innerHTML=`<p class="lead">${L('هذا السياق اللي يشتغل فيه LEO. القسم الأول يدخل مع كل مهمة، والثاني يقراه بأداة «قراءة وضعك» لما يحتاجه.','This is the context LEO works with. The first part goes into every mission; the second is read with the “Reading your status” tool when needed.')}</p>
+   <div class="ctx"><div class="cblk"><h4>${ico('bolt')} ${L('مع كل مهمة','In every mission')}</h4><ul class="kv">${row(L('اسمك','Your name'),S.name||L('غير معروف','unknown'))}${row(L('التاريخ والوقت','Date & time'),new Date().toLocaleString(EN?'en-GB':'ar-KW',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}${row(L('الذاكرة','Memory'),L(`${S.mem.length} عنصر`,`${S.mem.length} item(s)`))}${row(L('التكاملات','Integrations'),ints.join('، ')||'—')}</ul></div>
+   <div class="cblk"><h4>${ico('grid')} ${L('عند الحاجة','On demand')}</h4><ul class="kv">${row(L('الدخل الشهري','Monthly income'),kd(S.income))}${row(L('مصاريف هالشهر','This month'),L(`${S.exp.filter(e=>(e.d||'').startsWith(mon)).length} مصروف`,`${S.exp.filter(e=>(e.d||'').startsWith(mon)).length} expense(s)`))}${row(L('مهام مفتوحة','Open tasks'),S.tasks.filter(t=>!t.d).length)}${row(L('مواعيد قادمة','Upcoming appointments'),(S.appts||[]).filter(a=>(a.at||'')>=T).length)}${row(L('أدوية','Medicines'),S.meds?.length||0)}${row(L('أهداف ادخار','Savings goals'),S.goals?.length||0)}</ul></div></div>`;
+  $('memT').textContent=L('ذاكرة طويلة المدى','Long-term memory');$('memI').placeholder=L('أضف شي يتذكره LEO… مثلاً: راتبي ينزل يوم 25','Add something for LEO to remember… e.g. my salary comes on the 25th');$('memAdd').setAttribute('aria-label',L('أضف','Add'))}
+$('memF').onsubmit=e=>{e.preventDefault();const v=$('memI').value.trim();if(!v)return;S.mem.push(v.slice(0,200));$('memI').value='';leoLog('ok',L('حفظت في الذاكرة: ','Saved to memory: ')+v,{ag:'memory'});render()};
+
+/* activity */
+let AF='all';
+function leoActivity(){const K={all:()=>true,tool:e=>e.k==='tool'||e.k==='plan',ask:e=>e.k==='ask'||e.k==='yes'||e.k==='no',mis:e=>e.k==='mis'||e.k==='done',err:e=>e.k==='err',ok:e=>e.k==='ok'};
+  const fl=[['all',L('الكل','All')],['mis',L('المهمات','Missions')],['tool',L('الأدوات','Tools')],['ask',L('الموافقات','Approvals')],['ok',L('الإنجازات','Done')],['err',L('الأخطاء','Errors')]];
+  $('acHead').innerHTML=`<div class="filt">${fl.map(([k,t])=>`<button type="button" data-af="${k}" aria-pressed="${AF===k}">${t}</button>`).join('')}${S.alog.length?`<button type="button" class="lnk" id="acClr">${L('امسح السجل','Clear log')}</button>`:''}</div>`;
+  const list=S.alog.filter(K[AF]||K.all);let day='';
+  $('acList').innerHTML=list.length?list.map(e=>{const d=new Date(e.at).toLocaleDateString(EN?'en-GB':'ar-KW',{weekday:'long',day:'numeric',month:'long'});const hd=d!==day?`<li class="day">${esc(d)}</li>`:'';day=d;return hd+liveRow(e)}).join(''):`<li class="empty2">${ico('pulse')}<p>${L('السجل فاضي. كل خطوة ينفذها LEO تنكتب هنا.','The log is empty. Every step LEO takes is written here.')}</p></li>`}
+
+/* settings: what is connected, for real */
+function leoSettings(){const acc=window.LEO_ACCOUNT,R=[
+  ['core',L('عقل LEO (الذكاء)','LEO brain (AI)'),AI?L('متصل','Connected'):L('مفتاح الذكاء مو مضبوط في الخادم','No AI key on the server'),!!AI],
+  ['mic',L('الصوت','Voice'),TTS?(TTS.device?L('صوت الجوال','Phone voice'):L('صوت سحابي','Cloud voice')):L('غير متاح','Not available'),!!TTS],
+  ['globe',L('البحث في الإنترنت','Web search'),window.LEO_WEB?L('متصل (Google)','Connected (Google)'):L('غير متاح هنا','Not available here'),!!window.LEO_WEB],
+  ['phone',L('المكالمات الذكية','AI calls'),AIC()?L('متصل','Connected'):L('يحتاج BLAND_API_KEY في الخادم','Needs BLAND_API_KEY on the server'),!!AIC()],
+  ['phone',L('جهات الاتصال والاتصال','Contacts & calling'),CTp()?L('تطبيق الجوال','Phone app'):L('في تطبيق الجوال بس','Phone app only'),!!CTp()],
+  ['mail','Gmail',MCP?L('متصل','Connected'):L('غير متصل','Not connected'),!!MCP],['cal',L('التقويم','Calendar'),CAL?L('متصل','Connected'):L('غير متصل','Not connected'),!!CAL],
+  ['mail',L('واتساب','WhatsApp'),window.LEO_WA?L('متاح','Available'):L('غير مضبوط','Not set up'),!!window.LEO_WA],
+  ['clock',L('الإشعارات','Notifications'),RMf()?(RMf().permission?.()==='granted'?L('مفعّلة','On'):L('متوقفة','Off')):L('غير متاحة هنا','Not available here'),RMf()?.permission?.()==='granted']];
+  $('setInt').innerHTML=`<div class="card ints"><h2>${L('التكاملات','Integrations')}</h2><ul class="ilist">${R.map(([ic,n,s,ok])=>`<li class="${ok?'ok':''}"><span class="fic">${ico(ic)}</span><b>${esc(n)}</b><small>${esc(s)}</small><i class="dot ${ok?'on':''}"></i></li>`).join('')}</ul>${acc?`<div class="acc"><span>${esc(acc.email)}</span><button class="lnk" type="button" id="accOut">${L('تسجيل خروج','Sign out')}</button></div>`:''}</div>`;
+  const o=$('accOut');if(o)o.onclick=()=>acc.signOut().then(()=>location.reload())}
+
+/* ---------- painting ---------- */
+var paintQ=0;
+function leoPaintNow(){paintQ=0;try{leoSide();const p=curPage();if(p==='home')leoOv();else if(p==='missions')leoMissions();else if(p==='agents')leoAgents();else if(p==='flows')leoFlows();else if(p==='memory')leoMemory();else if(p==='activity')leoActivity();else if(p==='settings')leoSettings();
+  const n=activeMs().length,b=document.querySelector('#bnav [data-go2=missions]');if(b)b.dataset.n=n||''}catch(e){console.error(e)}}
+function leoPaint(){if(!paintQ)paintQ=requestAnimationFrame(leoPaintNow)}
+setInterval(()=>{document.querySelectorAll('[data-since]').forEach(x=>x.textContent=dur(Date.now()-+x.dataset.since))},1000);
+
+/* events */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)leoRoute(b.dataset.s)});
+document.addEventListener('click',e=>{
+  const nv=e.target.closest('[data-nav]');if(nv){document.querySelector(`#tabs [data-s="${nv.dataset.nav}"]`)?.click();return}
+  const ms=e.target.closest('[data-mis]');if(ms){SELM=ms.dataset.mis;if(curPage()!=='missions')document.querySelector('#tabs [data-s=missions]').click();else leoMissions();if(innerWidth<900)$('msDetail').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const mf=e.target.closest('[data-mf]');if(mf){MF=mf.dataset.mf;leoMissions();return}
+  const af=e.target.closest('[data-af]');if(af){AF=af.dataset.af;leoActivity();return}
+  if(e.target.closest('#acClr')){S.alog=[];save();leoActivity();return}
+  const rr=e.target.closest('[data-rerun]');if(rr){const m=S.missions.find(x=>x.id===rr.dataset.rerun);if(m&&!busy){document.querySelector('#tabs [data-s=home]').click();send(m.goal)}return}
+  const nd=e.target.closest('.net.big .node');if(nd){$('ag-'+nd.dataset.ag)?.scrollIntoView({behavior:'smooth',block:'center'});$('ag-'+nd.dataset.ag)?.classList.add('flash');setTimeout(()=>$('ag-'+nd.dataset.ag)?.classList.remove('flash'),1200)}});
+$('hamb').onclick=()=>leoDrawer(true);$('scrim').onclick=()=>leoDrawer(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open'))leoDrawer(false)});
+$('sideT').onclick=()=>{const r=document.documentElement,m=!r.classList.contains('side-mini');r.classList.toggle('side-mini',m);$('sideT').setAttribute('aria-expanded',String(!m));try{localStorage.setItem('leo.side',m?'mini':'')}catch(e){}};
+try{if(localStorage.getItem('leo.side')==='mini')document.documentElement.classList.add('side-mini')}catch(e){}
+new MutationObserver(leoPaint).observe($('tabs'),{subtree:true,attributes:true,attributeFilter:['hidden']});
+{const os=ORB.set.bind(ORB);ORB.set=(s,l)=>{os(s,l);document.documentElement.dataset.core=s;leoPaint()}}
+/* static labels in the new shell */
+document.querySelectorAll('#bnav [data-ic]').forEach(b=>b.innerHTML=ico(b.dataset.ic));
+[['home','نظرة عامة','Overview'],['missions','المهمات','Missions'],['activity','النشاط','Activity'],['more','القائمة','Menu']].forEach(([k,a,e])=>{const sp=document.querySelector(`#bnav [data-go2="${k}"] span`);if(sp)sp.textContent=L(a,e)});
+$('chatI').placeholder=L('أعطِ LEO هدف كامل… مثلاً: رتّب ميزانية هالشهر ونبّهني قبل كل فاتورة','Give LEO a whole goal… e.g. sort out this month’s budget and remind me before every bill');
+$('chatF').querySelector('.go span').textContent=L('أطلق المهمة','Launch');
+$('hamb').setAttribute('aria-label',L('القائمة','Menu'));$('sideT').setAttribute('aria-label',L('طي الشريط الجانبي','Collapse sidebar'));
+document.title=L('LEO — وكيلك الذكي المستقل','LEO — Your mind. Your agent.');
+$('chatI').addEventListener('input',()=>{const t=$('chatI');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,220)+'px'});
+/* first open in a session: a short title sequence */
+try{if(!sessionStorage.getItem('leo.boot')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('locked')){sessionStorage.setItem('leo.boot','1');
+  const b=document.createElement('div');b.className='boot';b.setAttribute('aria-hidden','true');b.innerHTML='<b>LEO<i>.</i></b><span>Your mind. Your agent.</span><u></u>';document.body.append(b);setTimeout(()=>b.classList.add('out'),1100);setTimeout(()=>b.remove(),1700)}}catch(e){}
+leoRoute(curPage());
 }
 </script>
 </body>
