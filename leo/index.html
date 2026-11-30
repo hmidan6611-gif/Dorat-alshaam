@@ -1099,6 +1099,7 @@ const TOOL_GROUPS=[
   [/بنك|رسالة|رسائل|sms|خصم|بطاقة|bank|card|debited/i,['read_bank_sms','add_expense']],
   [/تسوق|مقاضي|أغراض|اغراض|سوبرماركت|جمعية|قائمة|حليب|خبز|shopping|grocer|groceries|buy/i,['add_to_shopping','get_shopping_list']],
   [/صباح|ملخص|morning|brief/i,['morning_brief']],
+  [/اتصل|اتّصل|إتصل|كلّم|كلم |دق على|رن على|مكالمه|مكالمة|رقم|call|phone|ring|dial/i,['find_contact','call_contact']],
   [/تحدي|تحديات|نقاط|نقاطي|مستوى|شارة|challenge|points|level|badge/i,['get_challenges','pick_challenge']],
   [/دين|سلف|يرجع|عليه|عليّ|debt|owe|loan/i,['add_debt','pay_debt']],
   [/حد |حدود|ميزانية|budget|limit/i,['set_category_limit','set_income']],
@@ -1482,6 +1483,31 @@ $('repPdf').onclick=makePdf;
 tools.push(
  {name:'get_challenges',description:'تحديات الأسبوع: المختارة وتقدّمها، والمقترحة، ونقاط المستخدم ومستواه وشاراته.',inputSchema:obj({}),execute:()=>{chRoll();return JSON.stringify({week:S.ch.week,picked:S.ch.list.filter(c=>S.ch.picked.includes(c.id)).map(c=>({id:c.id,title:chTitle(c),progress:chProgress(c,S.ch.week),done:S.ch.awarded.includes(c.id)})),suggested:S.ch.list.filter(c=>!S.ch.picked.includes(c.id)).map(c=>({id:c.id,title:chTitle(c)})),points:S.points,level:levelOf(S.points).name,badges:S.badges.length})}},
  {name:'pick_challenge',description:'اختر تحدي لهالأسبوع بالـ id من get_challenges (لين 3).',inputSchema:obj({id:{type:'string'}},['id']),execute:({id})=>{chRoll();const c=S.ch.list.find(x=>x.id===id);if(!c)throw new Error('not found');if(S.ch.picked.length>=3)throw new Error('3 already picked');if(!S.ch.picked.includes(id))S.ch.picked.push(id);render();act(L('🎯 تحدي: ','🎯 Challenge: ')+chTitle(c));return 'تم'}});
+
+/* ---------- اتصال: الوكيل يدق على أي رقم في جهات اتصالك (تطبيق الجوال)، بعد تأكيدك ---------- */
+var CTp=()=>window.LEO_NATIVE?window.Capacitor?.Plugins?.Contacts:null, CALLp=()=>window.LEO_NATIVE?window.Capacitor?.Plugins?.LeoCall:null;
+let CONTACTS=null,contactsAt=0;
+var arNorm=s=>normNum(String(s||'')).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
+async function loadContacts(){if(CONTACTS&&Date.now()-contactsAt<10*60e3)return CONTACTS;const P=CTp();if(!P)throw new Error(L('جهات الاتصال متوفرة في تطبيق الجوال بس.','Contacts are only available in the phone app.'));
+  let st=await P.checkPermissions();if(st.contacts!=='granted'&&st.contacts!=='limited'){st=await P.requestPermissions();if(st.contacts!=='granted'&&st.contacts!=='limited')throw new Error(L('ما سمحت لليو يقرأ جهات الاتصال.','Contacts access was not allowed.'))}
+  const r=await P.getContacts({projection:{name:true,phones:true}});
+  CONTACTS=(r.contacts||[]).map(c=>({name:(c.name?.display||[c.name?.given,c.name?.middle,c.name?.family].filter(Boolean).join(' ')||'').trim(),phones:[...new Map((c.phones||[]).filter(p=>p.number).map(p=>[normNum(String(p.number)).replace(/\D/g,'').slice(-8),{n:String(p.number).trim(),t:String(p.label||p.type||'')}])).values()]})).filter(c=>c.name&&c.phones.length);
+  contactsAt=Date.now();return CONTACTS}
+function matchContacts(q){const n=arNorm(q).replace(/^(ال)/,''),words=n.split(' ').filter(Boolean);if(!words.length)return[];
+  return CONTACTS.map(c=>{const cn=arNorm(c.name);let s=0;if(cn===n)s=4;else if(cn.startsWith(n))s=3;else if(words.every(w=>cn.includes(w)))s=2;else if(words.some(w=>w.length>2&&cn.split(' ').some(x=>x.startsWith(w))))s=1;return[s,c]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1])}
+async function placeCall(name,number){number=normNum(String(number||'')).trim();if(!/^[+\d][\d\s\-()]{2,}$/.test(number))throw new Error('bad number');
+  if(!await approve(L('أتصل الحين؟','Call now?'),`${name?name+'\n':''}${number}`))return 'المستخدم رفض. لا تعيد المحاولة.';
+  const P=CALLp();if(P){const r=await P.call({number});act(L('📞 أتصل على ','📞 Calling ')+(name||number));return r.direct?'بدأ الاتصال':'انفتح الاتصال، المستخدم يضغط زر الاتصال'}
+  location.href='tel:'+number.replace(/[^\d+]/g,'');act(L('📞 فتحت الاتصال على ','📞 Opened a call to ')+(name||number));return 'انفتح الاتصال'}
+tools.push(
+ {name:'find_contact',description:'دوّر في جهات اتصال المستخدم بالاسم (تطبيق الجوال)؛ يرجع لين 5 أسماء مع أرقامها.',inputSchema:obj({name:{type:'string'}},['name']),
+  execute:async({name})=>{await loadContacts();const m=matchContacts(name);return m.length?JSON.stringify(m.map(c=>({name:c.name,phones:c.phones.map(p=>({number:p.n,label:p.t}))}))):'ما لقيت أحد بهذا الاسم في جهات الاتصال.'}},
+ {name:'call_contact',description:'اتصل من جوال المستخدم على شخص من جهات اتصاله (بالاسم) أو على رقم. المستخدم يأكّد قبل الاتصال. إذا لقيت أكثر من شخص أو أكثر من رقم، اسأل المستخدم يختار ولا تتصل.',inputSchema:obj({name:{type:'string'},number:{type:'string'}}),
+  execute:async({name,number})=>{if(number)return placeCall(name||'',number);if(!name)throw new Error('name or number');await loadContacts();const m=matchContacts(name);
+   if(!m.length)return 'ما لقيت «'+name+'» في جهات الاتصال.';
+   if(m.length>1&&arNorm(m[0].name)!==arNorm(name))return 'لقيت أكثر من شخص، اسأل المستخدم أي واحد: '+JSON.stringify(m.map(c=>c.name));
+   const c=m[0];if(c.phones.length>1)return 'عنده أكثر من رقم، اسأل المستخدم أي واحد: '+JSON.stringify(c.phones.map(p=>({number:p.n,label:p.t})));
+   return placeCall(c.name,c.phones[0].n)}});
 
 async function pickTools(text){let max=20;try{const l=await AI.limits?.();if(l?.tools?.maxCount)max=l.tools.maxCount}catch(e){}
   if(tools.length<=max)return tools;

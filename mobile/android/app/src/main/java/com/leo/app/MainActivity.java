@@ -10,6 +10,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetBridgePlugin.class);
         // steps and sleep from Health Connect
         registerPlugin(LeoHealthPlugin.class);
+        // calls from the phone to a contact, after the user confirms
+        registerPlugin(LeoCallPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
