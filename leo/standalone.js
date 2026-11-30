@@ -48,6 +48,10 @@
       unlink: function () { return this.call('wa_unlink'); },
       remind: function (on) { return this.call('wa_remind', { on: !!on }); },
     };
+    if (status.call) window.LEO_AICALL = {
+      start: async function (b) { var r = await fn('ai_call', b); if (!r.ok) throw await errOf(r); return r.json(); },
+      status: async function (id) { var r = await fn('ai_call_status', { id: id }); if (!r.ok) throw await errOf(r); return r.json(); },
+    };
     window.LEO_CONNECT = async function (toolkit) {
       var r = await fn('composio', { action: 'connect', toolkit: toolkit });
       if (!r.ok) throw await errOf(r);

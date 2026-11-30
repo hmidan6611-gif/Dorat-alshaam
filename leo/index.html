@@ -1099,7 +1099,7 @@ const TOOL_GROUPS=[
   [/بنك|رسالة|رسائل|sms|خصم|بطاقة|bank|card|debited/i,['read_bank_sms','add_expense']],
   [/تسوق|مقاضي|أغراض|اغراض|سوبرماركت|جمعية|قائمة|حليب|خبز|shopping|grocer|groceries|buy/i,['add_to_shopping','get_shopping_list']],
   [/صباح|ملخص|morning|brief/i,['morning_brief']],
-  [/اتصل|اتّصل|إتصل|كلّم|كلم |دق على|رن على|مكالمه|مكالمة|رقم|call|phone|ring|dial/i,['find_contact','call_contact']],
+  [/اتصل|اتّصل|إتصل|كلّم|كلم|قول له|قوله|اسأله|اسال|عني|دق على|رن على|مكالمه|مكالمة|رقم|call|phone|ring|dial/i,['find_contact','call_contact','ai_call']],
   [/تحدي|تحديات|نقاط|نقاطي|مستوى|شارة|challenge|points|level|badge/i,['get_challenges','pick_challenge']],
   [/دين|سلف|يرجع|عليه|عليّ|debt|owe|loan/i,['add_debt','pay_debt']],
   [/حد |حدود|ميزانية|budget|limit/i,['set_category_limit','set_income']],
@@ -1502,12 +1502,40 @@ async function placeCall(name,number){number=normNum(String(number||'')).trim();
 tools.push(
  {name:'find_contact',description:'دوّر في جهات اتصال المستخدم بالاسم (تطبيق الجوال)؛ يرجع لين 5 أسماء مع أرقامها.',inputSchema:obj({name:{type:'string'}},['name']),
   execute:async({name})=>{await loadContacts();const m=matchContacts(name);return m.length?JSON.stringify(m.map(c=>({name:c.name,phones:c.phones.map(p=>({number:p.n,label:p.t}))}))):'ما لقيت أحد بهذا الاسم في جهات الاتصال.'}},
- {name:'call_contact',description:'اتصل من جوال المستخدم على شخص من جهات اتصاله (بالاسم) أو على رقم. المستخدم يأكّد قبل الاتصال. إذا لقيت أكثر من شخص أو أكثر من رقم، اسأل المستخدم يختار ولا تتصل.',inputSchema:obj({name:{type:'string'},number:{type:'string'}}),
-  execute:async({name,number})=>{if(number)return placeCall(name||'',number);if(!name)throw new Error('name or number');await loadContacts();const m=matchContacts(name);
-   if(!m.length)return 'ما لقيت «'+name+'» في جهات الاتصال.';
-   if(m.length>1&&arNorm(m[0].name)!==arNorm(name))return 'لقيت أكثر من شخص، اسأل المستخدم أي واحد: '+JSON.stringify(m.map(c=>c.name));
-   const c=m[0];if(c.phones.length>1)return 'عنده أكثر من رقم، اسأل المستخدم أي واحد: '+JSON.stringify(c.phones.map(p=>({number:p.n,label:p.t})));
-   return placeCall(c.name,c.phones[0].n)}});
+ {name:'call_contact',description:'(المستخدم يتكلم بنفسه) اتصل من جوال المستخدم على شخص من جهات اتصاله (بالاسم) أو على رقم. المستخدم يأكّد قبل الاتصال. إذا لقيت أكثر من شخص أو أكثر من رقم، اسأل المستخدم يختار ولا تتصل.',inputSchema:obj({name:{type:'string'},number:{type:'string'}}),
+  execute:async({name,number})=>{const w=await resolveContact(name,number);return typeof w==='string'?w:placeCall(w.name,w.number)}});
+
+/* ---------- مكالمة ذكية: ليو يتصل بنفسه ويكلم الشخص عنك (Bland AI على الخادم)، بعد موافقتك، ثم يعطيك الخلاصة ---------- */
+async function resolveContact(name,number){if(number)return {name:name||'',number};if(!name)throw new Error('name or number');await loadContacts();const m=matchContacts(name);
+  if(!m.length)return 'ما لقيت «'+name+'» في جهات الاتصال.';
+  if(m.length>1&&arNorm(m[0].name)!==arNorm(name))return 'لقيت أكثر من شخص، اسأل المستخدم أي واحد: '+JSON.stringify(m.map(c=>c.name));
+  const c=m[0];if(c.phones.length>1)return 'عنده أكثر من رقم، اسأل المستخدم أي واحد: '+JSON.stringify(c.phones.map(p=>({number:p.n,label:p.t})));
+  return {name:c.name,number:c.phones[0].n}}
+const AIC=()=>window.LEO_AICALL||null;
+async function aiCallStart(name,number,goal){if(!AIC())throw new Error(L('المكالمات الذكية تحتاج مفتاح BLAND_API_KEY في الخادم.','AI calls need BLAND_API_KEY on the server.'));
+  goal=String(goal||'').trim();if(!goal)return 'اسأل المستخدم شنو يبيني أقول بالمكالمة.';
+  const who=await resolveContact(name,number);if(typeof who==='string')return who;
+  if(!await approve(L('ليو يتصل ويتكلم عنك؟','Leo calls and talks for you?'),`${who.name?who.name+' · ':''}${who.number}\n${L('الهدف: ','Goal: ')}${goal}\n${L('بيعرّف نفسه إنه مساعد ذكي يتصل عنك.','Leo will say it is an AI assistant calling for you.')}`))return 'المستخدم رفض. لا تعيد المحاولة.';
+  const r=await AIC().start({number:normNum(String(who.number)),name:who.name,goal,me:S.name||'',lang:EN?'en':'ar'});
+  S.aicalls=(S.aicalls||[]).filter(c=>Date.now()-c.at<36e5).concat({id:r.id,name:who.name||who.number,goal,at:Date.now()});save();watchAiCalls();
+  act(L('🤖📞 ليو يتصل على ','🤖📞 Leo is calling ')+(who.name||who.number));return 'بدأت المكالمة. بعطيك الخلاصة أول ما تخلص.'}
+let aicT=null;
+function watchAiCalls(){if(aicT||!AIC()||!(S.aicalls||[]).length)return;
+  aicT=setInterval(async()=>{const list=S.aicalls||[];if(!list.length){clearInterval(aicT);aicT=null;return}
+    for(const c of list.slice()){let r;try{r=await AIC().status(c.id)}catch(e){if(e?.code==='not_found'||Date.now()-c.at>36e5){S.aicalls=S.aicalls.filter(x=>x.id!==c.id);save()}continue}
+      if(!r.done)continue;S.aicalls=S.aicalls.filter(x=>x.id!==c.id);save();aiCallReport(c,r)}},12000)}
+async function aiCallReport(c,r){
+  const fail={busy:L('الخط مشغول','The line was busy'),'no-answer':L('ما رد','No answer'),failed:L('ما اتصلت','The call failed')}[r.status]||(r.error?L('ما تمت','Did not go through'):'');
+  const head=L('📞 خلصت مكالمة ليو مع ','📞 Leo finished the call with ')+c.name;
+  if(!r.transcript){const t=`${head}: ${fail||L('ما فيه كلام مسجّل','nothing was said')}${r.error?' ('+r.error+')':''}`;bubble(t,'ai');S.chat.push({role:'assistant',content:t});save();sayReply(t,true);return}
+  let sum='';if(AI&&!busy){try{const x=await AI([{role:'user',content:L(`لخّص هالمكالمة للمستخدم بالعربي الخليجي بسطرين أو ثلاثة: شنو قال الطرف الثاني، وهل تحقق الهدف («${c.goal}»)، وأي شي لازم يسويه المستخدم. ${r.answered_by==='voicemail'?'(ردّ البريد الصوتي) ':''}\n\nالمكالمة:\n${r.transcript}`,`Summarise this call for the user in two or three lines: what the other person said, whether the goal («${c.goal}») was met, and anything the user must do. ${r.answered_by==='voicemail'?'(voicemail) ':''}\n\nCall:\n${r.transcript}`)}],{});sum=(x.text||'').trim()}catch(e){}}
+  const t=head+'\n'+(sum||r.summary||'');const d=bubble(t,'ai');
+  const det=document.createElement('details');const s=document.createElement('summary');s.textContent=L('نص المكالمة','Call transcript');const pre=document.createElement('div');pre.style.whiteSpace='pre-wrap';pre.style.fontSize='.85em';pre.textContent=r.transcript;det.append(s,pre);d.appendChild(det);
+  S.chat.push({role:'assistant',content:t});save();sayReply(sum||r.summary||head,true)}
+setTimeout(watchAiCalls,1500);
+tools.push(
+ {name:'ai_call',description:'ليو بنفسه يتصل على شخص (من جهات الاتصال بالاسم، أو رقم) ويتكلم معه عن المستخدم بصوت ذكي، ثم يرجع للمستخدم بالخلاصة. استخدمها لما يقول «اتصل عليه وقول له…» أو «كلمه عني» أو «اسأله…». goal = شنو تقول أو تسأل بالضبط. المستخدم يوافق قبل الاتصال. إذا يبي يتكلم بنفسه استخدم call_contact.',inputSchema:obj({name:{type:'string'},number:{type:'string'},goal:{type:'string'}},['goal']),
+  execute:({name,number,goal})=>aiCallStart(name,number,goal)});
 
 async function pickTools(text){let max=20;try{const l=await AI.limits?.();if(l?.tools?.maxCount)max=l.tools.maxCount}catch(e){}
   if(tools.length<=max)return tools;

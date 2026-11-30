@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ code: "bad_request" }, 400); }
 
   if (body.route === "push_key") return json({ key: (await vapid()).pub });
-  if (body.route === "status") return json({ ai: !!(env("ANTHROPIC_API_KEY") || env("GEMINI_API_KEY")) && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!(env("ELEVENLABS_API_KEY") || (env("AZURE_SPEECH_KEY") && env("AZURE_SPEECH_REGION"))) && permitted, wa: !!(env("TWILIO_ACCOUNT_SID") && env("TWILIO_AUTH_TOKEN") && env("TWILIO_WHATSAPP_FROM")), permitted });
+  if (body.route === "status") return json({ ai: !!(env("ANTHROPIC_API_KEY") || env("GEMINI_API_KEY")) && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!(env("ELEVENLABS_API_KEY") || (env("AZURE_SPEECH_KEY") && env("AZURE_SPEECH_REGION"))) && permitted, wa: !!(env("TWILIO_ACCOUNT_SID") && env("TWILIO_AUTH_TOKEN") && env("TWILIO_WHATSAPP_FROM")), call: !!env("BLAND_API_KEY") && permitted, permitted });
   if (!permitted) return json({ code: "not_granted", message: "حسابك غير مسموح له باستخدام الذكاء والخدمات في هذا المكتب." }, 403);
   const cap = Number(env("DAILY_REQUEST_LIMIT")) || 300;
   const { data: ok, error } = await admin.rpc("bump_usage", { p_user: user.id, p_cap: cap });
@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
   if (body.route === "sample") return sample(body);
   if (body.route === "composio") return composio(user.id, body);
   if (body.route === "tts") return tts(body);
+  if (body.route === "ai_call" || body.route === "ai_call_status") return aiCall(user.id, body);
   return json({ code: "bad_request" }, 400);
 });
 
@@ -269,6 +270,71 @@ async function tts(body: Record<string, any>) {
     return json({ code: r.status === 429 ? "rate_limited" : r.status === 401 ? "capability_disabled" : "upstream_error", message: msg }, r.status === 429 ? 429 : 502);
   }
   return new Response(r.body, { headers: { ...CORS, "content-type": "audio/mpeg", "cache-control": "no-store" } });
+}
+
+/** «ليو» calls someone and talks for the user (Bland AI). BLAND_API_KEY is a secret; optional BLAND_VOICE, BLAND_LANGUAGE,
+ *  BLAND_MAX_MINUTES, BLAND_FROM, DEFAULT_COUNTRY_CODE (965). Every call carries its owner in metadata, and only the owner can read it back. */
+function e164(raw: string, cc = "965") {
+  let n = String(raw || "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^\d+]/g, "");
+  if (n.startsWith("00")) n = "+" + n.slice(2);
+  if (!n.startsWith("+")) n = n.length <= 8 ? "+" + cc + n.replace(/^0+/, "") : "+" + n;
+  return /^\+[1-9]\d{7,14}$/.test(n) ? n : "";
+}
+function callTask(me: string, who: string, goal: string, lang: string) {
+  const boss = me || "صاحبي";
+  return [
+    `You are Leo (ليو), the personal AI assistant of ${boss}. You are phoning ${who || "this person"} on ${boss}'s behalf.`,
+    `The goal of this call: ${goal}`,
+    lang === "en" ? "Speak English." : "Speak natural Gulf (Kuwaiti) Arabic. If the other person speaks another language, answer in their language.",
+    `Early in the call, say plainly that you are an AI assistant calling for ${boss}. Never pretend to be ${boss} or a human.`,
+    "Be polite, warm and brief. Keep each turn to one or two short sentences and let them talk.",
+    `Stick to the goal. If they ask something you do not know, or want a decision only ${boss} can make, say you will pass it on to ${boss} and note their answer.`,
+    `Never share any other personal information about ${boss}, never agree to payments, and never give out codes or passwords.`,
+    "When the goal is done, or they want to end the call, thank them, say goodbye and end the call. If you reach voicemail, leave one short message with the goal and hang up.",
+  ].join("\n");
+}
+async function aiCall(owner: string, body: Record<string, any>) {
+  const key = env("BLAND_API_KEY");
+  if (!key) return json({ code: "capability_disabled", message: "مفتاح المكالمات (BLAND_API_KEY) غير مضبوط في الخادم." }, 503);
+  const H = { authorization: `Bearer ${key}`, "content-type": "application/json" };
+  if (body.route === "ai_call_status") {
+    const id = String(body.id || "").replace(/[^\w-]/g, "").slice(0, 80);
+    if (!id) return json({ code: "bad_request" }, 400);
+    const r = await fetch(`https://api.bland.ai/v1/calls/${id}`, { headers: H });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return json({ code: "upstream_error", message: String(d?.message || d?.errors?.[0]?.message || `HTTP ${r.status}`).slice(0, 300) }, 502);
+    if (d?.metadata?.owner !== owner) return json({ code: "not_found" }, 404);
+    const st = String(d.status || d.queue_status || "");
+    const done = d.completed === true || /complete|fail|busy|no-answer|cancel|error/.test(st);
+    return json({ id, status: st, done, answered_by: d.answered_by ?? null, minutes: d.call_length ?? null, summary: d.summary || "", transcript: String(d.concatenated_transcript || "").slice(0, 6000), error: d.error_message || null, price: d.price ?? null });
+  }
+  const to = e164(body.number, env("DEFAULT_COUNTRY_CODE") || "965");
+  const goal = String(body.goal || "").trim().slice(0, 800);
+  if (!to || !goal) return json({ code: "bad_request", message: "الرقم أو الهدف ناقص." }, 400);
+  const who = String(body.name || "").trim().slice(0, 60), me = String(body.me || "").trim().slice(0, 40);
+  const lang = body.lang === "en" ? "en" : "ar";
+  const mins = Math.min(Math.max(Number(env("BLAND_MAX_MINUTES")) || 5, 1), 15);
+  const req: Record<string, unknown> = {
+    phone_number: to,
+    task: callTask(me, who, goal, lang),
+    first_sentence: lang === "en"
+      ? `Hi${who ? " " + who : ""}, this is Leo, ${me ? me + "'s" : "an"} AI assistant, calling on ${me || "their"} behalf.`
+      : `السلام عليكم${who ? " " + who : ""}، معاك ليو، المساعد الذكي${me ? " مال " + me : ""}، أتصل نيابةً عنه.`,
+    language: env("BLAND_LANGUAGE") || (lang === "en" ? "en" : "babel"),
+    max_duration: mins,
+    wait_for_greeting: true,
+    record: false,
+    metadata: { owner, app: "leo" },
+  };
+  if (env("BLAND_VOICE")) req.voice = env("BLAND_VOICE");
+  if (env("BLAND_FROM")) req.from = env("BLAND_FROM");
+  const r = await fetch("https://api.bland.ai/v1/calls", { method: "POST", headers: H, body: JSON.stringify(req) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d?.call_id) {
+    const msg = String(d?.message || d?.errors?.[0]?.message || d?.error || `HTTP ${r.status}`).slice(0, 300);
+    return json({ code: r.status === 402 || /credit|balance|fund/i.test(msg) ? "no_credit" : r.status === 401 ? "capability_disabled" : "upstream_error", message: msg }, r.status === 429 ? 429 : 502);
+  }
+  return json({ id: d.call_id, to });
 }
 
 /** Web push keys for «ليو» reminders: public.app_keys (service role only), made once on first use.
