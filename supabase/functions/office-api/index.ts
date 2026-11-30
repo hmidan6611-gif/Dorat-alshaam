@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ code: "bad_request" }, 400); }
 
   if (body.route === "push_key") return json({ key: (await vapid()).pub });
-  if (body.route === "status") return json({ ai: !!(env("ANTHROPIC_API_KEY") || env("GEMINI_API_KEY")) && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!(env("ELEVENLABS_API_KEY") || (env("AZURE_SPEECH_KEY") && env("AZURE_SPEECH_REGION"))) && permitted, wa: !!(env("TWILIO_ACCOUNT_SID") && env("TWILIO_AUTH_TOKEN") && env("TWILIO_WHATSAPP_FROM")), call: !!env("BLAND_API_KEY") && permitted, permitted });
+  if (body.route === "status") return json({ ai: !!(env("ANTHROPIC_API_KEY") || env("GEMINI_API_KEY")) && permitted, composio: !!env("COMPOSIO_API_KEY") && permitted, tts: !!(env("ELEVENLABS_API_KEY") || (env("AZURE_SPEECH_KEY") && env("AZURE_SPEECH_REGION"))) && permitted, wa: !!(env("TWILIO_ACCOUNT_SID") && env("TWILIO_AUTH_TOKEN") && env("TWILIO_WHATSAPP_FROM")), call: !!env("BLAND_API_KEY") && permitted, web: !!env("GEMINI_API_KEY") && permitted, permitted });
   if (!permitted) return json({ code: "not_granted", message: "حسابك غير مسموح له باستخدام الذكاء والخدمات في هذا المكتب." }, 403);
   const cap = Number(env("DAILY_REQUEST_LIMIT")) || 300;
   const { data: ok, error } = await admin.rpc("bump_usage", { p_user: user.id, p_cap: cap });
@@ -46,6 +46,7 @@ Deno.serve(async (req) => {
   if (body.route === "composio") return composio(user.id, body);
   if (body.route === "tts") return tts(body);
   if (body.route === "ai_call" || body.route === "ai_call_status") return aiCall(user.id, body);
+  if (body.route === "web") return webSearch(body);
   return json({ code: "bad_request" }, 400);
 });
 
@@ -201,6 +202,39 @@ function geminiSample(body: Record<string, any>) {
   return new Response(out, { headers: { ...CORS, "content-type": "application/x-ndjson" } });
 }
 
+/** Web search for the agent: Gemini answers with Google Search grounding (works on the free GEMINI_API_KEY).
+ *  Returns a short answer and up to 4 sources. Same model order and 15 s per-model limit as the chat. */
+async function webSearch(body: Record<string, any>) {
+  const q = String(body.q || "").trim().slice(0, 500);
+  if (!q) return json({ code: "bad_request" }, 400);
+  const key = env("GEMINI_API_KEY");
+  if (!key) return json({ code: "capability_disabled", message: "البحث يحتاج GEMINI_API_KEY في الخادم." }, 503);
+  const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+  const prompt = `${q}\n\nAnswer accurately and briefly (at most 5 short sentences) using current Google Search results. ${body.lang === "en" ? "Reply in English." : "Reply in Arabic (Gulf dialect is fine)."} Give concrete numbers, dates and names when they matter. The user is in Kuwait unless the question says otherwise. Now (UTC): ${now}.`;
+  let last = "";
+  for (const m of await geminiModels(key)) {
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 15000);
+    let r: Response;
+    try {
+      r = await fetch(`${GEM}/models/${encodeURIComponent(m)}:generateContent`, {
+        method: "POST", signal: ac.signal,
+        headers: { "x-goog-api-key": key, "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { maxOutputTokens: 1024, ...(/^gemini-3/.test(m) ? { thinkingConfig: { thinkingLevel: "low" } } : {}) } }),
+      });
+    } catch { clearTimeout(timer); last = "timed out"; continue; }
+    clearTimeout(timer);
+    if ([404, 429, 500, 503].includes(r.status)) { last = (await r.text()).slice(0, 200); continue; }
+    if (!r.ok) return json({ code: r.status === 400 ? "invalid_request" : "upstream_error", message: (await r.text()).slice(0, 300) }, 502);
+    const d = await r.json().catch(() => ({}));
+    const c = d?.candidates?.[0];
+    const text = (c?.content?.parts || []).filter((p: any) => !p.thought && typeof p.text === "string").map((p: any) => p.text).join("").trim();
+    const sources = (c?.groundingMetadata?.groundingChunks || []).map((g: any) => ({ title: String(g?.web?.title || ""), url: String(g?.web?.uri || "") })).filter((x: any) => x.url).slice(0, 4);
+    if (text) return json({ text, sources });
+    last = "empty answer";
+  }
+  return json({ code: "unavailable", message: last || "no answer" }, 503);
+}
+
 /** Composio with the server's key, acting as this signed-in user (their own connected accounts). */
 async function composio(userId: string, body: Record<string, any>) {
   if (!env("COMPOSIO_API_KEY")) return json({ code: "server_not_connected", message: "مفتاح Composio غير مضبوط في الخادم." }, 503);
@@ -259,11 +293,11 @@ async function tts(body: Record<string, any>) {
   const key = env("ELEVENLABS_API_KEY");
   if (!key) return json({ code: "capability_disabled", message: "مفتاح الصوت (Azure أو ElevenLabs) غير مضبوط في الخادم." }, 503);
   const voice = env("ELEVENLABS_VOICE_ID") || "JBFqnCBsd6RMkjVDRZzb";
-  const model = env("ELEVENLABS_MODEL") || "eleven_multilingual_v2";
+  const model = env("ELEVENLABS_MODEL") || "eleven_flash_v2_5"; // the fast model: speech starts much sooner
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
     method: "POST",
     headers: { "xi-api-key": key, "content-type": "application/json", accept: "audio/mpeg" },
-    body: JSON.stringify({ text, model_id: model, ...(/v2_5|v3/.test(model) ? { language_code: "ar" } : {}), voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true } }),
+    body: JSON.stringify({ text, model_id: model, ...(/v2_5|v3/.test(model) ? { language_code: /[\u0600-\u06FF]/.test(text) ? "ar" : "en" } : {}), voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true } }),
   });
   if (!r.ok) {
     const msg = (await r.text()).slice(0, 300);

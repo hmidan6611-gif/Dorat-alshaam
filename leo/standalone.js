@@ -48,6 +48,7 @@
       unlink: function () { return this.call('wa_unlink'); },
       remind: function (on) { return this.call('wa_remind', { on: !!on }); },
     };
+    if (status.web) window.LEO_WEB = async function (q) { var r = await fn('web', { q: q, lang: EN() ? 'en' : 'ar' }); if (!r.ok) throw await errOf(r); return r.json(); };
     if (status.call) window.LEO_AICALL = {
       start: async function (b) { var r = await fn('ai_call', b); if (!r.ok) throw await errOf(r); return r.json(); },
       status: async function (id) { var r = await fn('ai_call_status', { id: id }); if (!r.ok) throw await errOf(r); return r.json(); },
@@ -281,20 +282,36 @@
       var c = current; current = null; emit('idle', reason);
       return c;
     };
+    // the next sentences are fetched while the current one plays, so there is no gap between them
+    var cache = new Map();
+    var load = async function (text) {
+      ensure();
+      // a slow voice server must not hold the conversation: after 15 s the phone's own voice takes over
+      var ac = new AbortController(), tAbort = setTimeout(function () { ac.abort(); }, 15000), r;
+      try { r = await fn('tts', { text: text }, ac.signal); } catch (e) { throw { code: 'unavailable', message: 'voice timeout' }; } finally { clearTimeout(tAbort); }
+      if (!r.ok) throw await errOf(r);
+      return ctx.decodeAudioData(await r.arrayBuffer());
+    };
     var api = {
+      prefetch: function (text) { if (!text || cache.has(text)) return; var p = load(text); p.catch(function () { cache.delete(text); }); cache.set(text, p); if (cache.size > 6) cache.delete(cache.keys().next().value); },
       speak: async function (what, opts) {
         opts = opts || {};
         var text = typeof what === 'string' ? what : (what || []).map(function (l) { return l.text; }).join('\n');
         var prev = end('replaced'); if (prev) prev.rej({ code: 'stopped', reason: 'replaced' });
         ensure(); emit('starting');
-        var r = await fn('tts', { text: text });
-        if (!r.ok) { var e = await errOf(r); emit('idle', 'error'); throw e; }
-        var audio = await ctx.decodeAudioData(await r.arrayBuffer());
+        var p = cache.get(text) || load(text); cache.delete(text);
+        var audio;
+        try { audio = await p; } catch (e) { emit('idle', 'error'); throw e; }
+        if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise(function (x) { setTimeout(x, 800); })]); } catch (e) { /* below */ } }
+        if (ctx.state !== 'running') { emit('idle', 'error'); throw { code: 'unavailable', message: 'audio is paused' }; }
         return new Promise(function (res, rej) {
-          src = ctx.createBufferSource(); src.buffer = audio; src.playbackRate.value = +(opts.rate || rate) || 1; src.connect(an);
+          var pr = +(opts.rate || rate) || 1;
+          src = ctx.createBufferSource(); src.buffer = audio; src.playbackRate.value = pr; src.connect(an);
           current = { res: res, rej: rej };
           src.onended = function () { var c = end('completed'); if (c) c.res({ playedMs: audio.duration * 1000 }); };
           startAt = ctx.currentTime; src.start();
+          // some phones never report the end (audio focus taken by the microphone): finish on time anyway
+          var me = current; setTimeout(function () { if (current === me) { var c = end('completed'); if (c) c.res({ playedMs: audio.duration * 1000 }); } }, audio.duration / pr * 1000 + 2500);
           emit('speaking');
           timer = setInterval(function () { var ms = (ctx.currentTime - startAt) * 1000; posH.forEach(function (h) { h({ ms: ms, line: 0 }); }); }, 100);
         });
@@ -380,6 +397,7 @@
         catch (e) { if (e && e.code === 'stopped') throw e; useDev = true; setTimeout(function () { useDev = false; }, 10 * 60000); return dev.speak(what, opts); }
       },
       add: function (what, opts) { return api.speak(what, opts); },
+      prefetch: function (t) { if (!useDev && main.prefetch) main.prefetch(t); },
       stop: function () { return Promise.all([main.stop(), dev.stop()]).then(function () {}); },
       pause: function () { return cur().pause(); },
       resume: function () { return cur().resume(); },
@@ -482,12 +500,13 @@
       var endSoon = function (ms) { clearTimeout(tEnd); tEnd = setTimeout(finish, ms); };
       return {
         start: async function () {
-          if (on) return;
+          // a session that never reported its end must not block the next one: close it and start fresh
+          if (on) { try { await NSR.stop(); } catch (e) { /* not listening */ } finish(); await new Promise(function (r) { setTimeout(r, 250); }); }
           var av = await NSR.available(); if (!av.available) throw { code: 'unsupported' };
           var perm = await NSR.requestPermissions(); if (perm.speechRecognition !== 'granted') { fire(h.s, { state: 'idle', reason: 'not_granted' }); throw { code: 'not_granted' }; }
           last = ''; on = true; ended = false; t0 = Date.now(); fire(h.s, { state: 'listening' });
           subs.push(await NSR.addListener('partialResults', function (d) { var t = (d.matches && d.matches[0]) || ''; if (t) { last = t; fire(h.p, { text: t }); } if (ended) endSoon(250); }));
-          subs.push(await NSR.addListener('listeningState', function (d) { if (d.status === 'stopped' && on) { ended = true; endSoon(1500); } }));
+          subs.push(await NSR.addListener('listeningState', function (d) { if (d.status === 'stopped' && on) { ended = true; endSoon(800); } }));
           clearInterval(watch);
           watch = setInterval(function () {
             if (!on) return;
