@@ -12,6 +12,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LeoHealthPlugin.class);
         // calls from the phone to a contact, after the user confirms
         registerPlugin(LeoCallPlugin.class);
+        // bank text messages → expenses, read on the phone only
+        registerPlugin(LeoSmsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
