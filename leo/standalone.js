@@ -287,14 +287,21 @@
         var text = typeof what === 'string' ? what : (what || []).map(function (l) { return l.text; }).join('\n');
         var prev = end('replaced'); if (prev) prev.rej({ code: 'stopped', reason: 'replaced' });
         ensure(); emit('starting');
-        var r = await fn('tts', { text: text });
+        // a slow voice server must not hold the conversation: after 15 s the phone's own voice takes over
+        var ac = new AbortController(), tAbort = setTimeout(function () { ac.abort(); }, 15000), r;
+        try { r = await fn('tts', { text: text }, ac.signal); } catch (e) { emit('idle', 'error'); throw { code: 'unavailable', message: 'voice timeout' }; } finally { clearTimeout(tAbort); }
         if (!r.ok) { var e = await errOf(r); emit('idle', 'error'); throw e; }
         var audio = await ctx.decodeAudioData(await r.arrayBuffer());
+        if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise(function (x) { setTimeout(x, 800); })]); } catch (e) { /* below */ } }
+        if (ctx.state !== 'running') { emit('idle', 'error'); throw { code: 'unavailable', message: 'audio is paused' }; }
         return new Promise(function (res, rej) {
-          src = ctx.createBufferSource(); src.buffer = audio; src.playbackRate.value = +(opts.rate || rate) || 1; src.connect(an);
+          var pr = +(opts.rate || rate) || 1;
+          src = ctx.createBufferSource(); src.buffer = audio; src.playbackRate.value = pr; src.connect(an);
           current = { res: res, rej: rej };
           src.onended = function () { var c = end('completed'); if (c) c.res({ playedMs: audio.duration * 1000 }); };
           startAt = ctx.currentTime; src.start();
+          // some phones never report the end (audio focus taken by the microphone): finish on time anyway
+          var me = current; setTimeout(function () { if (current === me) { var c = end('completed'); if (c) c.res({ playedMs: audio.duration * 1000 }); } }, audio.duration / pr * 1000 + 2500);
           emit('speaking');
           timer = setInterval(function () { var ms = (ctx.currentTime - startAt) * 1000; posH.forEach(function (h) { h({ ms: ms, line: 0 }); }); }, 100);
         });
@@ -482,7 +489,8 @@
       var endSoon = function (ms) { clearTimeout(tEnd); tEnd = setTimeout(finish, ms); };
       return {
         start: async function () {
-          if (on) return;
+          // a session that never reported its end must not block the next one: close it and start fresh
+          if (on) { try { await NSR.stop(); } catch (e) { /* not listening */ } finish(); await new Promise(function (r) { setTimeout(r, 250); }); }
           var av = await NSR.available(); if (!av.available) throw { code: 'unsupported' };
           var perm = await NSR.requestPermissions(); if (perm.speechRecognition !== 'granted') { fire(h.s, { state: 'idle', reason: 'not_granted' }); throw { code: 'not_granted' }; }
           last = ''; on = true; ended = false; t0 = Date.now(); fire(h.s, { state: 'listening' });

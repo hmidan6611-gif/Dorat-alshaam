@@ -1471,12 +1471,16 @@ function wakeOn(){if(!D||!AI)return;if(CALL.on)endCall();WAKE.on=true;WAKE.armed
   bubble(L('👂 وضع «هلا ليو»: قول «هلا ليو» وبعدها طلبك. يطفى لحاله بعد 10 دقايق سكوت أو إذا طلعت من التطبيق.','👂 “Hi Leo” mode: say “Hi Leo” and then your request. It turns off after 10 quiet minutes or when you leave the app.'),'act');
   clearInterval(WAKE.timer);WAKE.timer=setInterval(()=>{if(WAKE.on&&!WAKE.busy&&Date.now()-WAKE.last>10*60e3)wakeOff(L('👂 طفيت «هلا ليو» بعد 10 دقايق سكوت.','👂 “Hi Leo” turned off after 10 quiet minutes.'))},30e3);
   D.start().catch(()=>wakeOff(L('ما قدرت أشغّل المايك.','Could not start the microphone.')))}
-async function wakeSay(t){WAKE.busy=true;try{await D.stop().catch(()=>{});await sayReply(t,true)}finally{WAKE.busy=false;if(WAKE.on)D.start().catch(()=>wakeOff())}}
-async function wakeRun(cmd){WAKE.busy=true;WAKE.armed=false;WAKE.last=Date.now();try{await D.stop().catch(()=>{});await send(cmd);await LAST_SAY;await new Promise(r=>setTimeout(r,400))}finally{WAKE.busy=false;WAKE.last=Date.now();if(WAKE.on){ORB.set('listen');D.start().catch(()=>wakeOff())}}}
+async function wakeSay(t){WAKE.busy=true;try{await D.stop().catch(()=>{});LAST_SAY=sayReply(t,true);await sayDone()}finally{WAKE.busy=false;if(WAKE.on)D.start().catch(()=>wakeOff())}}
+/* waits for the spoken reply, but never forever: a stuck voice must not stop the conversation */
+const sayDone=()=>Promise.race([Promise.resolve(LAST_SAY).catch(()=>{}),new Promise(r=>setTimeout(r,90e3))]);
+/* after Leo answers, a follow-up within 12 s needs no «هلا ليو» */
+async function wakeRun(cmd){WAKE.busy=true;WAKE.armed=false;WAKE.last=Date.now();try{await D.stop().catch(()=>{});await send(cmd);await sayDone();await new Promise(r=>setTimeout(r,400))}finally{WAKE.busy=false;WAKE.last=Date.now();if(WAKE.on){WAKE.armed=true;WAKE.until=Date.now()+12e3;ORB.set('listen');D.start().catch(()=>wakeOff())}}}
 /* called by the dictation handlers: true when wake mode handled the words */
 function wakeHear(text){if(!WAKE.on)return false;if(WAKE.busy)return true;const m=text.match(WAKE_RE);
+  if(WAKE.armed&&WAKE.until&&Date.now()>WAKE.until){WAKE.armed=false;WAKE.until=0}
   if(WAKE.armed&&!m){if(text.trim())wakeRun(text.trim());return true}
-  if(m){const cmd=text.slice(m.index+m[0].length).trim();WAKE.last=Date.now();if(cmd)wakeRun(cmd);else{WAKE.armed=true;wakeSay(L('هلا! آمرني.','Hi! Go ahead.'))}}return true}
+  if(m){const cmd=text.slice(m.index+m[0].length).trim();WAKE.last=Date.now();WAKE.until=0;if(cmd)wakeRun(cmd);else{WAKE.armed=true;wakeSay(L('هلا! آمرني.','Hi! Go ahead.'))}}return true}
 $('wakeB').onclick=()=>WAKE.on?wakeOff():wakeOn();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&WAKE.on)wakeOff()});
 
@@ -1754,7 +1758,7 @@ const paintCall=()=>{try{paintWake()}catch(e){}$('callB').hidden=!(D&&TTS&&AI);$
 function endCall(note){if(!CALL.on)return;CALL.on=false;clearTimeout(CALL.t);CALL.buf='';CALL.speaking=false;try{D?.stop()}catch(e){}TTS?.stop?.().catch(()=>{});ORB.set('idle');paintCall();bubble(note||L('📞 انتهت المكالمة.','📞 Call ended.'),'act')}
 /* بعد سكتة قصيرة يرسل اللي قلته، وينتظر الوكيل يخلص كلامه، وبعدين يرجع يسمعك */
 async function callFlush(){const t=(CALL.buf||$('chatI').value).trim();CALL.buf='';$('chatI').value='';if(!t||busy||!CALL.on)return;
-  CALL.speaking=true;try{await D?.stop().catch(()=>{});await send(t);await LAST_SAY;await new Promise(r=>setTimeout(r,500))}finally{CALL.speaking=false;if(CALL.on){ORB.set('listen');D?.start().catch(()=>endCall(L('وقف الاستماع. اضغط 📞 مرة ثانية.','Listening stopped. Tap 📞 again.')))}}}
+  CALL.speaking=true;try{await D?.stop().catch(()=>{});await send(t);await sayDone();await new Promise(r=>setTimeout(r,500))}finally{CALL.speaking=false;if(CALL.on){ORB.set('listen');D?.start().catch(()=>endCall(L('وقف الاستماع. اضغط 📞 مرة ثانية.','Listening stopped. Tap 📞 again.')))}}}
 $('callB').onclick=()=>{if(CALL.on){endCall();return}if(!D||!TTS)return;CALL.on=true;DTARGET='chat';CALL.buf='';paintCall();
   bubble(L('📞 بدأت المكالمة: تكلّم، وأنا أرد بصوتي. اضغط «أنهِ المكالمة» لما تخلص.','📞 Call started: speak and I answer out loud. Tap “End call” when done.'),'act');
   D.start().catch(()=>endCall(L('ما قدرت أشغّل المايك.','Could not start the microphone.')))};
@@ -1772,7 +1776,7 @@ if(window.claude?.use)claude.use('dictation').then(d=>{if(!d)return;D=d;const mb
     /* بعض المتصفحات توقف الاستماع بعد سكوت؛ في المكالمة نرجّعه */
     if(!on){const go=!CALL.on&&DTARGET==='chat'&&autoSend&&$('chatI').value.trim()&&!busy;autoSend=false;if(go)$('chatF').requestSubmit()}
     if(!on&&CALL.on&&!CALL.speaking&&!busy)setTimeout(()=>{if(CALL.on&&!CALL.speaking&&!busy)d.start().catch(()=>endCall(L('وقف الاستماع. اضغط 📞 مرة ثانية.','Listening stopped. Tap 📞 again.')))},350)});
-  mb.onclick=()=>{if(CALL.on)return;DTARGET='chat';if(on){autoSend=false;d.stop().then(()=>{if($('chatI').value.trim())$('chatF').requestSubmit()}).catch(()=>{});return}base=$('chatI').value.trim();autoSend=true;d.start().catch(err=>{autoSend=false;ORB.set('idle');if(err?.code==='not_granted')mb.hidden=true;$('voiceN').textContent=err?.code==='not_granted'?L('ما سمحت للمايك. فعّله من إعدادات التطبيق.','Microphone not allowed. Turn it on in the app settings.'):L('ما قدرت أشغّل المايك.','Could not start the microphone.')})};
+  mb.onclick=()=>{if(CALL.on)return;DTARGET='chat';if(on){autoSend=false;d.stop().then(()=>{if($('chatI').value.trim())$('chatF').requestSubmit()}).catch(()=>{});return}base=$('chatI').value.trim();autoSend=true;if(TTS?.active?.())TTS.stop().catch(()=>{});d.start().catch(err=>{autoSend=false;ORB.set('idle');if(err?.code==='not_granted')mb.hidden=true;$('voiceN').textContent=err?.code==='not_granted'?L('ما سمحت للمايك. فعّله من إعدادات التطبيق.','Microphone not allowed. Turn it on in the app settings.'):L('ما قدرت أشغّل المايك.','Could not start the microphone.')})};
   $('noteMic').onclick=()=>{if(CALL.on)return;if(on){d.stop().catch(()=>{});return}DTARGET='note';base=$('noteI').value.trim();d.start().catch(()=>{DTARGET='chat'})};
 });
 
