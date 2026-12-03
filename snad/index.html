@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SNAD // TYPE-0 — Swiss Mechanical</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root{
+    --bg:#08080a; --panel:#0e0e12; --ink:#eceae6; --sub:#6d6d76;
+    --acc:#ff5c1f; --acc-dim:rgba(255,92,31,.14);
+    --mono:'Space Grotesk',monospace; --disp:'Archivo',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--ink);font-family:var(--mono);overflow-x:hidden;}
+  ::selection{background:var(--acc);color:#fff;}
+
+  /* ---------- fixed 3D canvas ---------- */
+  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;}
+
+  /* ---------- HUD top bar ---------- */
+  .hud{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:calc(14px + env(safe-area-inset-top)) 22px 14px;
+    font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--sub);
+    background:linear-gradient(180deg,rgba(8,8,10,.85),transparent);
+    pointer-events:none;
+  }
+  .hud b{color:var(--ink);font-weight:500;}
+  .hud .logo{font-family:var(--disp);font-weight:900;font-size:14px;letter-spacing:.34em;color:var(--ink);pointer-events:auto;}
+  .hud .logo i{color:var(--acc);font-style:normal;}
+  .hud nav{display:flex;gap:22px;pointer-events:auto;}
+  .hud nav a{color:var(--sub);text-decoration:none;transition:color .25s;}
+  .hud nav a:hover{color:var(--acc);}
+  .hud nav a::before{content:attr(data-n) "  ";color:var(--acc);}
+  .hud .px{color:var(--ink);}
+  @media (max-width:720px){ .hud nav{display:none;} }
+
+  /* ---------- sections ---------- */
+  section{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 6vw;pointer-events:none;}
+  section .inner{pointer-events:auto;}
+
+  .kicker{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--sub);margin-bottom:14px;}
+  .kicker::before{content:"//";color:var(--acc);margin-right:10px;}
+
+  /* hero */
+  .hero h1{
+    font-family:var(--disp);font-weight:900;line-height:.86;
+    font-size:clamp(64px,15vw,190px);letter-spacing:-.02em;text-transform:uppercase;
+  }
+  .hero h1 .ghost{
+    color:transparent;-webkit-text-stroke:1.5px rgba(236,234,230,.35);
+  }
+  .hero h1 .or{color:var(--acc);}
+  .hero .sub{margin-top:26px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--sub);max-width:420px;line-height:2;}
+  .hero .tag{position:absolute;top:50%;right:6vw;transform:translateY(-50%) rotate(90deg);transform-origin:right center;font-size:9px;letter-spacing:.4em;color:var(--sub);text-transform:uppercase;white-space:nowrap;}
+  .scrollcue{position:absolute;bottom:26px;left:6vw;font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:var(--sub);}
+  .scrollcue::after{content:"";display:block;width:1px;height:44px;background:linear-gradient(var(--acc),transparent);margin-top:12px;animation:cue 1.8s ease infinite;}
+  @keyframes cue{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+  /* giant section titles */
+  .stitle{font-family:var(--disp);font-weight:900;text-transform:uppercase;line-height:.9;font-size:clamp(48px,10vw,130px);}
+  .stitle .n{color:var(--acc);font-weight:400;font-size:.4em;vertical-align:super;letter-spacing:.1em;}
+  .stitle .ghost{color:transparent;-webkit-text-stroke:1.5px rgba(236,234,230,.3);}
+
+  /* specs */
+  .specs{justify-content:flex-end;padding-bottom:10vh;}
+  .spec-grid{display:flex;gap:5vw;flex-wrap:wrap;margin-top:30px;}
+  .spec .num{font-family:var(--disp);font-weight:900;font-size:clamp(38px,6vw,72px);color:var(--acc);text-shadow:0 0 34px rgba(255,92,31,.45);}
+  .spec .lbl{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink);margin-top:6px;}
+  .spec .dsc{font-size:10px;color:var(--sub);margin-top:4px;max-width:180px;line-height:1.7;}
+
+  /* mechanism */
+  .mech .copy{max-width:400px;}
+  .mech p{margin-top:20px;font-size:13px;line-height:2;color:var(--sub);}
+  .mech p b{color:var(--ink);font-weight:500;}
+  .mech .state{margin-top:26px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc);}
+
+  /* materials cards */
+  .cards{display:flex;gap:18px;overflow-x:auto;padding:30px 0 10px;scrollbar-width:none;}
+  .cards::-webkit-scrollbar{display:none;}
+  .card{
+    flex:0 0 240px;height:330px;border:1px solid rgba(236,234,230,.08);border-radius:4px;
+    background:
+      radial-gradient(120% 90% at 50% 0%,var(--acc-dim),transparent 60%),
+      linear-gradient(160deg,#141419,#0a0a0d 70%);
+    padding:22px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;
+    transition:transform .5s cubic-bezier(.22,1,.36,1),border-color .5s;
+  }
+  .card:hover{transform:translateY(-10px);border-color:rgba(255,92,31,.5);}
+  .card::before{content:attr(data-i);position:absolute;top:16px;left:20px;font-size:10px;letter-spacing:.3em;color:var(--acc);}
+  .card .swatch{position:absolute;top:56px;left:20px;right:20px;height:110px;border-radius:3px;
+    background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 45%,rgba(255,255,255,.05));}
+  .card h3{font-family:var(--disp);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.04em;}
+  .card p{font-size:11px;color:var(--sub);line-height:1.8;margin-top:8px;}
+
+  /* journal */
+  .jlist{margin-top:34px;border-top:1px solid rgba(236,234,230,.08);}
+  .jrow{display:flex;justify-content:space-between;align-items:center;padding:22px 4px;border-bottom:1px solid rgba(236,234,230,.08);cursor:pointer;transition:padding .35s,background .35s;}
+  .jrow:hover{padding-left:18px;background:var(--acc-dim);}
+  .jrow .t{font-size:15px;font-weight:500;}
+  .jrow .m{font-size:10px;letter-spacing:.2em;color:var(--sub);text-transform:uppercase;}
+
+  /* footer cta */
+  .cta{align-items:center;text-align:center;}
+  .cta h2{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(44px,9vw,120px);line-height:.92;}
+  .cta h2 .or{color:var(--acc);text-shadow:0 0 44px rgba(255,92,31,.5);}
+  .cta .price{margin-top:18px;font-size:12px;letter-spacing:.3em;color:var(--sub);text-transform:uppercase;}
+  .cta button{
+    margin-top:34px;pointer-events:auto;background:var(--acc);color:#0a0a0c;border:none;
+    font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.24em;text-transform:uppercase;
+    padding:18px 44px;cursor:pointer;transition:transform .3s,box-shadow .3s;
+  }
+  .cta button:hover{transform:translateY(-3px);box-shadow:0 14px 44px rgba(255,92,31,.35);}
+  .cta .links{margin-top:40px;font-size:10px;letter-spacing:.3em;color:var(--sub);text-transform:uppercase;display:flex;gap:26px;}
+  .cta .links a{color:var(--sub);text-decoration:none;}
+  .cta .links a:hover{color:var(--acc);}
+
+  /* reveal animation defaults */
+  .rv{opacity:0;transform:translateY(50px);}
+
+  /* loader */
+  .loader{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .7s,visibility .7s;}
+  .loader.done{opacity:0;visibility:hidden;}
+  .loader .l1{font-family:var(--disp);font-weight:900;letter-spacing:.5em;font-size:22px;}
+  .loader .l1 i{color:var(--acc);font-style:normal;}
+  .loader .bar{width:180px;height:2px;background:rgba(236,234,230,.1);overflow:hidden;}
+  .loader .bar i{display:block;height:100%;width:40%;background:var(--acc);animation:ld 1.1s ease infinite;}
+  @keyframes ld{0%{transform:translateX(-100%);}100%{transform:translateX(450%);}}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="loader" id="loader">
+  <div class="l1">SNAD<i>//</i>TYPE-0</div>
+  <div class="bar"><i></i></div>
+</div>
+
+<header class="hud">
+  <div class="logo">SNAD<i>//</i>TYPE-0</div>
+  <nav>
+    <a href="#overview" data-n="01">Overview</a>
+    <a href="#mechanism" data-n="02">Mechanism</a>
+    <a href="#materials" data-n="03">Materials</a>
+    <a href="#journal" data-n="04">Journal</a>
+    <a href="#own" data-n="05">Own it</a>
+  </nav>
+  <div class="px">GENEVA&nbsp;&nbsp;47.37&deg;N</div>
+</header>
+
+<!-- 01 HERO -->
+<section class="hero" id="overview">
+  <div class="inner">
+    <div class="kicker rv">CALIBER CT-0 &middot; AUTOMATIC TOURBILLON</div>
+    <h1>
+      <span class="rv">SNAD</span><br>
+      <span class="ghost rv">TYPE-0</span>
+    </h1>
+    <div class="sub rv">Swiss metallic balance &middot; hand-assembled in Geneva.<br>Scroll to disassemble.</div>
+  </div>
+  <div class="tag">MECHANICAL // CALIBER CT-0 &middot; 28,800 VPH</div>
+  <div class="scrollcue">Scroll</div>
+</section>
+
+<!-- 02 SPECS -->
+<section class="specs" id="specs">
+  <div class="inner" style="width:100%;">
+    <div class="stitle rv"><span class="n">02.</span> RO<span class="ghost">TATION</span></div>
+    <div class="spec-grid">
+      <div class="spec rv"><div class="num" data-count="28800">0</div><div class="lbl">VPH Frequency</div><div class="dsc">The heartbeat of Caliber CT-0 — 28,800 vibrations per hour.</div></div>
+      <div class="spec rv"><div class="num" data-count="72">0</div><div class="lbl">Hours Reserve</div><div class="dsc">Three days of power reserve from a single wind.</div></div>
+      <div class="spec rv"><div class="num" data-count="23">0</div><div class="lbl">Precision Jewels</div><div class="dsc">Ruby-set bearings, hand-pressed into a single plate.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 MECHANISM -->
+<section class="mech" id="mechanism">
+  <div class="inner copy">
+    <div class="stitle rv"><span class="n">03.</span> CALIBER<br><span class="ghost">BALANCE</span></div>
+    <p class="rv">The <b>CT-0</b> is a self-regulating mechanical movement — bridge, balance wheel, escapement and mainspring, assembled by hand into a single architecture. Keep scrolling: the movement disassembles in real time.</p>
+    <div class="state rv" id="mechstate">SCROLL TO DISASSEMBLE &darr;</div>
+  </div>
+</section>
+
+<!-- 04 MATERIALS -->
+<section id="materials">
+  <div class="inner">
+    <div class="stitle rv"><span class="n">04.</span> MAT<span class="ghost">ERIALS</span></div>
+    <div class="cards">
+      <div class="card rv" data-i="M.01"><div class="swatch"></div><h3>Sapphire Crystal</h3><p>Scratch-proof box crystal, anti-reflective on both faces. 9 Mohs hardness.</p></div>
+      <div class="card rv" data-i="M.02"><div class="swatch" style="background:linear-gradient(135deg,#c9975a,#7a5a30);"></div><h3>Rose-Gold Movement</h3><p>Caliber CT-0 plates in 5N rose gold, hand-finished with C&ocirc;tes de Gen&egrave;ve.</p></div>
+      <div class="card rv" data-i="M.03"><div class="swatch" style="background:linear-gradient(135deg,#3a3a42,#191920);"></div><h3>Ceramic Bezel</h3><p>Grade-5 titanium core with a matte ceramic insert, laser-etched tachymeter.</p></div>
+      <div class="card rv" data-i="M.04"><div class="swatch" style="background:linear-gradient(135deg,#8a8a92,#4a4a52);"></div><h3>Grade-5 Titanium</h3><p>43mm case, brushed and bead-blasted. 45% lighter than steel, hypoallergenic.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNAL -->
+<section id="journal">
+  <div class="inner" style="max-width:860px;">
+    <div class="stitle rv"><span class="n">05.</span> JOUR<span class="ghost">NAL</span></div>
+    <div class="jlist">
+      <div class="jrow rv"><div class="t">The Anatomy of a Tourbillon</div><div class="m">06 min read</div></div>
+      <div class="jrow rv"><div class="t">Why Titanium Changed Watchmaking</div><div class="m">04 min read</div></div>
+      <div class="jrow rv"><div class="t">Hand-Finishing the CT-0 Movement</div><div class="m">09 min read</div></div>
+      <div class="jrow rv"><div class="t">Reading Time Without Numbers</div><div class="m">05 min read</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="own">
+  <div class="inner">
+    <div class="kicker rv" style="text-align:center;">RESERVE YOURS &middot; EDITION OF 250</div>
+    <h2 class="rv">OWN<br>THE <span class="or">SNAD</span></h2>
+    <div class="price rv">TYPE-0 &middot; CHF 12,400 &middot; WORLDWIDE DELIVERY</div>
+    <button class="rv" id="reserve">Reserve now</button>
+    <div class="links rv">
+      <a href="#overview">Instagram</a><a href="#overview">YouTube</a><a href="#overview">Contact</a>
+    </div>
+  </div>
+</section>
+
+<script>
+/* reserve button micro-interaction */
+document.getElementById('reserve').addEventListener('click', function(){
+  var b = this;
+  if (b.dataset.done) return;
+  b.dataset.done = '1';
+  b.textContent = '✓ Reserved — Welcome to SNAD';
+  b.style.background = '#eceae6';
+});
+</script>
+
+<!-- ==================== 3D SCENE ==================== -->
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas = document.getElementById('bg');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x08080a);
+scene.fog = new THREE.Fog(0x08080a, 8, 18);
+
+const camera = new THREE.PerspectiveCamera(34, innerWidth/innerHeight, .1, 60);
+camera.position.set(0, 0, 7.2);
+
+scene.environment = new THREE.PMREMGenerator(renderer)
+  .fromScene(new RoomEnvironment(), .04).texture;
+
+/* ---- lights ---- */
+const key = new THREE.SpotLight(0xffffff, 260, 40, .5, .5);
+key.position.set(5, 7, 6); scene.add(key);
+const rim = new THREE.PointLight(0xff5c1f, 60, 30);
+rim.position.set(-6, -2, -3); scene.add(rim);
+const cool = new THREE.PointLight(0x5a7bff, 24, 30);
+cool.position.set(4, -5, 3); scene.add(cool);
+scene.add(new THREE.AmbientLight(0xffffff, .12));
+
+/* ---- materials ---- */
+const ti    = new THREE.MeshStandardMaterial({color:0xb9bcc4, metalness:.95, roughness:.28});
+const tiDk  = new THREE.MeshStandardMaterial({color:0x2a2a30, metalness:.9,  roughness:.4});
+const gold  = new THREE.MeshStandardMaterial({color:0xc9975a, metalness:.85, roughness:.32});
+const goldL = new THREE.MeshStandardMaterial({color:0xe0b57e, metalness:.85, roughness:.25});
+const dark  = new THREE.MeshStandardMaterial({color:0x121216, metalness:.6,  roughness:.6});
+const orange= new THREE.MeshStandardMaterial({color:0xff5c1f, metalness:.5,  roughness:.35, emissive:0xff5c1f, emissiveIntensity:.35});
+const ruby  = new THREE.MeshStandardMaterial({color:0xc81e5b, metalness:.3, roughness:.2, emissive:0x550a22, emissiveIntensity:.6});
+
+/* ---- watch ---- */
+const watch = new THREE.Group(); scene.add(watch);
+const parts = [];   // {obj, base:Vector3, off:Vector3}
+function reg(obj, off){ parts.push({obj, base:obj.position.clone(), off:new THREE.Vector3(...off)}); }
+function cyl(rt, rb, h, m, seg=48){ return new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); }
+function torus(r, t, m){ return new THREE.Mesh(new THREE.TorusGeometry(r, t, 24, 96), m); }
+
+/* case + bezel */
+const caseM = cyl(1.32, 1.32, .42, ti); caseM.rotation.x = Math.PI/2; watch.add(caseM);
+const caseBack = cyl(1.1, 1.1, .1, tiDk); caseBack.rotation.x = Math.PI/2; caseBack.position.z = -.24; watch.add(caseBack);
+const bezel = torus(1.22, .13, ti); bezel.position.z = .22; watch.add(bezel);
+/* knurled edge */
+const knurl = new THREE.Mesh(new THREE.CylinderGeometry(1.36,1.36,.3,72,1,true), tiDk);
+knurl.rotation.x = Math.PI/2; watch.add(knurl);
+/* crown */
+const crown = cyl(.14,.14,.22, ti, 24); crown.rotation.z = Math.PI/2; crown.position.set(1.42,0,0); watch.add(crown);
+/* lugs */
+[1,-1].forEach(s=>{
+  [1,-1].forEach(p=>{
+    const lug = new THREE.Mesh(new THREE.BoxGeometry(.22,.34,.3), ti);
+    lug.position.set(p*.82, s*1.32, 0); lug.rotation.z = p*s*.12;
+    watch.add(lug);
+  });
+});
+/* strap */
+[1,-1].forEach(s=>{
+  for(let i=0;i<4;i++){
+    const link = new THREE.Mesh(new THREE.BoxGeometry(1.16 - i*.1, .34, .14), i%2?tiDk:ti);
+    link.position.set(0, s*(1.62 + i*.32), -0.02 - i*i*.03);
+    link.rotation.x = -s*i*.1;
+    watch.add(link); reg(link, [0, s*i*.55, 0]);
+  }
+});
+reg(bezel,[0,0,1.9]); reg(crown,[1.4,0,0]); reg(caseBack,[0,0,-1.6]);
+
+/* dial / chapter ring */
+const dial = cyl(1.14, 1.14, .04, dark); dial.rotation.x = Math.PI/2; dial.position.z = .16; watch.add(dial);
+const chap = torus(1.02, .018, orange); chap.position.z = .2; watch.add(chap);
+reg(dial,[0,0,.5]); reg(chap,[0,0,2.4]);
+
+/* hour markers */
+for(let i=0;i<12;i++){
+  const a = i/12*Math.PI*2;
+  const mk = new THREE.Mesh(new THREE.BoxGeometry(.05, i%3===0?.26:.15, .03), i%3===0?goldL:ti);
+  mk.position.set(Math.sin(a)*.92, Math.cos(a)*.92, .2);
+  mk.rotation.z = -a;
+  watch.add(mk); reg(mk,[Math.sin(a)*.6, Math.cos(a)*.6, 2.8]);
+}
+
+/* movement plates */
+const plate1 = cyl(.85,.85,.05, gold); plate1.rotation.x = Math.PI/2; plate1.position.z = .02; watch.add(plate1);
+const plate2 = cyl(.55,.55,.05, goldL); plate2.rotation.x = Math.PI/2; plate2.position.set(-.3,-.25,.08); watch.add(plate2);
+reg(plate1,[0,0,-.6]); reg(plate2,[-.9,-.7,-.2]);
+
+/* gears */
+function gearShape(r, teeth, toothH){
+  const s = new THREE.Shape(), N = teeth*4;
+  for(let i=0;i<=N;i++){
+    const seg = i % 4, rr = (seg===1||seg===2) ? r+toothH : r;
+    const a = i/N*Math.PI*2;
+    const x = Math.cos(a)*rr, y = Math.sin(a)*rr;
+    i===0 ? s.moveTo(x,y) : s.lineTo(x,y);
+  }
+  return s;
+}
+function makeGear(r, teeth, th, m){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(gearShape(r, teeth, r*.1), {depth:th, bevelEnabled:false}), m);
+  body.geometry.center();
+  const hub = cyl(r*.18, r*.18, th*2.2, m, 20); hub.rotation.x = Math.PI/2;
+  const spokes = new THREE.Group();
+  for(let i=0;i<5;i++){
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(r*1.7, r*.1, th*.6), m);
+    sp.rotation.z = i/5*Math.PI; spokes.add(sp);
+  }
+  const jewel = new THREE.Mesh(new THREE.SphereGeometry(r*.09, 12, 10), ruby);
+  jewel.position.z = th;
+  g.add(body, hub, spokes, jewel);
+  g.userData.spin = spokes;
+  return g;
+}
+const gears = [];
+const gearDefs = [
+  {r:.42, t:20, p:[0,.05,.12], m:gold, speed:1},
+  {r:.30, t:16, p:[.52,.42,.14], m:goldL, speed:-1.6},
+  {r:.26, t:14, p:[-.48,.5,.14], m:gold, speed:2.2},
+  {r:.2,  t:12, p:[-.55,-.5,.14], m:goldL, speed:-3},
+  {r:.16, t:10, p:[.55,-.45,.14], m:gold, speed:4},
+];
+gearDefs.forEach(d=>{
+  const g = makeGear(d.r, d.t, .05, d.m);
+  g.position.set(...d.p);
+  g.userData.speed = d.speed;
+  watch.add(g); gears.push(g);
+  reg(g, [d.p[0]*2.4, d.p[1]*2.4, d.p[2]+1.1]);
+});
+
+/* hands */
+function hand(len, w, m, z){
+  const h = new THREE.Group();
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, len, .02), m);
+  mesh.position.y = len/2 - .08;
+  h.add(mesh); h.position.z = z;
+  watch.add(h);
+  return h;
+}
+const hourH   = hand(.5, .07, ti, .26);
+const minH    = hand(.8, .05, ti, .29);
+const secH    = hand(.95, .02, orange, .32);
+const counter = hand(.28, .05, orange, .32); counter.rotation.z = Math.PI;
+[hourH, minH, secH].forEach((h,i)=> reg(h,[0,0,3.4+i*.4]));
+
+/* ---- explode control ---- */
+let explodeT = 0, explodeTarget = 0;
+function applyExplode(t){
+  parts.forEach(p=>{
+    p.obj.position.copy(p.base).addScaledVector(p.off, t);
+  });
+}
+
+/* ---- scroll choreography ---- */
+const mechSec = document.getElementById('mechanism');
+const mechState = document.getElementById('mechstate');
+function onScroll(){
+  const vh = innerHeight;
+  /* explode driven by mechanism section position */
+  const r = mechSec.getBoundingClientRect();
+  const local = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height*.35)));
+  explodeTarget = Math.min(1, Math.max(0, (local - .12) / .6));
+  mechState.textContent = explodeTarget > .9 ? 'MOVEMENT DISASSEMBLED — KEEP SCROLLING'
+                       : explodeTarget > .05 ? 'DISASSEMBLING… ' + Math.round(explodeTarget*100) + '%'
+                       : 'SCROLL TO DISASSEMBLE ↓';
+}
+addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+/* ---- pointer parallax ---- */
+let mx=0, my=0, tx=0, ty=0;
+addEventListener('pointermove', e=>{
+  mx = (e.clientX/innerWidth - .5);
+  my = (e.clientY/innerHeight - .5);
+});
+
+/* ---- loop ---- */
+const clock = new THREE.Clock();
+let ready = false;
+function tick(){
+  requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), .033), t = clock.elapsedTime;
+
+  explodeT += (explodeTarget - explodeT) * Math.min(1, dt*4);
+  applyExplode(explodeT);
+
+  /* gears spin — faster when disassembled */
+  gears.forEach(g=>{
+    g.rotation.z += dt * g.userData.speed * (1.2 + explodeT*3);
+  });
+
+  /* real time hands */
+  const now = new Date();
+  secH.rotation.z  = -(now.getSeconds() + now.getMilliseconds()/1000) / 60 * Math.PI*2;
+  minH.rotation.z  = -(now.getMinutes() + now.getSeconds()/60) / 60 * Math.PI*2;
+  hourH.rotation.z = -((now.getHours()%12) + now.getMinutes()/60) / 12 * Math.PI*2;
+  counter.rotation.z = Math.PI + secH.rotation.z;
+
+  /* float + parallax camera */
+  tx += (mx - tx) * dt*3; ty += (my - ty) * dt*3;
+  const mechR = mechSec.getBoundingClientRect();
+  const inMech = mechR.top < innerHeight*.6 && mechR.bottom > innerHeight*.4;
+  watch.position.x += (((inMech? -1.3:0) + tx*.7) - watch.position.x) * dt*3;
+  watch.position.y += ((Math.sin(t*.8)*.08 + ty*.5) - watch.position.y) * dt*3;
+  watch.rotation.y = Math.sin(t*.3)*.22 + tx*.5 + (inMech? .5 : 0);
+  watch.rotation.x = Math.sin(t*.22)*.08 + ty*.3;
+  camera.position.z += (((inMech? 8.6:7.2)) - camera.position.z) * dt*2;
+  camera.lookAt(watch.position.x*.5, 0, 0);
+
+  renderer.render(scene, camera);
+
+  if(!ready){ ready = true; document.getElementById('loader').classList.add('done'); }
+}
+tick();
+
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+
+<!-- ==================== scroll reveals + counters ==================== -->
+<script>
+(function(){
+  /* if GSAP fails to load, show the content instead of leaving it hidden */
+  if (!window.gsap || !window.ScrollTrigger) {
+    document.querySelectorAll('.rv').forEach(function(el){ el.style.opacity = 1; el.style.transform = 'none'; });
+    document.querySelectorAll('.spec .num').forEach(function(el){ el.textContent = (+el.dataset.count).toLocaleString('en-US'); });
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  document.querySelectorAll('.rv').forEach(function(el){
+    gsap.to(el, {
+      opacity:1, y:0, duration:1.1, ease:'power3.out',
+      scrollTrigger:{trigger:el, start:'top 88%'}
+    });
+  });
+
+  document.querySelectorAll('.spec .num').forEach(function(el){
+    var end = +el.dataset.count;
+    ScrollTrigger.create({
+      trigger: el, start:'top 85%', once:true,
+      onEnter: function(){
+        var o = {v:0};
+        gsap.to(o, {v:end, duration:1.6, ease:'power2.out', onUpdate:function(){
+          el.textContent = Math.round(o.v).toLocaleString('en-US');
+        }});
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
