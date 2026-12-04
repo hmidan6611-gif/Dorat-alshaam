@@ -1917,9 +1917,10 @@ $('wakeB').onclick=()=>{if(WAKE.on){WAKE.userOff=true;wakeOff()}else{WAKE.userOf
 /* Siri-like: with «always listen» on, LEO starts listening for «هلا ليو» whenever it is open on screen */
 function wakeAuto(){if(WAKE.auto&&!WAKE.userOff&&!WAKE.on&&!document.hidden&&D&&AI&&!CALL.on&&!document.documentElement.classList.contains('locked'))wakeOn(true)}
 /* opened by the phone's assistant button (long-press power/home) or the voice shortcut: listen at once, no wake word */
-async function leoAssist(){document.querySelector('#tabs [data-s=home]').click();for(let i=0;i<40&&!(D&&AI);i++)await new Promise(r=>setTimeout(r,150));
+var ASSIST_AT=0;
+async function leoAssist(){ASSIST_AT=Date.now();document.querySelector('#tabs [data-s=home]').click();for(let i=0;i<40&&!(D&&AI);i++)await new Promise(r=>setTimeout(r,150));
   if(!D){$('chatI').focus();return}if(!AI){$('micB').hidden||$('micB').click();return}
-  if(CALL.on)return;WAKE.userOff=false;if(!WAKE.on)wakeOn(true);WAKE.armed=true;WAKE.until=Date.now()+15e3;WAKE.last=Date.now();ORB.set('listen')}
+  ASSIST_AT=Date.now();if(CALL.on)return;WAKE.userOff=false;if(!WAKE.on)wakeOn(true);WAKE.armed=true;WAKE.until=Date.now()+15e3;WAKE.last=Date.now();ORB.set('listen')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){WAKE.userOff=false;if(WAKE.on)wakeOff()}else setTimeout(wakeAuto,400)});
 
 /* ---------- تقرير الشهر PDF ---------- */
@@ -2452,11 +2453,13 @@ function leoSettings(){const acc=window.LEO_ACCOUNT,R=[
   ['clock',L('الإشعارات','Notifications'),RMf()?(RMf().permission?.()==='granted'?L('مفعّلة','On'):L('متوقفة','Off')):L('غير متاحة هنا','Not available here'),RMf()?.permission?.()==='granted']];
   const SYS=window.LEO_NATIVE?window.Capacitor?.Plugins?.LeoSystem:null;
   const va=`<div class="card vassist"><h2>${L('المساعد الصوتي','Voice assistant')}</h2>
+   <label class="sw"><input type="checkbox" id="vaGreet" ${greetOn()?'checked':''}><span class="knob" aria-hidden="true"></span><span><b>${L('رحّب فيني أول ما أفتحه','Welcome me when I open it')}</b><small>${L('يسلّم عليك بصوته باسمك ويقول لك أهم شي عندك اليوم. ويرحّب مرة ثانية إذا رجعت بعد 5 دقايق أو أكثر.','Greets you out loud by name with the main thing on your day, and again when you come back after 5 minutes or more.')}</small></span></label>
    <label class="sw"><input type="checkbox" id="vaAuto" ${WAKE.auto?'checked':''} ${D&&AI?'':'disabled'}><span class="knob" aria-hidden="true"></span><span><b>${L('خلّه يسمعني دايماً','Always listen')}</b><small>${L('أول ما تفتح LEO يسمعك بدون ما تضغط شي. قول «هلا ليو» وبعدها طلبك، ويرد عليك بصوته. يوقف لما تطلع من التطبيق.','As soon as you open LEO it listens without a tap. Say “Hi Leo” then your request, and it answers out loud. It stops when you leave the app.')}</small></span></label>
    ${SYS?`<div class="vrow2"><button class="btn alt" type="button" id="vaDef">${ico('mic')} ${L('اجعل LEO مساعد الجوال','Make LEO the phone assistant')}</button><small>${L('بعدها ضغطة مطوّلة على زر التشغيل (أو زر الهوم) تفتح LEO وهو يسمعك على طول، مثل سيري. اختر LEO من «تطبيق المساعد الرقمي».','Then a long press on the power (or home) button opens LEO already listening, like Siri. Pick LEO under “Digital assistant app”.')}</small></div>`:''}
    <p class="note">${D&&AI?L('ملاحظة: أندرويد ما يسمح لأي تطبيق غير النظام يسمع والشاشة مطفية أو التطبيق مسكّر.','Note: Android lets only the system listen while the screen is off or the app is closed.'):L('يحتاج المايك والذكاء متاحين.','Needs the microphone and the AI.')}</p></div>`;
   $('setInt').innerHTML=va+`<div class="card ints"><h2>${L('التكاملات','Integrations')}</h2><ul class="ilist">${R.map(([ic,n,s,ok])=>`<li class="${ok?'ok':''}"><span class="fic">${ico(ic)}</span><b>${esc(n)}</b><small>${esc(s)}</small><i class="dot ${ok?'on':''}"></i></li>`).join('')}</ul>${acc?`<div class="acc"><span>${esc(acc.email)}</span><button class="lnk" type="button" id="accOut">${L('تسجيل خروج','Sign out')}</button></div>`:''}</div>`;
   const o=$('accOut');if(o)o.onclick=()=>acc.signOut().then(()=>location.reload());
+  $('vaGreet').onchange=e=>{try{localStorage.setItem('leo.greet',e.target.checked?'1':'0')}catch(x){}};
   $('vaAuto').onchange=e=>{WAKE.auto=e.target.checked;try{localStorage.setItem('leo.wakeAuto',WAKE.auto?'1':'')}catch(x){}WAKE.userOff=false;if(WAKE.auto)wakeAuto();else if(WAKE.on)wakeOff();leoPaint()};
   const vd=$('vaDef');if(vd)vd.onclick=()=>SYS.openAssistantSettings().catch(()=>{})}
 
@@ -2494,6 +2497,27 @@ $('chatI').addEventListener('input',()=>{const t=$('chatI');t.style.height='auto
 /* first open in a session: a short title sequence */
 try{if(!sessionStorage.getItem('leo.boot')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('locked')){sessionStorage.setItem('leo.boot','1');
   const b=document.createElement('div');b.className='boot';b.setAttribute('aria-hidden','true');b.innerHTML='<b>LEO<i>.</i></b><span>Your mind. Your agent.</span><u></u>';document.body.append(b);setTimeout(()=>b.classList.add('out'),1100);setTimeout(()=>b.remove(),1700)}}catch(e){}
+
+/* ---------- a spoken welcome when you open LEO (and when you come back after a while) ---------- */
+var greetOn=()=>{try{return localStorage.getItem('leo.greet')!=='0'}catch(e){return true}};
+var greeting=false,hiddenAt=0;
+function greetText(){const h=+new Date().toLocaleString('en-US',{timeZone:'Asia/Kuwait',hour:'numeric',hour12:false}),T=today(),nm=S.name?L(` يا ${S.name}`,`, ${S.name}`):'';
+  const hi=h>=4&&h<12?L('صباح الخير','Good morning'):h<18?L('مساء الخير','Good afternoon'):L('مساء النور','Good evening');
+  const due=S.tasks.filter(t=>!t.d&&t.due&&t.due<=T).length,open=S.tasks.filter(t=>!t.d).length;
+  const ap=(S.appts||[]).filter(a=>(a.at||'').startsWith(T)&&a.at.slice(11,16)>=new Date().toTimeString().slice(0,5)).sort((a,b)=>a.at.localeCompare(b.at))[0];
+  const facts=[due?L(`عندك ${due} مهمة لليوم`,`you have ${due} task(s) due today`):open?L(`عندك ${open} مهمة مفتوحة`,`you have ${open} open task(s)`):'',
+    ap?L(`وموعد «${ap.t}» الساعة ${ap.at.slice(11,16)}`,`and “${ap.t}” at ${ap.at.slice(11,16)}`):''].filter(Boolean).join(L('، ',', '));
+  return `${hi}${nm}. ${facts?facts+'. ':''}${WAKE.auto&&D&&AI?L('تكلّم، أنا أسمعك.','Go ahead, I am listening.'):L('شنو تبيني أسوي لك؟','What can I do for you?')}`}
+async function leoGreet(){if(greeting||!greetOn()||Date.now()-ASSIST_AT<15e3)return;greeting=true;
+  try{const busyUI=()=>document.documentElement.classList.contains('locked')||!$('lockS').hidden||!$('onb').hidden;
+    for(let i=0;i<300&&(busyUI()||!TTS);i++)await new Promise(r=>setTimeout(r,100));if(!TTS||busyUI()||document.hidden)return;
+    for(let i=0;i<20&&!(D&&AI);i++)await new Promise(r=>setTimeout(r,150));if(Date.now()-ASSIST_AT<15e3||CALL.on)return;
+    const t=greetText();bubble(t,'ai');leoLog('ok',L('رحّب فيك LEO','LEO welcomed you'),{ag:'core'});save();const wasOn=WAKE.on;
+    WAKE.busy=true;try{await D?.stop().catch(()=>{});LAST_SAY=sayReply(t,true);await sayDone()}finally{WAKE.busy=false}
+    if((WAKE.auto&&!WAKE.userOff||wasOn)&&D&&AI){if(!WAKE.on)wakeOn(true);WAKE.armed=true;WAKE.until=Date.now()+12e3;WAKE.last=Date.now();ORB.set('listen');D.start().catch(()=>{})}}
+  finally{greeting=false}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>5*60e3)leoGreet()});
+setTimeout(leoGreet,700);
 leoRoute(curPage());
 }
 </script>
