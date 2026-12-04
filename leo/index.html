@@ -595,6 +595,16 @@ html[data-core=listen] .bnav .corebtn{background:radial-gradient(circle at 35% 3
 :root[data-ui=light] .mission,:root[data-ui=light] .msg.ai,:root[data-ui=light] .mrow,:root[data-ui=light] .console,:root[data-ui=light] .stat,:root[data-ui=light] input,:root[data-ui=light] select,:root[data-ui=light] textarea,:root[data-ui=light] .lic,:root[data-ui=light] .sdot,:root[data-ui=light] .fic,:root[data-ui=light] .tchips code,:root[data-ui=light] .agi,:root[data-ui=light] .steps pre,:root[data-ui=light] .net .node circle,:root[data-ui=light] .net .hub{background:#fff;fill:#fff}
 :root[data-ui=light] #chatI{background:transparent}
 :root[data-ui=light] .boot{background:radial-gradient(60% 50% at 50% 50%,#ede9fe,#f6f7fc 70%)}:root[data-ui=light] .boot b{color:#0b1026}
+.vassist .sw{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;cursor:pointer;padding:4px 0 10px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .knob{width:46px;height:26px;border-radius:99px;background:hsl(232 40% 22%);border:1px solid var(--line2);position:relative;transition:background .25s;margin-top:2px}
+.sw .knob::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;background:#cbd2f0;transition:transform .3s var(--ease),background .25s}
+.sw input:checked+.knob{background:linear-gradient(135deg,var(--vio2),var(--blue2));box-shadow:0 0 14px hsl(var(--ac) / .5)}
+.sw input:checked+.knob::after{transform:translateX(20px);background:#fff}[dir=rtl] .sw input:checked+.knob::after{transform:translateX(-20px)}
+.sw input:focus-visible+.knob{outline:2px solid var(--a5);outline-offset:2px}.sw input:disabled+.knob{opacity:.4}
+.sw b{display:block;font-weight:600;color:#fff;font-size:15px}.sw small{display:block;color:var(--mute);font-size:13px;line-height:1.7;margin-top:2px}
+.vrow2{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.vrow2 small{color:var(--faint);font-size:12.5px;line-height:1.7}
+:root[data-ui=light] .sw b{color:#0b1026}
 </style>
 </head>
 <body>
@@ -1192,7 +1202,7 @@ if(window.LEO_NATIVE){const B=BIO();if(B)B.checkBiometry().then(r=>{if(!r.isAvai
   /* يقفل إذا رجعت للتطبيق بعد أكثر من دقيقة */
   APP?.addListener('appStateChange',({isActive})=>{if(!isActive)lockedAt=Date.now();else if(lockedAt&&Date.now()-lockedAt>60000)lockNow()});
   /* من الويدجت: leo://voice يفتح الوكيل ويسمعك */
-  const route=url=>{if(!url||!/^leo:\/\//.test(url))return;document.querySelector('#tabs [data-s=home]').click();if(/brief/.test(url))setTimeout(()=>playBrief(),700);else if(/voice/.test(url))setTimeout(()=>{const mb=$('micB');if(!mb.hidden)mb.click();else $('chatI').focus()},600)};
+  const route=url=>{if(!url||!/^leo:\/\//.test(url))return;document.querySelector('#tabs [data-s=home]').click();if(/brief/.test(url))setTimeout(()=>playBrief(),700);else if(/voice|assist/.test(url))setTimeout(leoAssist,300)};
   APP?.addListener('appUrlOpen',({url})=>route(url));APP?.getLaunchUrl?.().then(r=>route(r?.url)).catch(()=>{});
 }
 
@@ -1885,13 +1895,13 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
   document.body.append(box);setTimeout(()=>box.remove(),2600)}
 
 /* ---------- «هلا ليو»: وضع الاستماع بدون يدين ---------- */
-const WAKE={on:false,armed:false,busy:false,last:0,timer:0};
+const WAKE={on:false,armed:false,busy:false,last:0,timer:0,until:0,userOff:false,auto:(()=>{try{return localStorage.getItem('leo.wakeAuto')==='1'}catch(e){return false}})()};
 const WAKE_RE=/(?:^|\s)(?:هلا|هلاو|اهلين|أهلين|يا|hey|hi|hello|ok|okay)\s*(?:ليو|ليوو|لیو|لِيو|leo|lio|liu|و\s?كيلي|وكيلى|leo|wakili|wakeli)[\s،,.!؟?]*/i;
-function paintWake(){const b=$('wakeB');b.hidden=!(D&&AI);b.classList.toggle('on',WAKE.on);b.textContent=WAKE.on?L('👂 أسمعك… قول «هلا ليو»','👂 Listening… say “Hi Leo”'):L('👂 هلا ليو','👂 Hi Leo');b.setAttribute('aria-pressed',String(WAKE.on))}
+function paintWake(){setTimeout(wakeAuto,0);const b=$('wakeB');b.hidden=!(D&&AI);b.classList.toggle('on',WAKE.on);b.textContent=WAKE.on?L('👂 أسمعك… قول «هلا ليو»','👂 Listening… say “Hi Leo”'):L('👂 هلا ليو','👂 Hi Leo');b.setAttribute('aria-pressed',String(WAKE.on))}
 function wakeOff(note){if(!WAKE.on)return;WAKE.on=false;WAKE.armed=false;clearInterval(WAKE.timer);try{D?.stop()}catch(e){}ORB.set('idle');paintWake();if(note)bubble(note,'act')}
-function wakeOn(){if(!D||!AI)return;if(CALL.on)endCall();WAKE.on=true;WAKE.armed=false;WAKE.last=Date.now();paintWake();
-  bubble(L('👂 وضع «هلا ليو»: قول «هلا ليو» وبعدها طلبك. يطفى لحاله بعد 10 دقايق سكوت أو إذا طلعت من التطبيق.','👂 “Hi Leo” mode: say “Hi Leo” and then your request. It turns off after 10 quiet minutes or when you leave the app.'),'act');
-  clearInterval(WAKE.timer);WAKE.timer=setInterval(()=>{if(WAKE.on&&!WAKE.busy&&Date.now()-WAKE.last>10*60e3)wakeOff(L('👂 طفيت «هلا ليو» بعد 10 دقايق سكوت.','👂 “Hi Leo” turned off after 10 quiet minutes.'))},30e3);
+function wakeOn(quiet){if(!D||!AI||WAKE.on)return;if(CALL.on)endCall();WAKE.on=true;WAKE.armed=false;WAKE.last=Date.now();paintWake();
+  if(!quiet)bubble(L('👂 وضع «هلا ليو»: قول «هلا ليو» وبعدها طلبك. يطفى لحاله بعد 10 دقايق سكوت أو إذا طلعت من التطبيق.','👂 “Hi Leo” mode: say “Hi Leo” and then your request. It turns off after 10 quiet minutes or when you leave the app.'),'act');
+  clearInterval(WAKE.timer);WAKE.timer=setInterval(()=>{if(WAKE.on&&!WAKE.auto&&!WAKE.busy&&Date.now()-WAKE.last>10*60e3)wakeOff(L('👂 طفيت «هلا ليو» بعد 10 دقايق سكوت.','👂 “Hi Leo” turned off after 10 quiet minutes.'))},30e3);
   D.start().catch(()=>wakeOff(L('ما قدرت أشغّل المايك.','Could not start the microphone.')))}
 async function wakeSay(t){WAKE.busy=true;try{await D.stop().catch(()=>{});LAST_SAY=sayReply(t,true);await sayDone()}finally{WAKE.busy=false;if(WAKE.on)D.start().catch(()=>wakeOff())}}
 /* waits for the spoken reply, but never forever: a stuck voice must not stop the conversation */
@@ -1903,8 +1913,14 @@ function wakeHear(text){if(!WAKE.on)return false;if(WAKE.busy)return true;const 
   if(WAKE.armed&&WAKE.until&&Date.now()>WAKE.until){WAKE.armed=false;WAKE.until=0}
   if(WAKE.armed&&!m){if(text.trim())wakeRun(text.trim());return true}
   if(m){const cmd=text.slice(m.index+m[0].length).trim();WAKE.last=Date.now();WAKE.until=0;if(cmd)wakeRun(cmd);else{WAKE.armed=true;wakeSay(L('هلا! آمرني.','Hi! Go ahead.'))}}return true}
-$('wakeB').onclick=()=>WAKE.on?wakeOff():wakeOn();
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&WAKE.on)wakeOff()});
+$('wakeB').onclick=()=>{if(WAKE.on){WAKE.userOff=true;wakeOff()}else{WAKE.userOff=false;wakeOn()}};
+/* Siri-like: with «always listen» on, LEO starts listening for «هلا ليو» whenever it is open on screen */
+function wakeAuto(){if(WAKE.auto&&!WAKE.userOff&&!WAKE.on&&!document.hidden&&D&&AI&&!CALL.on&&!document.documentElement.classList.contains('locked'))wakeOn(true)}
+/* opened by the phone's assistant button (long-press power/home) or the voice shortcut: listen at once, no wake word */
+async function leoAssist(){document.querySelector('#tabs [data-s=home]').click();for(let i=0;i<40&&!(D&&AI);i++)await new Promise(r=>setTimeout(r,150));
+  if(!D){$('chatI').focus();return}if(!AI){$('micB').hidden||$('micB').click();return}
+  if(CALL.on)return;WAKE.userOff=false;if(!WAKE.on)wakeOn(true);WAKE.armed=true;WAKE.until=Date.now()+15e3;WAKE.last=Date.now();ORB.set('listen')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){WAKE.userOff=false;if(WAKE.on)wakeOff()}else setTimeout(wakeAuto,400)});
 
 /* ---------- تقرير الشهر PDF ---------- */
 const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.append(s)});
@@ -2401,7 +2417,7 @@ function leoFlows(){const RM=RMf(),wa=!!window.LEO_WA,F=[
   ['coin',L('رسائل البنك ← مصاريف','Bank texts → expenses'),L('كل شراء بالبطاقة ينسجّل لحاله','Every card purchase logged by itself'),SMSp()?(S.sms?.on?'on':'off'):'na','money'],
   ['coin',L('تجديد الاشتراكات','Subscription renewals'),L(`${S.subs?.length||0} اشتراك · تنبيه قبل التجديد بـ3 أيام`,`${S.subs?.length||0} subscription(s) · alert 3 days ahead`),S.subs?.length?'on':'off','money'],
   ['shield',L('حدود البنود','Category limits'),L('تنبيه لما تقرب أو تتعدى حد بند','Alert when a category nears its limit'),Object.values(S.catBud||{}).some(v=>+v)?'on':'off','money'],
-  ['mic',L('«هلا ليو»','“Hi Leo”'),L('يسمعك بدون يدين ويرد بصوته','Hands-free listening with spoken replies'),$('wakeB').hidden?'na':WAKE.on?'on':'off','home'],
+  ['mic',L('«هلا ليو»','“Hi Leo”'),WAKE.auto?L('يسمعك أول ما تفتح LEO بدون ضغط ويرد بصوته','Listens as soon as you open LEO, no tap, and answers out loud'):L('يسمعك بدون يدين ويرد بصوته','Hands-free listening with spoken replies'),$('wakeB').hidden?'na':WAKE.on||WAKE.auto?'on':'off','settings'],
   ['phone',L('متابعة المكالمات الذكية','AI call follow-up'),L('بعد كل مكالمة يكتب لك الخلاصة','After each call it writes you the summary'),AIC()?((S.aicalls||[]).length?'run':'on'):'na','missions'],
   ['mail',L('واتساب','WhatsApp'),L('كلّم LEO من واتساب واستلم التذكيرات','Talk to LEO on WhatsApp and get reminders'),wa?'on':'na','settings']];
   const SS={on:L('شغّال','On'),off:L('متوقف','Off'),na:L('غير متاح هنا','Not available here'),run:L('يشتغل الحين','Running now')};
@@ -2434,8 +2450,15 @@ function leoSettings(){const acc=window.LEO_ACCOUNT,R=[
   ['mail','Gmail',MCP?L('متصل','Connected'):L('غير متصل','Not connected'),!!MCP],['cal',L('التقويم','Calendar'),CAL?L('متصل','Connected'):L('غير متصل','Not connected'),!!CAL],
   ['mail',L('واتساب','WhatsApp'),window.LEO_WA?L('متاح','Available'):L('غير مضبوط','Not set up'),!!window.LEO_WA],
   ['clock',L('الإشعارات','Notifications'),RMf()?(RMf().permission?.()==='granted'?L('مفعّلة','On'):L('متوقفة','Off')):L('غير متاحة هنا','Not available here'),RMf()?.permission?.()==='granted']];
-  $('setInt').innerHTML=`<div class="card ints"><h2>${L('التكاملات','Integrations')}</h2><ul class="ilist">${R.map(([ic,n,s,ok])=>`<li class="${ok?'ok':''}"><span class="fic">${ico(ic)}</span><b>${esc(n)}</b><small>${esc(s)}</small><i class="dot ${ok?'on':''}"></i></li>`).join('')}</ul>${acc?`<div class="acc"><span>${esc(acc.email)}</span><button class="lnk" type="button" id="accOut">${L('تسجيل خروج','Sign out')}</button></div>`:''}</div>`;
-  const o=$('accOut');if(o)o.onclick=()=>acc.signOut().then(()=>location.reload())}
+  const SYS=window.LEO_NATIVE?window.Capacitor?.Plugins?.LeoSystem:null;
+  const va=`<div class="card vassist"><h2>${L('المساعد الصوتي','Voice assistant')}</h2>
+   <label class="sw"><input type="checkbox" id="vaAuto" ${WAKE.auto?'checked':''} ${D&&AI?'':'disabled'}><span class="knob" aria-hidden="true"></span><span><b>${L('خلّه يسمعني دايماً','Always listen')}</b><small>${L('أول ما تفتح LEO يسمعك بدون ما تضغط شي. قول «هلا ليو» وبعدها طلبك، ويرد عليك بصوته. يوقف لما تطلع من التطبيق.','As soon as you open LEO it listens without a tap. Say “Hi Leo” then your request, and it answers out loud. It stops when you leave the app.')}</small></span></label>
+   ${SYS?`<div class="vrow2"><button class="btn alt" type="button" id="vaDef">${ico('mic')} ${L('اجعل LEO مساعد الجوال','Make LEO the phone assistant')}</button><small>${L('بعدها ضغطة مطوّلة على زر التشغيل (أو زر الهوم) تفتح LEO وهو يسمعك على طول، مثل سيري. اختر LEO من «تطبيق المساعد الرقمي».','Then a long press on the power (or home) button opens LEO already listening, like Siri. Pick LEO under “Digital assistant app”.')}</small></div>`:''}
+   <p class="note">${D&&AI?L('ملاحظة: أندرويد ما يسمح لأي تطبيق غير النظام يسمع والشاشة مطفية أو التطبيق مسكّر.','Note: Android lets only the system listen while the screen is off or the app is closed.'):L('يحتاج المايك والذكاء متاحين.','Needs the microphone and the AI.')}</p></div>`;
+  $('setInt').innerHTML=va+`<div class="card ints"><h2>${L('التكاملات','Integrations')}</h2><ul class="ilist">${R.map(([ic,n,s,ok])=>`<li class="${ok?'ok':''}"><span class="fic">${ico(ic)}</span><b>${esc(n)}</b><small>${esc(s)}</small><i class="dot ${ok?'on':''}"></i></li>`).join('')}</ul>${acc?`<div class="acc"><span>${esc(acc.email)}</span><button class="lnk" type="button" id="accOut">${L('تسجيل خروج','Sign out')}</button></div>`:''}</div>`;
+  const o=$('accOut');if(o)o.onclick=()=>acc.signOut().then(()=>location.reload());
+  $('vaAuto').onchange=e=>{WAKE.auto=e.target.checked;try{localStorage.setItem('leo.wakeAuto',WAKE.auto?'1':'')}catch(x){}WAKE.userOff=false;if(WAKE.auto)wakeAuto();else if(WAKE.on)wakeOff();leoPaint()};
+  const vd=$('vaDef');if(vd)vd.onclick=()=>SYS.openAssistantSettings().catch(()=>{})}
 
 /* ---------- painting ---------- */
 var paintQ=0;
